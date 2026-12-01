@@ -1,18 +1,30 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Session } from '@supabase/supabase-js'
+import { Session, User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabaseClient'
 
 type AuthContextType = {
   session: Session | null
+  user: User | null
   loading: boolean
 }
 
-const AuthContext = createContext<AuthContextType>({ session: null, loading: true })
+const AuthContext = createContext<AuthContextType>({
+  session: null,
+  user: null,
+  loading: true
+})
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+export const AuthProvider = ({
+  children,
+  initialUser = null
+}: {
+  children: React.ReactNode
+  initialUser?: User | null
+}) => {
   const [session, setSession] = useState<Session | null>(null)
+  const [user, setUser] = useState<User | null>(initialUser)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -27,11 +39,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           console.error('Error getting session:', error.message)
         }
         setSession(session ?? null)
+        setUser(session?.user ?? null)
       })
       .catch((error) => {
         if (!isMounted) return
         console.error('Failed to initialize auth session:', error)
         setSession(null)
+        setUser(null)
       })
       .finally(() => {
         if (isMounted) {
@@ -45,6 +59,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!isMounted) return
       setSession(session)
+      setUser(session?.user ?? null)
       setLoading(false)
     })
 
@@ -54,7 +69,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [])
 
-  return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ session, user, loading }}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = () => {

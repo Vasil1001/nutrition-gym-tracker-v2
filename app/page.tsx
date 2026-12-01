@@ -2,7 +2,6 @@
 import dynamic from 'next/dynamic'
 import FoodList from './components/left-panel/food-list'
 import FoodHistoryCards from './components/food-history/food-history-cards'
-import AuthGuard from './components/auth/AuthGuard'
 import GuestBanner from './components/auth/GuestBanner'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useEffect } from 'react'
@@ -10,15 +9,20 @@ import { useFoodSelection } from '@/hooks/useFoodSelection'
 import { useAuth } from '@/app/context/AuthContext'
 import { ProteinChart } from './components/charts/protein-chart'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals' // Added import
+import RightPanelSkeleton from './components/right-panel/right-panel-skeleton'
 
-const RightPanel = dynamic(() => import('./components/right-panel'), { ssr: false })
+const RightPanel = dynamic(() => import('./components/right-panel'), {
+  ssr: false,
+  loading: () => <RightPanelSkeleton />
+})
 
 export default function Page() {
-  const { session } = useAuth()
+  const { session, user, loading: authLoading } = useAuth()
   const { foodsArray, isLoading, fetchFoods, setFoods } = useFoodData(session)
   const {
     foodCounts,
     summaries,
+    isLoadingSummaries,
     handleAddFood,
     handleRemoveFood,
     handleClearSelectedFoods,
@@ -27,7 +31,7 @@ export default function Page() {
     deleteFoodSummary
   } = useFoodSelection(session, foodsArray)
 
-  const isGuestUser = Boolean(session?.user?.is_anonymous)
+  const isGuestUser = Boolean(user?.is_anonymous)
   const liveTotals = useNutritionTotals(foodsArray, foodCounts) // Calculate live totals
 
   // Calculate protein percentage change
@@ -69,45 +73,44 @@ export default function Page() {
   }, [fetchSummaries])
 
   return (
-    <AuthGuard>
-      <div className="px-4 pb-4 pt-0 sm:px-0">
-        {isGuestUser && <GuestBanner />}
-        <div className="grid h-full gap-4 border-b md:grid-cols-[2fr_1fr]">
-          <div className="relative order-2 md:order-1">
-            <FoodList
-              foods={foodsArray}
-              setFoods={setFoods}
-              foodCounts={foodCounts}
-              onAdd={handleAddFood}
-              onRemove={handleRemoveFood}
-              onClearSelectedFoods={handleClearSelectedFoods}
-              isLoading={isLoading}
-            />
-          </div>
-          <RightPanel
-            selectedFoods={foodsArray}
+    <div className="px-4 pb-4 pt-0 sm:px-0">
+      {isGuestUser && <GuestBanner />}
+      <div className="grid h-full gap-4 border-b md:grid-cols-[2fr_1fr]">
+        <div className="relative order-2 md:order-1">
+          <FoodList
+            foods={foodsArray}
+            setFoods={setFoods}
             foodCounts={foodCounts}
             onAdd={handleAddFood}
             onRemove={handleRemoveFood}
-            proteinPercentageChange={proteinPercentageChange} // Pass the updated percentage
+            onClearSelectedFoods={handleClearSelectedFoods}
+            isLoading={authLoading || isLoading}
           />
         </div>
-        <FoodHistoryCards
-          summaries={summaries}
-          handleSaveDay={() => {
-            try {
-              saveFoodSummary()
-            } catch (e) {
-              console.error('Error saving food day:', e)
-            }
-          }}
+        <RightPanel
+          selectedFoods={foodsArray}
           foodCounts={foodCounts}
-          onDeleteSummary={deleteFoodSummary}
+          onAdd={handleAddFood}
+          onRemove={handleRemoveFood}
+          proteinPercentageChange={proteinPercentageChange} // Pass the updated percentage
         />
-        <div className="rounded-lg border">
-          <ProteinChart data={summaries} />
-        </div>
       </div>
-    </AuthGuard>
+      <FoodHistoryCards
+        summaries={summaries}
+        handleSaveDay={() => {
+          try {
+            saveFoodSummary()
+          } catch (e) {
+            console.error('Error saving food day:', e)
+          }
+        }}
+        foodCounts={foodCounts}
+        onDeleteSummary={deleteFoodSummary}
+        isLoading={authLoading || isLoadingSummaries}
+      />
+      <div className="rounded-lg border">
+        <ProteinChart data={summaries} isLoading={authLoading || isLoadingSummaries} />
+      </div>
+    </div>
   )
 }

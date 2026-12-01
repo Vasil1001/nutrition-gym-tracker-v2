@@ -23,6 +23,7 @@ export default function LoginPage() {
       })
       if (error) throw error
       router.push('/')
+      router.refresh()
     } catch (error: unknown) {
       setServerError(getAuthErrorMessage(error, 'Invalid credentials'))
       setIsSubmitting(false)
@@ -36,6 +37,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInAnonymously()
       if (error) throw error
       router.push('/')
+      router.refresh()
     } catch (error: unknown) {
       setServerError(getAuthErrorMessage(error, 'Guest login failed. Please try again.'))
       setIsGuestLoading(false)

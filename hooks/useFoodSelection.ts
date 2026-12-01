@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast'
 export function useFoodSelection(session: any, foods: Food[]) {
   const { foodCounts, setFoodCounts } = useLocalStorageFoodCounts()
   const [summaries, setSummaries] = useState<FoodSummary[]>([])
+  const [isLoadingSummaries, setIsLoadingSummaries] = useState(true)
 
   const handleAddFood = useCallback(
     (food: Food) => {
@@ -43,6 +44,7 @@ export function useFoodSelection(session: any, foods: Food[]) {
     if (!session) return
 
     try {
+      setIsLoadingSummaries(true)
       const { data, error } = await supabase
         .from('food_summaries')
         .select('*')
@@ -54,6 +56,8 @@ export function useFoodSelection(session: any, foods: Food[]) {
     } catch (error) {
       console.error('Error fetching summaries:', error)
       toast.error('Failed to load food history')
+    } finally {
+      setIsLoadingSummaries(false)
     }
   }, [session])
 
@@ -135,6 +139,7 @@ export function useFoodSelection(session: any, foods: Food[]) {
   return {
     foodCounts,
     summaries,
+    isLoadingSummaries,
     handleAddFood,
     handleRemoveFood,
     handleClearSelectedFoods,

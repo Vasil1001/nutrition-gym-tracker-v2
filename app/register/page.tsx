@@ -33,6 +33,7 @@ export default function RegisterPage() {
       // If email confirmation is disabled, Supabase returns an active session immediately
       if (signUpData.session) {
         router.push('/')
+        router.refresh()
         return
       }
 

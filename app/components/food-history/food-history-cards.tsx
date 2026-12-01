@@ -19,13 +19,15 @@ interface FoodHistoryCardsProps {
   handleSaveDay: () => void
   foodCounts: { [key: string]: number }
   onDeleteSummary: (summaryId: string) => void
+  isLoading?: boolean
 }
 
 export default function FoodHistoryCards({
   summaries,
   handleSaveDay,
   foodCounts,
-  onDeleteSummary
+  onDeleteSummary,
+  isLoading = false
 }: FoodHistoryCardsProps) {
   const [selectedSummary, setSelectedSummary] = useState<FoodSummary | null>(null)
   const [showAllSummaries, setShowAllSummaries] = useState(false)
@@ -99,16 +101,35 @@ export default function FoodHistoryCards({
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4  lg:grid-cols-5">
-        {displayedSummaries.map((summary) => (
-          <FoodSummaryCard
-            key={summary.id}
-            summary={summary}
-            userTargets={userTargets}
-            isSelected={summary.id === selectedSummary?.id}
-            onClick={() => setSelectedSummary(summary)}
-            onDelete={onDeleteSummary}
-          />
-        ))}
+        {isLoading
+          ? Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="relative overflow-hidden rounded-xl border bg-card/50 p-4">
+                <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <div className="h-4 w-24 animate-pulse rounded bg-muted/60" />
+                    <div className="h-5 w-5 animate-pulse rounded bg-muted/60" />
+                  </div>
+                  <div className="h-14 w-full animate-pulse rounded bg-muted/60" />
+                  <div className="flex justify-between gap-2">
+                    <div className="h-3 w-12 animate-pulse rounded bg-muted/60" />
+                    <div className="h-3 w-12 animate-pulse rounded bg-muted/60" />
+                  </div>
+                </div>
+              </div>
+            ))
+          : displayedSummaries.map((summary) => (
+              <FoodSummaryCard
+                key={summary.id}
+                summary={summary}
+                userTargets={userTargets}
+                isSelected={summary.id === selectedSummary?.id}
+                onClick={() => setSelectedSummary(summary)}
+                onDelete={onDeleteSummary}
+              />
+            ))}
       </div>
 
       <Dialog open={showAllSummaries} onOpenChange={setShowAllSummaries}>
