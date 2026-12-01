@@ -16,26 +16,45 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let isMounted = true
+
     // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setLoading(false)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data: { session }, error }) => {
+        if (!isMounted) return
+        if (error) {
+          console.error('Error getting session:', error.message)
+        }
+        setSession(session ?? null)
+      })
+      .catch((error) => {
+        if (!isMounted) return
+        console.error('Failed to initialize auth session:', error)
+        setSession(null)
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false)
+        }
+      })
 
     // Listen for auth changes
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return
       setSession(session)
       setLoading(false)
     })
 
-    return () => subscription.unsubscribe()
+    return () => {
+      isMounted = false
+      subscription.unsubscribe()
+    }
   }, [])
 
-  return (
-    <AuthContext.Provider value={{ session, loading }}>{!loading && children}</AuthContext.Provider>
-  )
+  return <AuthContext.Provider value={{ session, loading }}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = () => {

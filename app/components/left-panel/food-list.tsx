@@ -71,8 +71,9 @@ export default function FoodList({
     }
   }
 
-  // Return null for the button if all default foods exist
+  // Return null while loading or if all default foods exist
   const renderAddDefaultFoodsButton = () => {
+    if (isLoading) return null
     const missingFoods = getMissingDefaultFoods()
     if (missingFoods.length === 0) return null
 

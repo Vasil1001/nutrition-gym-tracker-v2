@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabaseClient'
 import Link from 'next/link'
 import { FruitBowlIcon } from '@/components/icons/FruitBowlIcon'
 import AuthForm from '@/app/auth/AuthForm'
+import { getAuthErrorMessage } from '@/lib/auth-errors'
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -22,26 +23,21 @@ export default function LoginPage() {
       })
       if (error) throw error
       router.push('/')
-    } catch (error: any) {
-      setServerError(error.message || 'Invalid credentials')
-      console.error(error.message)
-    } finally {
+    } catch (error: unknown) {
+      setServerError(getAuthErrorMessage(error, 'Invalid credentials'))
       setIsSubmitting(false)
     }
   }
 
   const handleGuestLogin = async () => {
     setIsGuestLoading(true)
+    setServerError(null)
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: process.env.NEXT_PUBLIC_GUEST_EMAIL || '',
-        password: process.env.NEXT_PUBLIC_GUEST_PASSWORD || ''
-      })
+      const { error } = await supabase.auth.signInAnonymously()
       if (error) throw error
       router.push('/')
-    } catch (error: any) {
-      console.error('Guest login failed. Please try again.')
-    } finally {
+    } catch (error: unknown) {
+      setServerError(getAuthErrorMessage(error, 'Guest login failed. Please try again.'))
       setIsGuestLoading(false)
     }
   }
@@ -75,7 +71,7 @@ export default function LoginPage() {
                 onSubmit={handleLogin}
                 isSubmitting={isSubmitting}
                 submitText="Sign In"
-                fieldError={serverError ? { field: 'password', message: serverError } : undefined}
+                formError={serverError}
               />
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
