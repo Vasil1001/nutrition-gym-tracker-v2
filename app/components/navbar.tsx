@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import { cn } from '@/lib/utils'
 import { Menu, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { Button } from '../../components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '../../components/ui/sheet'
 import { useAuth } from '@/app/context/AuthContext'
@@ -20,31 +19,18 @@ import {
 } from '@/components/ui/dropdown-menu'
 import User from '../../components/ui/icons/user-round-icon'
 
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
+
 const Navbar = () => {
   const { theme, setTheme } = useTheme()
   const pathname = usePathname()
-  const router = useRouter()
-  const { session } = useAuth()
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const { user } = useAuth()
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      const {
-        data: { session }
-      } = await supabase.auth.getSession()
-      setIsAuthenticated(!!session)
-    }
+  if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
+    return null
+  }
 
-    checkAuth()
-
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [])
+  const isAuthenticated = Boolean(user)
 
   const routes = isAuthenticated
     ? [
@@ -73,7 +59,7 @@ const Navbar = () => {
     if (error) {
       console.error('Error logging out:', error)
     } else {
-      router.push('/login')
+      window.location.assign('/login')
     }
   }
 
@@ -94,14 +80,7 @@ const Navbar = () => {
                       {route.label}
                     </Link>
                   ))}
-                  {!session ? (
-                    <>
-                      <Link href="/login">Login</Link>
-                      <Link href="/register">Register</Link>
-                    </>
-                  ) : (
-                    <button onClick={handleLogout}>Logout</button>
-                  )}
+                  {isAuthenticated && <button onClick={handleLogout}>Logout</button>}
                 </nav>
               </SheetContent>
             </Sheet>
@@ -134,7 +113,7 @@ const Navbar = () => {
                 <DropdownMenuContent>
                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  {!session ? (
+                  {!isAuthenticated ? (
                     <>
                       <DropdownMenuItem asChild>
                         <Link className="cursor-pointer" href="/login">

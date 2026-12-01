@@ -18,6 +18,7 @@ interface ProteinChartProps {
   data: FoodSummary[]
   selectedSummaryId?: string
   className?: string
+  isLoading?: boolean
 }
 
 interface CustomTooltipProps {
@@ -41,7 +42,12 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   return null
 }
 
-export function ProteinChart({ data, selectedSummaryId, className = '' }: ProteinChartProps) {
+export function ProteinChart({
+  data,
+  selectedSummaryId,
+  className = '',
+  isLoading = false
+}: ProteinChartProps) {
   const [pageOffset, setPageOffset] = useState(0)
   const entriesPerPage = 7
   const [proteinTarget, setProteinTarget] = useState(150)
@@ -155,52 +161,69 @@ export function ProteinChart({ data, selectedSummaryId, className = '' }: Protei
     <div className={`w-full ${className}`}>
       <div className="mx-6 mb-2 mt-4 flex items-center justify-between">
         <h4 className="text-sm font-medium">Protein History</h4>
-        <span className="text-xs text-muted-foreground">{dateRange}</span>
+        {isLoading ? (
+          <div className="h-3 w-24 animate-pulse rounded bg-muted/60" />
+        ) : (
+          <span className="text-xs text-muted-foreground">{dateRange}</span>
+        )}
       </div>
 
-      <div className="h-[210px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={displayData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-            <XAxis
-              dataKey="date"
-              stroke="#666"
-              fontSize={12}
-              interval={Math.ceil(displayData.length / 7)}
-              tick={({ x, y, payload }) => (
-                <g transform={`translate(${x},${y})`}>
-                  <text
-                    x={0}
-                    y={0}
-                    dy={16}
-                    textAnchor="middle"
-                    fill={displayData[payload.index]?.isSelected ? '#2196F3' : '#666'}
-                    fontWeight={displayData[payload.index]?.isSelected ? 'normal' : 'normal'}
-                    fontSize={13}>
-                    {payload.value}
-                  </text>
-                </g>
-              )}
+      {isLoading ? (
+        <div className="relative mx-6 mb-4 flex h-[210px] items-end gap-4 overflow-hidden rounded-lg bg-card/30 px-4 pb-6 pt-8">
+          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
+          {[45, 70, 55, 85, 60, 75, 50].map((height, index) => (
+            <div
+              key={index}
+              className="flex-1 animate-pulse rounded-t bg-muted/50"
+              style={{ height: `${height}%` }}
             />
-            <YAxis stroke="#666" fontSize={12} />
-            <Tooltip content={CustomTooltip} />
-            <ReferenceLine
-              y={proteinTarget}
-              stroke="#2196F3"
-              strokeDasharray="3 3"
-              label={renderCustomizedLabel}
-            />
-            <Line
-              type="monotone"
-              dataKey="protein"
-              stroke="#2196F3"
-              strokeWidth={2}
-              dot={<CustomDot />}
-              activeDot={{ r: 8, fill: '#2196F3', stroke: '#000' }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="h-[210px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={displayData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+              <XAxis
+                dataKey="date"
+                stroke="#666"
+                fontSize={12}
+                interval={Math.ceil(displayData.length / 7)}
+                tick={({ x, y, payload }) => (
+                  <g transform={`translate(${x},${y})`}>
+                    <text
+                      x={0}
+                      y={0}
+                      dy={16}
+                      textAnchor="middle"
+                      fill={displayData[payload.index]?.isSelected ? '#2196F3' : '#666'}
+                      fontWeight={displayData[payload.index]?.isSelected ? 'normal' : 'normal'}
+                      fontSize={13}>
+                      {payload.value}
+                    </text>
+                  </g>
+                )}
+              />
+              <YAxis stroke="#666" fontSize={12} />
+              <Tooltip content={CustomTooltip} />
+              <ReferenceLine
+                y={proteinTarget}
+                stroke="#2196F3"
+                strokeDasharray="3 3"
+                label={renderCustomizedLabel}
+              />
+              <Line
+                type="monotone"
+                dataKey="protein"
+                stroke="#2196F3"
+                strokeWidth={2}
+                dot={<CustomDot />}
+                activeDot={{ r: 8, fill: '#2196F3', stroke: '#000' }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
 
       {allSortedData.length > entriesPerPage && (
         <div className="my-2 flex items-center justify-center gap-4 pt-1">
