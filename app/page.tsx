@@ -27,7 +27,7 @@ export default function Page() {
     deleteFoodSummary
   } = useFoodSelection(session, foodsArray)
 
-  const isGuestUser = session?.user?.email === process.env.NEXT_PUBLIC_GUEST_EMAIL
+  const isGuestUser = Boolean(session?.user?.is_anonymous)
   const liveTotals = useNutritionTotals(foodsArray, foodCounts) // Calculate live totals
 
   // Calculate protein percentage change

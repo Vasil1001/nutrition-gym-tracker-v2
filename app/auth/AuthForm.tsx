@@ -18,6 +18,8 @@ interface AuthFormProps {
   submitText: string
   showConfirm?: boolean
   fieldError?: FieldError
+  formError?: string | null
+  formSuccess?: string | null
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({
@@ -25,7 +27,9 @@ const AuthForm: React.FC<AuthFormProps> = ({
   isSubmitting,
   submitText,
   showConfirm = false,
-  fieldError
+  fieldError,
+  formError,
+  formSuccess
 }) => {
   const {
     register,
@@ -35,11 +39,28 @@ const AuthForm: React.FC<AuthFormProps> = ({
   } = useForm<AuthFormData>()
 
   const internalSubmit: SubmitHandler<AuthFormData> = (data) => {
-    onSubmit(data)
+    onSubmit({
+      ...data,
+      email: data.email.trim()
+    })
   }
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit(internalSubmit)}>
+      {formError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {formError}
+        </div>
+      )}
+      {formSuccess && (
+        <div
+          role="status"
+          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          {formSuccess}
+        </div>
+      )}
       {/* Email */}
       <div>
         <label className="mb-1.5 block text-sm font-medium text-gray-700">Email address</label>

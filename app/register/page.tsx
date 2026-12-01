@@ -4,12 +4,13 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabaseClient'
 import Link from 'next/link'
 import { FruitBowlIcon } from '@/components/icons/FruitBowlIcon'
-import { defaultFoods } from '@/seed-foods'
 import AuthForm from '@/app/auth/AuthForm'
+import { getAuthErrorMessage } from '@/lib/auth-errors'
 
 export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const router = useRouter()
 
   const handleRegister = async (data: {
@@ -19,46 +20,28 @@ export default function RegisterPage() {
   }) => {
     setIsSubmitting(true)
     setServerError(null)
+    setSuccessMessage(null)
     try {
-      // Check if the email is already registered
-      const res = await fetch('/api/check-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.email })
-      })
-      const result = await res.json()
-      if (result.exists) {
-        throw new Error('Email is already registered')
-      }
-
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: data.email,
         password: data.password
       })
       if (signUpError) {
-        // Fallback check if error indicates duplicate email
-        if (signUpError.message.toLowerCase().includes('already')) {
-          throw new Error('Email is already registered')
-        }
         throw signUpError
       }
 
-      // Seed default foods for the new user
-      if (signUpData?.user?.id) {
-        const userId = signUpData.user.id
-        const foodsToInsert = defaultFoods.map((food) => ({
-          ...food,
-          user_id: userId
-        }))
-        const { error: seedError } = await supabase.from('foods').insert(foodsToInsert)
-        if (seedError) {
-          console.error('Error seeding default foods:', seedError)
-        }
+      // If email confirmation is disabled, Supabase returns an active session immediately
+      if (signUpData.session) {
+        router.push('/')
+        return
       }
-      router.push('/login')
-    } catch (error: any) {
-      setServerError(error.message || 'Invalid credentials')
-      console.error(error.message)
+
+      // Neutral message prevents account enumeration while guiding new users to confirm email
+      setSuccessMessage(
+        'Check your email for a confirmation link to activate your account. If you already have an account, try signing in.'
+      )
+    } catch (error: unknown) {
+      setServerError(getAuthErrorMessage(error, 'Registration failed. Please try again.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -93,7 +76,8 @@ export default function RegisterPage() {
               isSubmitting={isSubmitting}
               submitText="Create account"
               showConfirm={true}
-              fieldError={serverError ? { field: 'email', message: serverError } : undefined}
+              formError={serverError}
+              formSuccess={successMessage}
             />
             <div className="mt-6 text-center">
               <Link
