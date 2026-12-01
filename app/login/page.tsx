@@ -89,7 +89,12 @@ export default function LoginPage() {
                 {isGuestLoading ? 'Loading...' : 'Continue as Guest'}
               </button>
             </div>
-            <div className="mt-6 pb-6 text-center">
+            <div className="mt-6 flex flex-col gap-2 pb-6 text-center">
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">
+                Forgot your password?
+              </Link>
               <Link
                 href="/register"
                 className="text-sm font-medium text-green-600 transition-colors hover:text-green-800">
