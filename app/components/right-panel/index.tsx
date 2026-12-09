@@ -24,15 +24,7 @@ export default function RightPanel({
   proteinPercentageChange // Added new prop
 }: RightPanelProps) {
   const { session } = useAuth()
-  const userTargetsResult = useUserTargets(session)
-  const { targets, updateTargets } = userTargetsResult || {
-    targets: {
-      calories: { target: 2000, current: 0 },
-      protein: { target: 150, current: 0 },
-      carbs: { target: 250, current: 0 }
-    },
-    updateTargets: () => {}
-  }
+  const { targets, updateTargets } = useUserTargets(session)
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
   return (

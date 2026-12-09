@@ -11,8 +11,10 @@ import {
   XAxis,
   YAxis
 } from 'recharts'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useAuth } from '@/app/context/AuthContext'
+import { useUserTargets } from '@/hooks/useUserTargets'
 
 interface ProteinChartProps {
   data: FoodSummary[]
@@ -48,22 +50,11 @@ export function ProteinChart({
   className = '',
   isLoading = false
 }: ProteinChartProps) {
+  const { session } = useAuth()
+  const { targets } = useUserTargets(session)
   const [pageOffset, setPageOffset] = useState(0)
   const entriesPerPage = 7
-  const [proteinTarget, setProteinTarget] = useState(150)
-
-  // Load target from localStorage when component mounts
-  useEffect(() => {
-    try {
-      const userTargets = JSON.parse(
-        localStorage.getItem('nutritionTargets') || '{"protein":{"target":150}}'
-      )
-      setProteinTarget(userTargets.protein.target)
-    } catch (error) {
-      console.error('Failed to load protein target:', error)
-      setProteinTarget(150) // Fallback value
-    }
-  }, [])
+  const proteinTarget = targets.protein.target
 
   // Sort all data by date
   const allSortedData = [...data].sort(

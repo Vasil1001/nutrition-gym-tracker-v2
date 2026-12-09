@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
 import { getBmiStatus, calculateBmiPosition, getBmiRangePositions } from '@/lib/bmi-utils'
 import { NutritionTarget, SavedTargets } from '@/lib/types'
@@ -15,76 +15,19 @@ interface NutritionGoalsCardProps {
 export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: NutritionGoalsCardProps) {
   const { session } = useAuth()
 
-  // Initialize BMI data with localStorage values, savedTargets, or default values
-  const [bmiData, setBmiData] = useState(() => {
-    // Get BMI range positions from library function
+  const bmiData = useMemo(() => {
     const { underweightMax, normalMax, overweightMax } = getBmiRangePositions()
+    const bmi = savedTargets.bmi || 0
 
-    // Initialize with defaults
-    let initialBmiData = {
-      bmi: savedTargets.bmi || 0,
-      bmiPosition: savedTargets.bmiPosition || 0,
-      bmiStatus: savedTargets.bmiStatus || { status: '', color: '' },
+    return {
+      bmi,
+      bmiPosition: bmi ? savedTargets.bmiPosition || calculateBmiPosition(bmi) : 0,
+      bmiStatus: bmi ? savedTargets.bmiStatus || getBmiStatus(bmi) : { status: '', color: '' },
       underweightMax: savedTargets.underweightMax || underweightMax,
       normalMax: savedTargets.normalMax || normalMax,
       overweightMax: savedTargets.overweightMax || overweightMax
     }
-
-    // Try to load from localStorage if we're in the browser
-    if (typeof window !== 'undefined') {
-      try {
-        const savedBmiData = localStorage.getItem('bmiData')
-        if (savedBmiData) {
-          const parsedBmiData = JSON.parse(savedBmiData)
-          // Merge with current initialBmiData, preferring localStorage values
-          initialBmiData = {
-            ...initialBmiData,
-            ...parsedBmiData
-          }
-        }
-      } catch (error) {
-        console.error('Error loading BMI data from localStorage:', error)
-      }
-    }
-
-    return initialBmiData
-  })
-
-  // Update BMI data when savedTargets change
-  useEffect(() => {
-    if (savedTargets.bmi) {
-      const bmiStatus = savedTargets.bmiStatus || getBmiStatus(savedTargets.bmi)
-      const bmiPosition = savedTargets.bmiPosition || calculateBmiPosition(savedTargets.bmi)
-      const { underweightMax, normalMax, overweightMax } = getBmiRangePositions()
-
-      setBmiData({
-        bmi: savedTargets.bmi,
-        bmiPosition: bmiPosition,
-        bmiStatus: bmiStatus,
-        underweightMax: savedTargets.underweightMax || underweightMax,
-        normalMax: savedTargets.normalMax || normalMax,
-        overweightMax: savedTargets.overweightMax || overweightMax
-      })
-    }
   }, [savedTargets])
-
-  const handleGoalsUpdate = (newTargets: SavedTargets) => {
-    if (newTargets.bmi) {
-      const bmiStatus = newTargets.bmiStatus || getBmiStatus(newTargets.bmi)
-      const bmiPosition = newTargets.bmiPosition || calculateBmiPosition(newTargets.bmi)
-      const { underweightMax, normalMax, overweightMax } = getBmiRangePositions()
-
-      setBmiData({
-        bmi: newTargets.bmi,
-        bmiPosition: bmiPosition,
-        bmiStatus: bmiStatus,
-        underweightMax: newTargets.underweightMax || underweightMax,
-        normalMax: newTargets.normalMax || normalMax,
-        overweightMax: newTargets.overweightMax || overweightMax
-      })
-    }
-    onGoalsUpdate(newTargets)
-  }
 
   const nutrients = [
     { key: 'calories', label: 'Calories', unit: '' },
@@ -110,7 +53,7 @@ export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: Nutrition
           <CardTitle className="text-sm">Daily Goals</CardTitle>
           {session && (
             <div className="flex items-center">
-              <BMITargetsManager savedTargets={savedTargets} onSaveTargets={handleGoalsUpdate} />
+              <BMITargetsManager savedTargets={savedTargets} onSaveTargets={onGoalsUpdate} />
             </div>
           )}
         </CardHeader>
