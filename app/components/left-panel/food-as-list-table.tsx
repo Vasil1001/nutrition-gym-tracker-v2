@@ -8,34 +8,18 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
-import { Minus, Plus } from 'lucide-react'
-import { useState } from 'react'
 import { Food } from '@/lib/types'
 
 interface FoodCardProps {
   foods: Food[]
-  setFoods: React.Dispatch<React.SetStateAction<Food[]>>
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
 }
 
 export default function FoodAsListTable({ foods, foodCounts, onAdd, onRemove }: FoodCardProps) {
-  const [counts, setCounts] = useState<{ [key: string]: number }>({})
-
-  const handleAdd = (food: Food) => {
-    const newCount = (foodCounts[food.name] || 0) + 1
-    setCounts({ ...foodCounts, [food.name]: newCount })
-    onAdd(food)
-  }
-
-  const handleRemove = (food: Food) => {
-    const newCount = foodCounts[food.name] - 1
-    setCounts({ ...foodCounts, [food.name]: newCount })
-    onRemove(food)
-  }
   return (
-    <Card className="m-2 max-h-[70vh] scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 overflow-y-auto ">
+    <Card className="m-2 max-h-[70vh] overflow-y-auto scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 ">
       <CardContent className="rounded-xl p-0 outline outline-8 outline-[#2e3039]">
         <div className="overflow-auto rounded-xl ">
           <Table className="">
@@ -50,7 +34,7 @@ export default function FoodAsListTable({ foods, foodCounts, onAdd, onRemove }: 
             <TableBody>
               {foods.map((food, index) => (
                 <TableRow
-                  key={index}
+                  key={food.id ?? index}
                   className="group relative transition-all dark:bg-[#19191f] dark:hover:bg-[#2e3039] dark:hover:outline-0">
                   <TableCell className="flex w-[90%] border-r font-semibold">
                     <div className="flex  items-center">
@@ -63,8 +47,8 @@ export default function FoodAsListTable({ foods, foodCounts, onAdd, onRemove }: 
                         )}>
                         {foodCounts[food.name] > 0 && (
                           <p
-                            onClick={() => handleRemove(food)}
-                            className="cursor-pointer font-bold tracking-tighter opacity-0 transition-colors group-hover:opacity-100 hover:text-red-500 active:text-red-600">
+                            onClick={() => onRemove(food)}
+                            className="cursor-pointer font-bold tracking-tighter opacity-0 transition-colors hover:text-red-500 active:text-red-600 group-hover:opacity-100">
                             —
                           </p>
                         )}
@@ -72,8 +56,8 @@ export default function FoodAsListTable({ foods, foodCounts, onAdd, onRemove }: 
                           {foodCounts[food.name] || ''}
                         </span>
                         <p
-                          onClick={() => handleAdd(food)}
-                          className="cursor-pointer font-bold  text-white opacity-0 transition-colors group-hover:opacity-100 hover:text-emerald-500 active:text-emerald-600">
+                          onClick={() => onAdd(food)}
+                          className="cursor-pointer font-bold  text-white opacity-0 transition-colors hover:text-emerald-500 active:text-emerald-600 group-hover:opacity-100">
                           +
                         </p>
                       </div>
