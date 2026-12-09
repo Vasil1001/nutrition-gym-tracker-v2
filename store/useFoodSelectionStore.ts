@@ -1,0 +1,52 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+interface FoodSelectionState {
+  foodCounts: Record<string, number>
+  hasHydrated: boolean
+  addFood: (foodName: string) => void
+  removeFood: (foodName: string) => void
+  clearFoods: () => void
+  setHasHydrated: (hydrated: boolean) => void
+}
+
+export const useFoodSelectionStore = create<FoodSelectionState>()(
+  persist(
+    (set) => ({
+      foodCounts: {},
+      hasHydrated: false,
+      addFood: (foodName) =>
+        set((state) => ({
+          foodCounts: {
+            ...state.foodCounts,
+            [foodName]: (state.foodCounts[foodName] || 0) + 1
+          }
+        })),
+      removeFood: (foodName) =>
+        set((state) => {
+          const currentCount = state.foodCounts[foodName] || 0
+          if (currentCount > 1) {
+            return {
+              foodCounts: {
+                ...state.foodCounts,
+                [foodName]: currentCount - 1
+              }
+            }
+          }
+          const nextCounts = { ...state.foodCounts }
+          delete nextCounts[foodName]
+          return { foodCounts: nextCounts }
+        }),
+      clearFoods: () => set({ foodCounts: {} }),
+      setHasHydrated: (hydrated) => set({ hasHydrated: hydrated })
+    }),
+    {
+      name: 'food-selection-storage',
+      skipHydration: true,
+      partialize: (state) => ({ foodCounts: state.foodCounts }),
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true)
+      }
+    }
+  )
+)
