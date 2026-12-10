@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect } from 'react'
 import dynamic from 'next/dynamic'
+import { isSameDay } from 'date-fns'
 import FoodList from './components/left-panel/food-list'
 import FoodHistoryCards from './components/food-history/food-history-cards'
 import GuestBanner from './components/auth/GuestBanner'
@@ -39,7 +40,7 @@ export default function Page() {
     isSavingSummary,
     saveFoodSummary,
     deleteFoodSummary
-  } = useFoodSummaries(session, clearSelectedFoods)
+  } = useFoodSummaries(session)
 
   const handleAddFood = useCallback(
     (food: Food) => addFoodToSelection(food.name),
@@ -57,18 +58,17 @@ export default function Page() {
   const isGuestUser = Boolean(user?.is_anonymous)
   const liveTotals = useNutritionTotals(foodsArray, foodCounts)
 
-  // Calculate protein percentage change vs most recent saved day
+  // Calculate protein percentage change vs most recent previous day
+  const today = new Date()
+  const previousDaySummary = summaries.find((s) => !isSameDay(new Date(s.date), today))
   let proteinPercentageChange: number | undefined
-  if (summaries.length > 0) {
-    const mostRecentSavedSummary = summaries[0]
-    if (mostRecentSavedSummary.totalProtein > 0) {
-      proteinPercentageChange =
-        liveTotals.protein === 0
-          ? -100
-          : ((liveTotals.protein - mostRecentSavedSummary.totalProtein) /
-              mostRecentSavedSummary.totalProtein) *
-            100
-    }
+  if (previousDaySummary && previousDaySummary.totalProtein > 0) {
+    proteinPercentageChange =
+      liveTotals.protein === 0
+        ? -100
+        : ((liveTotals.protein - previousDaySummary.totalProtein) /
+            previousDaySummary.totalProtein) *
+          100
   }
 
   return (

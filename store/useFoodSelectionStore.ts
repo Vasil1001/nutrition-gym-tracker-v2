@@ -6,6 +6,7 @@ interface FoodSelectionState {
   hasHydrated: boolean
   addFood: (foodName: string) => void
   removeFood: (foodName: string) => void
+  setFoodCounts: (foodCounts: Record<string, number>) => void
   clearFoods: () => void
   setHasHydrated: (hydrated: boolean) => void
 }
@@ -37,6 +38,7 @@ export const useFoodSelectionStore = create<FoodSelectionState>()(
           delete nextCounts[foodName]
           return { foodCounts: nextCounts }
         }),
+      setFoodCounts: (foodCounts) => set({ foodCounts }),
       clearFoods: () => set({ foodCounts: {} }),
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated })
     }),
