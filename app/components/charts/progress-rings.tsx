@@ -1,33 +1,78 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 interface ProgressRingsProps {
   calories: { current: number; target: number }
   protein: { current: number; target: number }
   carbs: { current: number; target: number }
   showLabels?: boolean
+  animateFromZero?: boolean
+}
+
+function useAnimatedValue(target: number, animateFromZero = false, duration = 650) {
+  const initialValue = animateFromZero ? 0 : target
+  const [displayValue, setDisplayValue] = useState(initialValue)
+  const currentRef = useRef(initialValue)
+
+  useEffect(() => {
+    const startValue = currentRef.current
+    if (startValue === target) return
+
+    let frameId = 0
+    const startTime = performance.now()
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime
+      const progress = Math.min(1, elapsed / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      const nextValue = startValue + (target - startValue) * eased
+
+      currentRef.current = nextValue
+      setDisplayValue(nextValue)
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick)
+      } else {
+        currentRef.current = target
+        setDisplayValue(target)
+      }
+    }
+
+    frameId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frameId)
+  }, [target, duration])
+
+  return displayValue
 }
 
 export const ProgressRings: React.FC<ProgressRingsProps> = ({
   calories,
   protein,
   carbs,
-  showLabels = true
+  showLabels = true,
+  animateFromZero = false
 }) => {
+  const animatedCalories = useAnimatedValue(calories.current, animateFromZero)
+  const animatedProtein = useAnimatedValue(protein.current, animateFromZero)
+  const animatedCarbs = useAnimatedValue(carbs.current, animateFromZero)
+
   const rings = [
     {
-      ...calories,
+      current: animatedCalories,
+      target: calories.target,
       color: '#FF9800',
       mutedColor: 'rgba(255, 152, 0, 0.2)',
       radius: 36
     },
     {
-      ...protein,
+      current: animatedProtein,
+      target: protein.target,
       color: '#2196F3',
       mutedColor: 'rgba(33, 150, 243, 0.2)',
       radius: 27
     },
     {
-      ...carbs,
+      current: animatedCarbs,
+      target: carbs.target,
       color: '#4CAF50',
       mutedColor: 'rgba(76, 175, 80, 0.2)',
       radius: 18
@@ -35,7 +80,7 @@ export const ProgressRings: React.FC<ProgressRingsProps> = ({
   ]
 
   const circleProps = (current: number, target: number, radius: number) => {
-    const percentage = Math.min(100, (current / target) * 100)
+    const percentage = target > 0 ? Math.min(100, (current / target) * 100) : 0
     const circumference = 2 * Math.PI * radius
     const offset = circumference * (1 - percentage / 100)
     return { circumference, offset }
@@ -78,23 +123,23 @@ export const ProgressRings: React.FC<ProgressRingsProps> = ({
       {showLabels && (
         <div className="flex flex-col items-start justify-center gap-0.5 sm:items-center">
           <div className="flex items-start gap-1 text-xs" style={{ color: '#FF9800' }}>
-            <span>{Math.round(calories.current)}c</span>
+            <span>{Math.round(animatedCalories)}c</span>
             <span className="xs:hidden">{calories.current >= calories.target ? 'cal' : ''}</span>
-            <span className="xs:inline hidden">
+            <span className="hidden xs:inline">
               {calories.current >= calories.target ? 'cal' : `/ ${calories.target}cal`}
             </span>
           </div>
           <div className="flex items-center gap-1 text-xs" style={{ color: '#2196F3' }}>
-            <span>{Number(protein.current).toFixed(1)}g</span>
+            <span>{Number(animatedProtein).toFixed(1)}g</span>
             <span className="xs:hidden">{protein.current >= protein.target ? '' : ''}</span>
-            <span className="xs:inline hidden">
+            <span className="hidden xs:inline">
               {protein.current >= protein.target ? '' : `/ ${protein.target}g`}
             </span>
           </div>
           <div className="flex items-center gap-1 text-xs" style={{ color: '#4CAF50' }}>
-            <span>{Math.round(carbs.current)}ca</span>
+            <span>{Math.round(animatedCarbs)}ca</span>
             <span className="xs:hidden">{carbs.current >= carbs.target ? 'Carbs' : ''}</span>
-            <span className="xs:inline hidden">
+            <span className="hidden xs:inline">
               {carbs.current >= carbs.target ? 'Carbs' : `/ ${carbs.target}carb`}
             </span>
           </div>
