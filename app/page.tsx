@@ -13,6 +13,7 @@ import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 import { Food } from '@/lib/types'
 import RightPanelSkeleton from './components/right-panel/right-panel-skeleton'
+import StickyTotalsBar from './components/left-panel/sticky-totals-bar'
 
 const RightPanel = dynamic(() => import('./components/right-panel'), {
   ssr: false,
@@ -74,6 +75,13 @@ export default function Page() {
   return (
     <div className="px-4 pb-4 pt-0 sm:px-0">
       {isGuestUser && <GuestBanner />}
+      <StickyTotalsBar
+        totals={liveTotals}
+        foodCounts={foodCounts}
+        onClear={clearSelectedFoods}
+        onSaveDay={handleSaveDay}
+        isSaving={isSavingSummary}
+      />
       <div className="grid h-full gap-4 border-b md:grid-cols-[2fr_1fr]">
         <div className="relative order-2 md:order-1">
           <FoodList
@@ -81,7 +89,6 @@ export default function Page() {
             foodCounts={foodCounts}
             onAdd={handleAddFood}
             onRemove={handleRemoveFood}
-            onClearSelectedFoods={clearSelectedFoods}
             onAddFood={addFood}
             onAddDefaultFoods={addDefaultFoods}
             onDeleteFood={deleteFood}
@@ -93,6 +100,8 @@ export default function Page() {
           foodCounts={foodCounts}
           onAdd={handleAddFood}
           onRemove={handleRemoveFood}
+          onSaveDay={handleSaveDay}
+          isSaving={isSavingSummary}
           proteinPercentageChange={proteinPercentageChange}
         />
       </div>

@@ -13,7 +13,9 @@ interface RightPanelProps {
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
-  proteinPercentageChange?: number // Added new prop
+  onSaveDay: () => void
+  isSaving?: boolean
+  proteinPercentageChange?: number
 }
 
 export default function RightPanel({
@@ -21,14 +23,16 @@ export default function RightPanel({
   foodCounts,
   onAdd,
   onRemove,
-  proteinPercentageChange // Added new prop
+  onSaveDay,
+  isSaving = false,
+  proteinPercentageChange
 }: RightPanelProps) {
   const { session } = useAuth()
   const { targets, updateTargets } = useUserTargets(session)
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
   return (
-    <div className="relative order-1 max-h-[calc(100vh-11rem)] overflow-y-auto scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30  md:order-2 lg:border-l">
+    <div className="relative order-1 max-h-[calc(100vh-11rem)] overflow-y-auto scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:order-2 lg:border-l">
       <div className="space-y-4 pt-4 lg:pl-4">
         <BMIDailyGoals savedTargets={targets} onGoalsUpdate={updateTargets} />
         <ProgressMetricsCard totals={totals} targets={targets} />
@@ -38,8 +42,11 @@ export default function RightPanel({
             foodCounts={foodCounts}
             onAdd={onAdd}
             onRemove={onRemove}
+            onSaveDay={onSaveDay}
+            isSaving={isSaving}
+            proteinTarget={targets.protein.target}
             totals={totals}
-            proteinPercentageChange={proteinPercentageChange} // Pass prop
+            proteinPercentageChange={proteinPercentageChange}
           />
         </div>
       </div>

@@ -8,29 +8,34 @@ import {
 } from '@/components/ui/table'
 import { Food } from '@/lib/types'
 import { Plus, Minus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface SelectedFoodListProps {
   selectedFoods: Food[]
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
+  onSaveDay: () => void
+  isSaving?: boolean
+  proteinTarget?: number
   totals: {
     protein: number
     calories: number
     carbs: number
   }
-  proteinPercentageChange?: number // Added new prop
+  proteinPercentageChange?: number
 }
-
-const proteinTarget = 150 // Hardcoded target, can be dynamic
 
 export default function SelectedFoodList({
   selectedFoods,
   foodCounts,
   onAdd,
   onRemove,
+  onSaveDay,
+  isSaving = false,
+  proteinTarget = 150,
   totals,
-  proteinPercentageChange // Added new prop
+  proteinPercentageChange
 }: SelectedFoodListProps) {
   const hasSelectedFoods = Object.keys(foodCounts).length > 0
 
@@ -135,9 +140,9 @@ export default function SelectedFoodList({
             {/* Placeholder for progress bar/chart */}
             <p className="text-sm font-bold text-muted-foreground">Protein</p>
 
-            <div className="h-5 w-full rounded-sm rounded-l-sm bg-gray-700">
+            <div className="h-5 w-full rounded-sm bg-gray-700">
               <div
-                className="h-5  rounded-sm bg-emerald-500"
+                className="h-5 rounded-sm bg-emerald-500"
                 style={{
                   width: `${Math.min(100, (totals.protein / (proteinTarget || 1)) * 100)}%`
                 }}></div>
@@ -146,6 +151,17 @@ export default function SelectedFoodList({
               Target: {proteinTarget ? `${proteinTarget}g` : 'Not set'}
             </p>
           </div>
+        </div>
+      )}
+      {hasSelectedFoods && (
+        <div className="bg-[#2e3039] px-3 pb-3 pt-1">
+          <Button
+            type="button"
+            onClick={onSaveDay}
+            disabled={isSaving}
+            className="h-9 w-full text-xs font-semibold">
+            {isSaving ? 'Saving...' : "Save Today's Food"}
+          </Button>
         </div>
       )}
     </div>
