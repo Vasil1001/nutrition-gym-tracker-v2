@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 export default function RightPanelSkeleton() {
   return (
     <div className="relative order-1 max-h-[calc(100vh-11rem)] overflow-y-auto md:order-2 lg:border-l">
-      <div className="space-y-4 pb-4 pt-4 lg:pl-4">
+      <div className="space-y-4 py-4 lg:pl-4">
         {/* Daily Goals (collapsed header only) */}
         <Card className="relative overflow-hidden bg-card/50">
           <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />

@@ -40,10 +40,6 @@ const Navbar = () => {
         {
           href: '/',
           label: 'Nutrition Tracking'
-        },
-        {
-          href: '/weights',
-          label: 'Weights'
         }
       ]
     : [
@@ -63,7 +59,7 @@ const Navbar = () => {
       console.error('Error logging out:', error)
     } else {
       clearUserClientState(queryClient)
-      window.location.assign('/login')
+      window.location.assign('/')
     }
   }
 
@@ -75,21 +71,33 @@ const Navbar = () => {
           <div className="col-span-1 flex items-center">
             <Sheet>
               <SheetTrigger>
-                <Menu className="h-6 w-6 text-white md:hidden" />
+                <Menu className="h-6 w-6 text-foreground md:hidden" />
               </SheetTrigger>
-              <SheetContent side="left" className="w-[300px] bg-[#19191f] sm:w-[400px]">
-                <nav className="flex flex-col gap-4">
+              <SheetContent side="left" className="w-[300px] bg-background sm:w-[400px]">
+                <nav className="mt-6 flex flex-col gap-4">
                   {routes.map((route, i) => (
-                    <Link href={route.href} key={i}>
+                    <Link
+                      href={route.href}
+                      key={i}
+                      className="text-sm font-medium text-foreground hover:text-primary">
                       {route.label}
                     </Link>
                   ))}
-                  {isAuthenticated && <button onClick={handleLogout}>Logout</button>}
+                  {isAuthenticated && (
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="text-left text-sm font-medium text-muted-foreground hover:text-foreground">
+                      Logout
+                    </button>
+                  )}
                 </nav>
               </SheetContent>
             </Sheet>
             <Link href="/">
-              <h1 className="text-lg font-bold tracking-tighter text-white">Nutrition Tracker</h1>
+              <h1 className="text-lg font-bold tracking-tighter text-foreground">
+                Nutrition Tracker
+              </h1>
             </Link>
           </div>
 
@@ -101,8 +109,8 @@ const Navbar = () => {
                   <Link
                     href={route.href}
                     className={cn(
-                      `text-sm font-medium text-white transition-colors hover:bg-[#2e3039]/70`,
-                      pathname === route.href ? 'bg-[#2e3039]' : 'hover:bg-[#2e3039]/60'
+                      'text-sm font-medium text-foreground transition-colors hover:bg-accent/70',
+                      pathname === route.href ? 'bg-accent' : 'hover:bg-accent/60'
                     )}>
                     {route.label}
                   </Link>

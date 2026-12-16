@@ -74,7 +74,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
         />
         {errors.email && <p className="mt-2 text-sm text-red-600">{errors.email.message}</p>}
         {fieldError?.field === 'email' && (
-          <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+          <p className="mt-2 text-sm text-red-600">{fieldError.message}</p>
         )}
       </div>
       {/* Password */}
@@ -93,7 +93,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
         />
         {errors.password && <p className="mt-2 text-sm text-red-600">{errors.password.message}</p>}
         {fieldError?.field === 'password' && (
-          <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+          <p className="mt-2 text-sm text-red-600">{fieldError.message}</p>
         )}
       </div>
       {/* Confirm Password */}
@@ -115,7 +115,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
             <p className="mt-2 text-sm text-red-600">{errors.confirmPassword.message}</p>
           )}
           {fieldError?.field === 'confirmPassword' && (
-            <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+            <p className="mt-2 text-sm text-red-600">{fieldError.message}</p>
           )}
         </div>
       )}

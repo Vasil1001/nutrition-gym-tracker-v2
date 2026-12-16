@@ -58,7 +58,7 @@ export default function RegisterPage() {
               <div className="mx-auto mb-3 h-24 w-24 rounded-xl border-2 border-dashed bg-white/30 p-5 lg:h-32 lg:w-32">
                 <FruitBowlIcon />
               </div>
-              <h3 className="text-md mb-2 font-medium tracking-tight">Nutrition</h3>
+              <h3 className="mb-2 text-base font-medium tracking-tight">Nutrition</h3>
               <p className="text-xs opacity-90">Start your journey today</p>
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function RegisterPage() {
           <div className="mx-auto flex w-full max-w-lg flex-col">
             <div className="mb-6 text-center">
               <h2 className="mb-2 text-3xl font-bold text-gray-900">Register</h2>
-              <p className="text-md text-gray-600">Create your free account</p>
+              <p className="text-base text-gray-600">Create your free account</p>
             </div>
             {/* Use reusable AuthForm with confirm password */}
             <AuthForm

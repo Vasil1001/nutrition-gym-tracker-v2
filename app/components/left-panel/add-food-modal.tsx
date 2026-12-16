@@ -15,18 +15,28 @@ type AddFoodModalProps = {
   onAddFood: (food: Omit<Food, 'id' | 'user_id'>) => Promise<Food>
 }
 
+type FoodFormState = {
+  name: string
+  serving_size: string
+  protein: string
+  calories: string
+  carbs: string
+}
+
+const INITIAL_FOOD_FORM: FoodFormState = {
+  name: '',
+  serving_size: '',
+  protein: '',
+  calories: '',
+  carbs: ''
+}
+
 export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
   const { session } = useAuth()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [newFood, setNewFood] = useState<Omit<Food, 'id' | 'user_id'>>({
-    name: '',
-    serving_size: '',
-    protein: 0,
-    calories: 0,
-    carbs: 0
-  })
+  const [newFood, setNewFood] = useState<FoodFormState>(INITIAL_FOOD_FORM)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -36,18 +46,36 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
       return
     }
 
+    const protein = Number(newFood.protein)
+    const calories = Number(newFood.calories)
+    const carbs = Number(newFood.carbs)
+
+    if (
+      !newFood.name.trim() ||
+      !newFood.serving_size.trim() ||
+      !Number.isFinite(protein) ||
+      !Number.isFinite(calories) ||
+      !Number.isFinite(carbs) ||
+      protein < 0 ||
+      calories < 0 ||
+      carbs < 0
+    ) {
+      setError('Please enter valid non-negative numbers for all nutrition fields.')
+      return
+    }
+
     try {
       setIsSubmitting(true)
       setError(null)
-      await onAddFood(newFood)
-      setOpen(false)
-      setNewFood({
-        name: '',
-        serving_size: '',
-        protein: 0,
-        calories: 0,
-        carbs: 0
+      await onAddFood({
+        name: newFood.name.trim(),
+        serving_size: newFood.serving_size.trim(),
+        protein,
+        calories,
+        carbs
       })
+      setOpen(false)
+      setNewFood(INITIAL_FOOD_FORM)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to add food'
       setError(message)
@@ -110,11 +138,13 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
               <Input
                 id="protein"
                 value={newFood.protein}
-                onChange={(e) => setNewFood({ ...newFood, protein: parseFloat(e.target.value) })}
+                onChange={(e) => setNewFood({ ...newFood, protein: e.target.value })}
                 className="rounded-md border border-[#30303b] bg-background/50 shadow-sm transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
                 required
                 type="number"
+                min="0"
                 step="0.1"
+                placeholder="0"
               />
             </div>
             <div className="grid gap-2">
@@ -124,10 +154,12 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
               <Input
                 id="calories"
                 value={newFood.calories}
-                onChange={(e) => setNewFood({ ...newFood, calories: parseFloat(e.target.value) })}
+                onChange={(e) => setNewFood({ ...newFood, calories: e.target.value })}
                 className="rounded-md border border-[#30303b] bg-background/50 shadow-sm transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
                 required
                 type="number"
+                min="0"
+                placeholder="0"
               />
             </div>
             <div className="grid gap-2">
@@ -137,11 +169,13 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
               <Input
                 id="carbs"
                 value={newFood.carbs}
-                onChange={(e) => setNewFood({ ...newFood, carbs: parseFloat(e.target.value) })}
+                onChange={(e) => setNewFood({ ...newFood, carbs: e.target.value })}
                 className="rounded-md border border-[#30303b] bg-background/50 shadow-sm transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
                 required
                 type="number"
+                min="0"
                 step="0.1"
+                placeholder="0"
               />
             </div>
           </div>

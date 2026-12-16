@@ -107,7 +107,7 @@ export default function FoodCard({
               type="button"
               aria-label={`Delete ${food.name}`}
               onClick={() => setShowDeleteDialog(true)}
-              className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 hover:bg-black/5 hover:text-destructive dark:hover:bg-white/10">
+              className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/5 hover:text-destructive focus:opacity-100 dark:hover:bg-white/10">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}

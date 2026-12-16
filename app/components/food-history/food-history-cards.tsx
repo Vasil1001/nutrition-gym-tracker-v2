@@ -137,7 +137,7 @@ export default function FoodHistoryCards({
                     isProteinTargetHit(summary.totalProtein) ? 'bg-blue-500/10' : ''
                   }`}>
                   <div
-                    className="flex-grow"
+                    className="grow"
                     onClick={() => {
                       setSelectedSummary(summary)
                       setShowAllSummaries(false)

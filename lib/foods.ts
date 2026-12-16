@@ -1,6 +1,6 @@
-import { Food, FoodSummary } from './types'
+import { Food } from './types'
 
-export const foods: Food[] = [
+export const defaultFoods: Omit<Food, 'id' | 'user_id'>[] = [
   {
     name: 'White Rice',
     serving_size: '100g',

@@ -54,7 +54,7 @@ export default function LoginPage() {
               <div className="mx-auto mb-3 h-24 w-24 rounded-xl border-2 border-dashed bg-white/30 p-5 lg:h-32 lg:w-32">
                 <FruitBowlIcon />
               </div>
-              <h3 className="text-md mb-2 font-medium tracking-tight">Nutrition</h3>
+              <h3 className="mb-2 text-base font-medium tracking-tight">Nutrition</h3>
               <p className="text-xs opacity-90">Start your journey today</p>
             </div>
           </div>

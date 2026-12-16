@@ -195,7 +195,7 @@ export default function FoodAsListTable({
                         type="button"
                         aria-label={`Delete ${food.name}`}
                         onClick={() => setFoodToDelete(food)}
-                        className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus:opacity-100 group-hover:opacity-100">
+                        className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive focus:opacity-100">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                       {isSelected ? (
