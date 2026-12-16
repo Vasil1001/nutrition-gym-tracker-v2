@@ -1,236 +1,285 @@
-import React, { useState, useEffect } from 'react'
+'use client'
+
+import React, { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import type {
+  ActivityLevel,
+  BiologicalSex,
+  FitnessGoal,
+  UnitSystem
+} from '@/lib/nutrition-targets'
+
+export interface TargetsFormValues {
+  sex: BiologicalSex
+  weight: number
+  height: number
+  age?: number
+  activityLevel: ActivityLevel
+  fitnessGoal: FitnessGoal
+  unitSystem: UnitSystem
+  weightKg?: number
+  heightCm?: number
+  weightLbs?: number
+  heightInches?: number
+}
 
 type TargetsModalProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onSubmit: (data: any) => void
-  savedData?: any
+  onSubmit: (data: TargetsFormValues) => void
+  initialValues?: Partial<TargetsFormValues>
 }
 
-function TargetsModal({ isOpen, onOpenChange, onSubmit, savedData }: TargetsModalProps) {
-  const [sex, setSex] = useState('')
+const ACTIVITY_OPTIONS: { value: ActivityLevel; desc: string }[] = [
+  { value: 'Sedentary', desc: 'Little to no structured exercise' },
+  { value: 'Moderately Active', desc: 'Regular training 3–5 days/week' },
+  { value: 'Highly Active', desc: 'Intense training 6–7 days/week' }
+]
+
+const GOAL_OPTIONS: FitnessGoal[] = ['Build Muscle', 'Lose Weight', 'Maintain']
+
+function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: TargetsModalProps) {
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric')
+  const [sex, setSex] = useState<BiologicalSex | ''>('')
   const [weight, setWeight] = useState('')
   const [height, setHeight] = useState('')
-  const [unitSystem, setUnitSystem] = useState('metric') // 'metric' or 'imperial'
-  const [activityLevel, setActivityLevel] = useState('')
-  const [fitnessGoal, setFitnessGoal] = useState('')
+  const [age, setAge] = useState('')
+  const [activityLevel, setActivityLevel] = useState<ActivityLevel | ''>('')
+  const [fitnessGoal, setFitnessGoal] = useState<FitnessGoal | ''>('')
+  const [formError, setFormError] = useState<string | null>(null)
 
-  // Initialize form with saved data if available
   useEffect(() => {
-    if (savedData) {
-      if (savedData.sex) setSex(savedData.sex)
-      if (savedData.unitSystem) setUnitSystem(savedData.unitSystem)
+    if (!isOpen || !initialValues) return
 
-      // Set weight and height based on unit system
-      if (savedData.unitSystem === 'imperial' && savedData.weightLbs) {
-        setWeight(String(Math.round(savedData.weightLbs)))
-      } else if (savedData.weightKg) {
-        setWeight(String(Math.round(savedData.weightKg)))
-      }
+    const nextUnit = initialValues.unitSystem ?? 'metric'
+    setUnitSystem(nextUnit)
+    if (initialValues.sex) setSex(initialValues.sex)
 
-      if (savedData.unitSystem === 'imperial' && savedData.heightInches) {
-        setHeight(String(Math.round(savedData.heightInches)))
-      } else if (savedData.heightCm) {
-        setHeight(String(Math.round(savedData.heightCm)))
-      }
-
-      if (savedData.activityLevel) setActivityLevel(savedData.activityLevel)
-      if (savedData.fitnessGoal) setFitnessGoal(savedData.fitnessGoal)
+    if (nextUnit === 'imperial' && initialValues.weightLbs) {
+      setWeight(String(Math.round(initialValues.weightLbs)))
+    } else if (initialValues.weightKg) {
+      setWeight(String(Math.round(initialValues.weightKg)))
     }
-  }, [savedData])
+
+    if (nextUnit === 'imperial' && initialValues.heightInches) {
+      setHeight(String(Math.round(initialValues.heightInches)))
+    } else if (initialValues.heightCm) {
+      setHeight(String(Math.round(initialValues.heightCm)))
+    }
+
+    if (initialValues.age) setAge(String(initialValues.age))
+    if (initialValues.activityLevel) setActivityLevel(initialValues.activityLevel)
+    if (initialValues.fitnessGoal) setFitnessGoal(initialValues.fitnessGoal)
+    setFormError(null)
+  }, [isOpen, initialValues])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (sex && Number(weight) > 0 && Number(height) > 0 && activityLevel && fitnessGoal) {
-      let weightKg = Number(weight)
-      let heightCm = Number(height)
-      let weightLbs = Number(weight)
-      let heightInches = Number(height)
+    const parsedWeight = Number(weight)
+    const parsedHeight = Number(height)
+    const parsedAge = age.trim() === '' ? undefined : Number(age)
 
-      if (unitSystem === 'imperial') {
-        // Convert lbs to kg and inches to cm
-        weightKg = weightLbs * 0.453592
-        heightCm = heightInches * 2.54
-      } else {
-        // Convert kg to lbs and cm to inches
-        weightLbs = weightKg / 0.453592
-        heightInches = heightCm / 2.54
-      }
-
-      const data = {
-        sex,
-        weightKg,
-        weightLbs,
-        heightCm,
-        heightInches,
-        activityLevel,
-        fitnessGoal,
-        unitSystem
-      }
-      onSubmit(data)
-    } else {
-      alert('Please fill all fields with valid values.')
+    if (
+      !sex ||
+      !Number.isFinite(parsedWeight) ||
+      parsedWeight <= 0 ||
+      !Number.isFinite(parsedHeight) ||
+      parsedHeight <= 0 ||
+      !activityLevel ||
+      !fitnessGoal
+    ) {
+      setFormError('Please select your sex, activity level, goal, and enter valid measurements.')
+      return
     }
+
+    if (parsedAge !== undefined && (!Number.isFinite(parsedAge) || parsedAge < 13 || parsedAge > 100)) {
+      setFormError('Please enter a valid age between 13 and 100, or leave it blank.')
+      return
+    }
+
+    setFormError(null)
+    onSubmit({
+      sex,
+      weight: parsedWeight,
+      height: parsedHeight,
+      age: parsedAge,
+      activityLevel,
+      fitnessGoal,
+      unitSystem
+    })
   }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto py-6 sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-center text-xl font-bold">Set Your Targets</DialogTitle>
+          <DialogTitle className="text-center text-xl font-bold">
+            Calculate Daily Targets
+          </DialogTitle>
           <p className="text-center text-sm text-muted-foreground">
-            Help us calculate your recommended daily targets
+            Powered by the Mifflin-St Jeor equation for accurate macro targets
           </p>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="grid gap-6 py-4">
+        <form onSubmit={handleSubmit} className="grid gap-5 py-3">
+          {formError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-400">
+              {formError}
+            </div>
+          )}
+
           {/* Unit System Toggle */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <Label className="text-sm font-medium">Unit System</Label>
-            <RadioGroup value={unitSystem} onValueChange={setUnitSystem} className="flex gap-2">
-              <div
-                className={`flex flex-1 cursor-pointer items-center justify-between rounded-md border p-2 text-sm transition-colors hover:bg-accent/50 ${
-                  unitSystem === 'metric' ? 'border-primary/50 bg-primary/5' : 'border-border'
-                }`}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="metric" id="metric" />
-                  <Label htmlFor="metric" className="cursor-pointer">
-                    Metric (kg & cm)
-                  </Label>
-                </div>
-              </div>
-              <div
-                className={`flex flex-1 cursor-pointer items-center justify-between rounded-md border p-2 text-sm transition-colors hover:bg-accent/50 ${
-                  unitSystem === 'imperial' ? 'border-primary/50 bg-primary/5' : 'border-border'
-                }`}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="imperial" id="imperial" />
-                  <Label htmlFor="imperial" className="cursor-pointer">
-                    Imperial (lbs & inches)
-                  </Label>
-                </div>
-              </div>
+            <RadioGroup
+              value={unitSystem}
+              onValueChange={(value) => setUnitSystem(value as UnitSystem)}
+              className="grid grid-cols-2 gap-2">
+              {[
+                { value: 'metric' as const, label: 'Metric (kg & cm)' },
+                { value: 'imperial' as const, label: 'Imperial (lbs & in)' }
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  htmlFor={`unit-${option.value}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm transition-colors hover:bg-accent/50 ${
+                    unitSystem === option.value
+                      ? 'border-primary/60 bg-primary/10'
+                      : 'border-border'
+                  }`}>
+                  <RadioGroupItem value={option.value} id={`unit-${option.value}`} />
+                  <span className="text-xs font-medium sm:text-sm">{option.label}</span>
+                </label>
+              ))}
             </RadioGroup>
           </div>
 
-          {/* Sex selection */}
-          <div className="space-y-3">
+          {/* Biological Sex selection */}
+          <div className="space-y-2.5">
             <Label className="text-sm font-medium">Biological Sex</Label>
-            <RadioGroup value={sex} onValueChange={setSex} className="flex gap-2">
-              <div
-                className={`flex flex-1 cursor-pointer items-center justify-between rounded-md border p-2 text-sm transition-colors hover:bg-accent/50 ${
-                  sex === 'Male' ? 'border-primary/50 bg-primary/5' : 'border-border'
-                }`}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Male" id="male" />
-                  <Label htmlFor="male" className="cursor-pointer">
-                    Male
-                  </Label>
-                </div>
-              </div>
-              <div
-                className={`flex flex-1 cursor-pointer items-center justify-between rounded-md border p-2 text-sm transition-colors hover:bg-accent/50 ${
-                  sex === 'Female' ? 'border-primary/50 bg-primary/5' : 'border-border'
-                }`}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Female" id="female" />
-                  <Label htmlFor="female" className="cursor-pointer">
-                    Female
-                  </Label>
-                </div>
-              </div>
+            <RadioGroup
+              value={sex}
+              onValueChange={(value) => setSex(value as BiologicalSex)}
+              className="grid grid-cols-2 gap-2">
+              {(['Male', 'Female'] as const).map((option) => (
+                <label
+                  key={option}
+                  htmlFor={`sex-${option.toLowerCase()}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm transition-colors hover:bg-accent/50 ${
+                    sex === option ? 'border-primary/60 bg-primary/10' : 'border-border'
+                  }`}>
+                  <RadioGroupItem value={option} id={`sex-${option.toLowerCase()}`} />
+                  <span className="font-medium">{option}</span>
+                </label>
+              ))}
             </RadioGroup>
           </div>
 
-          {/* Weight and height inputs */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="weight" className="text-sm font-medium">
+          {/* Weight, Height & optional Age */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="target-weight" className="text-xs font-medium sm:text-sm">
                 Weight ({unitSystem === 'metric' ? 'kg' : 'lbs'})
               </Label>
               <Input
-                id="weight"
+                id="target-weight"
                 type="number"
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 min="1"
+                step="0.1"
                 required
-                className="rounded-md border border-[#30303b] bg-background/50 shadow-sm transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                placeholder={unitSystem === 'metric' ? '75' : '165'}
+                className="rounded-md border border-border bg-background/50 shadow-sm"
               />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="height" className="text-sm font-medium">
-                Height ({unitSystem === 'metric' ? 'cm' : 'inches'})
+            <div className="grid gap-1.5">
+              <Label htmlFor="target-height" className="text-xs font-medium sm:text-sm">
+                Height ({unitSystem === 'metric' ? 'cm' : 'in'})
               </Label>
               <Input
-                id="height"
+                id="target-height"
                 type="number"
                 value={height}
                 onChange={(e) => setHeight(e.target.value)}
                 min="1"
+                step="0.1"
                 required
-                className="rounded-md border border-[#30303b] bg-background/50 shadow-sm transition-colors focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
+                placeholder={unitSystem === 'metric' ? '180' : '70'}
+                className="rounded-md border border-border bg-background/50 shadow-sm"
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="target-age" className="text-xs font-medium sm:text-sm">
+                Age <span className="font-normal text-muted-foreground">(opt.)</span>
+              </Label>
+              <Input
+                id="target-age"
+                type="number"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                min="13"
+                max="100"
+                placeholder="28"
+                className="rounded-md border border-border bg-background/50 shadow-sm"
               />
             </div>
           </div>
 
           {/* Activity level selection */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <Label className="block text-sm font-medium">Activity Level</Label>
             <RadioGroup
               value={activityLevel}
-              onValueChange={setActivityLevel}
+              onValueChange={(value) => setActivityLevel(value as ActivityLevel)}
               className="space-y-2">
-              {[
-                { value: 'Sedentary', desc: 'Little to no exercise' },
-                { value: 'Moderately Active', desc: 'Regular exercise 3-5 days/week' },
-                { value: 'Highly Active', desc: 'Intense exercise 6-7 days/week' }
-              ].map((level) => (
-                <div
+              {ACTIVITY_OPTIONS.map((level) => (
+                <label
                   key={level.value}
-                  className={`flex cursor-pointer items-center rounded-md border p-2.5 transition-colors hover:bg-accent/50 ${
+                  htmlFor={`activity-${level.value}`}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors hover:bg-accent/50 ${
                     activityLevel === level.value
-                      ? 'border-primary/50 bg-primary/5'
+                      ? 'border-primary/60 bg-primary/10'
                       : 'border-border'
                   }`}>
-                  <RadioGroupItem value={level.value} id={level.value} className="mr-3" />
-                  <Label htmlFor={level.value} className="flex-1 cursor-pointer">
+                  <RadioGroupItem value={level.value} id={`activity-${level.value}`} />
+                  <div className="flex-1">
                     <div className="text-sm font-medium">{level.value}</div>
                     <div className="text-xs text-muted-foreground">{level.desc}</div>
-                  </Label>
-                </div>
+                  </div>
+                </label>
               ))}
             </RadioGroup>
           </div>
 
           {/* Fitness goal selection */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <Label className="block text-sm font-medium">Fitness Goal</Label>
             <RadioGroup
               value={fitnessGoal}
-              onValueChange={setFitnessGoal}
+              onValueChange={(value) => setFitnessGoal(value as FitnessGoal)}
               className="grid grid-cols-3 gap-2">
-              {['Build Muscle', 'Lose Weight', 'Maintain'].map((goal) => (
-                <div
+              {GOAL_OPTIONS.map((goal) => (
+                <label
                   key={goal}
-                  className={`flex cursor-pointer flex-col items-center justify-center rounded-md border px-4 py-3 text-center transition-colors hover:bg-accent/50 ${
-                    fitnessGoal === goal ? 'border-primary/50 bg-primary/5' : 'border-border'
+                  htmlFor={`goal-${goal}`}
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border p-3 text-center text-xs font-medium transition-colors hover:bg-accent/50 sm:text-sm ${
+                    fitnessGoal === goal ? 'border-primary/60 bg-primary/10' : 'border-border'
                   }`}>
-                  <RadioGroupItem value={goal} id={goal} className="sr-only" />
-                  <Label htmlFor={goal} className="cursor-pointer text-sm">
-                    {goal}
-                  </Label>
-                </div>
+                  <RadioGroupItem value={goal} id={`goal-${goal}`} className="sr-only" />
+                  <span>{goal}</span>
+                </label>
               ))}
             </RadioGroup>
           </div>
 
-          <Button type="submit" className="mt-6 w-full">
+          <Button type="submit" className="mt-2 w-full">
             Calculate Your Targets
           </Button>
         </form>

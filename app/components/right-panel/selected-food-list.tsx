@@ -40,21 +40,22 @@ export default function SelectedFoodList({
   const hasSelectedFoods = Object.keys(foodCounts).length > 0
 
   return (
-    <div className="mx-2 mt-6 flex max-h-[450px] flex-1 flex-col overflow-hidden rounded-xl bg-[#2e3039] outline outline-8 outline-[#2e3039]">
+    <div className="flex max-h-[450px] flex-1 flex-col overflow-hidden rounded-xl border border-black/10 bg-[#f4f4f5] shadow-sm dark:border-white/[0.08] dark:bg-[#1c1d24]">
       {!hasSelectedFoods ? (
-        <div className="flex h-[200px] items-center justify-center rounded-t-xl bg-[#19191f] text-muted-foreground">
-          No foods selected
+        <div className="flex h-[180px] flex-col items-center justify-center gap-1 px-4 text-center text-muted-foreground">
+          <p className="text-sm font-medium text-foreground/80">No foods selected yet</p>
+          <p className="text-xs text-muted-foreground">
+            Tap any food card on the left to build today&apos;s log.
+          </p>
         </div>
       ) : (
-        <Table containerClassName="overflow-x-hidden overflow-y-auto rounded-t-xl bg-[#19191f] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-[#525668] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-[#3d404d] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
-          <TableHeader className="sticky top-0 z-10 bg-[#19191f]">
-            <TableRow className="hover:bg-[#19191f]">
-              <TableHead className="w-[20px] rounded-tl-xl text-left hover:bg-[#19191f]">
-                #
-              </TableHead>
-              <TableHead className="w-[150px]">Food</TableHead>
-              <TableHead className="w-[1px] text-center">Protein</TableHead>
-              <TableHead className="w-[1px] rounded-tr-xl text-center">Calories</TableHead>
+        <Table containerClassName="overflow-x-hidden overflow-y-auto bg-white/70 dark:bg-[#13141a] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-[#525668] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-[#3d404d] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
+          <TableHeader className="sticky top-0 z-10 bg-[#ececef] dark:bg-[#181920]">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-[20px] text-left text-xs">#</TableHead>
+              <TableHead className="w-[150px] text-xs">Food</TableHead>
+              <TableHead className="w-[1px] text-center text-xs">Protein</TableHead>
+              <TableHead className="w-[1px] text-center text-xs">Calories</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="overflow-y-auto sm:text-xs lg:text-sm">
@@ -62,15 +63,17 @@ export default function SelectedFoodList({
               const food = selectedFoods.find((f) => f.name === foodName)
               if (!food || count === 0) return null
               return (
-                <TableRow className="group hover:bg-[#2e3039]" key={i}>
-                  <TableCell className="w-[10px] text-left font-medium text-muted-foreground">
+                <TableRow
+                  className="group hover:bg-black/[0.04] dark:hover:bg-[#23252e]"
+                  key={i}>
+                  <TableCell className="w-[10px] text-left font-medium tabular-nums text-muted-foreground">
                     x{count}
                   </TableCell>
-                  <TableCell className="relative max-w-[150px] border-r">
+                  <TableCell className="relative max-w-[150px] border-r border-black/5 dark:border-white/[0.06]">
                     <span className="block truncate font-medium" title={foodName}>
                       {foodName}
                     </span>
-                    <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-[#2e3039] via-[#2e3039] to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+                    <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-[#f4f4f5] via-[#f4f4f5] to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 dark:from-[#23252e] dark:via-[#23252e]">
                       <button
                         type="button"
                         aria-label={`Remove one ${foodName}`}
@@ -87,78 +90,71 @@ export default function SelectedFoodList({
                       </button>
                     </div>
                   </TableCell>
-                  <TableCell className="border-r text-center">
+                  <TableCell className="border-r border-black/5 text-center tabular-nums dark:border-white/[0.06]">
                     {(Number(food.protein) * count).toFixed()}g
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className="text-center tabular-nums">
                     {(Number(food.calories) * count).toFixed()}cal
                   </TableCell>
                 </TableRow>
               )
             })}
-            {/* Totals row rendered inside the TableBody */}
-            <TableRow className="sticky bottom-0 w-full border-t bg-[#2e3039] text-sm  font-medium hover:bg-[#2e3039]">
-              <TableCell className="w-[20px] border-none py-3 pt-4 text-start text-muted-foreground">
+            {/* Sticky Totals row */}
+            <TableRow className="sticky bottom-0 w-full border-t bg-[#e9e9ec] text-sm font-medium hover:bg-[#e9e9ec] dark:bg-[#1c1d24] dark:hover:bg-[#1c1d24]">
+              <TableCell className="w-[20px] border-none py-3 text-start text-muted-foreground">
                 #
               </TableCell>
-              <TableCell className="w-[120px] border-none py-3 pt-4 text-start">Totals</TableCell>
-              <TableCell className="w-[1px] border-none py-3 pt-4 text-center">
+              <TableCell className="w-[120px] border-none py-3 text-start">Totals</TableCell>
+              <TableCell className="w-[1px] border-none py-3 text-center tabular-nums">
                 {totals.protein.toFixed()}g
               </TableCell>
-              <TableCell className="w-[1px] border-none py-3 pt-4 text-center">
+              <TableCell className="w-[1px] border-none py-3 text-center tabular-nums">
                 {totals.calories.toFixed()}cal
               </TableCell>
             </TableRow>
           </TableBody>
         </Table>
       )}
-      {!hasSelectedFoods && (
-        <TableRow className="sticky bottom-0 flex w-full  border-none  bg-[#2e3039] text-sm hover:bg-[#2e3039]">
-          <TableCell className="border-none py-3 pt-4 text-start text-muted-foreground"></TableCell>
-          <TableCell className="w-[150px] flex-1 border-none py-3 pt-4 text-start font-medium"></TableCell>
-          <TableCell className=" border-none py-5 text-center"></TableCell>
-          <TableCell className=" border-none py-5 text-center"></TableCell>
-        </TableRow>
-      )}
-      {/* Protein Intake Display */}
+
+      {/* Protein Intake Summary */}
       {hasSelectedFoods && (
-        <div className="grid grid-cols-2 items-center bg-[#2e3039] p-3">
+        <div className="grid grid-cols-2 items-center border-t border-black/10 p-3.5 dark:border-white/[0.07]">
           <div className="text-left">
-            <p className="text-sm font-bold text-muted-foreground">Protein</p>
-            <p className="text-3xl font-bold">{totals.protein.toFixed(1)}g</p>
+            <p className="text-xs font-medium text-muted-foreground">Protein</p>
+            <p className="text-2xl font-bold tabular-nums">{totals.protein.toFixed(1)}g</p>
             {proteinPercentageChange !== undefined && (
               <p
-                className={`text-sm ${
+                className={`text-xs tabular-nums ${
                   proteinPercentageChange > 0
                     ? 'text-emerald-500'
                     : proteinPercentageChange < 0
-                      ? 'text-red-500'
-                      : 'text-muted-foreground' // Neutral color for 0% change or when undefined
+                      ? 'text-red-400'
+                      : 'text-muted-foreground'
                 }`}>
-                Today {proteinPercentageChange > 0 ? '+' : ''}
+                vs prev {proteinPercentageChange > 0 ? '+' : ''}
                 {proteinPercentageChange.toFixed()}%
               </p>
             )}
           </div>
-          <div className="ml-2 flex h-full flex-col justify-between">
-            {/* Placeholder for progress bar/chart */}
-            <p className="text-sm font-bold text-muted-foreground">Protein</p>
-
-            <div className="h-5 w-full rounded-sm bg-gray-700">
+          <div className="ml-2 flex h-full flex-col justify-between gap-1.5">
+            <p className="text-xs font-medium text-muted-foreground">Protein Goal</p>
+            <div className="h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-[#111217]">
               <div
-                className="h-5 rounded-sm bg-emerald-500"
+                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                 style={{
                   width: `${Math.min(100, (totals.protein / (proteinTarget || 1)) * 100)}%`
-                }}></div>
+                }}
+              />
             </div>
-            <p className="mt-1 text-right text-xs text-muted-foreground">
+            <p className="text-right text-xs tabular-nums text-muted-foreground">
               Target: {proteinTarget ? `${proteinTarget}g` : 'Not set'}
             </p>
           </div>
         </div>
       )}
+
       {hasSelectedFoods && (
-        <div className="bg-[#2e3039] px-3 pb-3 pt-1">
+        <div className="px-3.5 pb-3.5">
           <Button
             type="button"
             onClick={onSaveDay}

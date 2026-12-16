@@ -13,7 +13,7 @@ export function BrandMark({
 }: BrandMarkProps) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] shadow-inner">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/10 bg-zinc-950 shadow-inner dark:border-white/15 dark:bg-white/[0.06]">
         <svg
           width="18"
           height="18"

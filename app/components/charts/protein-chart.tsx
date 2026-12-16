@@ -222,7 +222,7 @@ export function ProteinChart({
             onClick={showOlderData}
             disabled={startIndex <= 0}
             className={`flex items-center rounded-md border px-2 py-1 text-xs ${
-              startIndex <= 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-gray-100'
+              startIndex <= 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-accent'
             }`}>
             <ChevronLeft className="mr-1 h-3 w-3" />
             Older
@@ -236,7 +236,7 @@ export function ProteinChart({
             onClick={showNewerData}
             disabled={pageOffset <= 0}
             className={`flex items-center rounded-md border px-2 py-1 text-xs ${
-              pageOffset <= 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-gray-100'
+              pageOffset <= 0 ? 'cursor-not-allowed opacity-50' : 'hover:bg-accent'
             }`}>
             Newer
             <ChevronRight className="ml-1 h-3 w-3" />
