@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
 import { SavedTargets } from '@/lib/types'
+import { buildGuestDemoTargets } from '@/lib/guest-demo-seed'
 
 const DEFAULT_TARGETS: SavedTargets = {
   calories: { target: 2000, current: 0 },
@@ -11,7 +12,32 @@ const DEFAULT_TARGETS: SavedTargets = {
   carbs: { target: 250, current: 0 }
 }
 
-async function fetchUserTargets(userId: string): Promise<SavedTargets> {
+interface TargetsQueryResult {
+  targets: SavedTargets
+  hasSavedTargets: boolean
+}
+
+const seedingTargetUsers = new Set<string>()
+
+function buildTargetRow(userId: string, targets: SavedTargets) {
+  return {
+    user_id: userId,
+    bmi: targets.bmi,
+    bmi_position: targets.bmiPosition,
+    bmi_status: targets.bmiStatus,
+    calories_target: Math.round(targets.calories.target),
+    protein_target: Math.round(targets.protein.target),
+    carbs_target: Math.round(targets.carbs.target),
+    underweight_max: targets.underweightMax,
+    normal_max: targets.normalMax,
+    overweight_max: targets.overweightMax,
+    height_cm: targets.heightCm !== undefined ? Math.round(targets.heightCm) : undefined,
+    weight_kg: targets.weightKg !== undefined ? Math.round(targets.weightKg) : undefined,
+    updated_at: new Date().toISOString()
+  }
+}
+
+async function fetchUserTargets(userId: string, isAnonymous: boolean): Promise<TargetsQueryResult> {
   const { data, error } = await supabase
     .from('user_targets')
     .select('*')
@@ -24,36 +50,70 @@ async function fetchUserTargets(userId: string): Promise<SavedTargets> {
     throw error
   }
 
+  const seedKey = `targets_seeded_${userId}`
+  const alreadySeeded = typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'true'
+
   if (!data) {
-    return DEFAULT_TARGETS
+    // Auto-seed realistic Mifflin-St Jeor targets once for first-time anonymous guest demos
+    if (isAnonymous && !alreadySeeded && !seedingTargetUsers.has(userId)) {
+      seedingTargetUsers.add(userId)
+      try {
+        const guestTargets = buildGuestDemoTargets()
+        const { error: seedError } = await supabase
+          .from('user_targets')
+          .insert(buildTargetRow(userId, guestTargets))
+
+        if (seedError) {
+          console.error('Error seeding guest targets:', seedError)
+          return { targets: DEFAULT_TARGETS, hasSavedTargets: false }
+        }
+
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(seedKey, 'true')
+        }
+        return { targets: guestTargets, hasSavedTargets: true }
+      } finally {
+        seedingTargetUsers.delete(userId)
+      }
+    }
+
+    return { targets: DEFAULT_TARGETS, hasSavedTargets: false }
+  }
+
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(seedKey, 'true')
   }
 
   return {
-    calories: { target: data.calories_target, current: 0 },
-    protein: { target: data.protein_target, current: 0 },
-    carbs: { target: data.carbs_target, current: 0 },
-    bmi: data.bmi,
-    bmiPosition: data.bmi_position,
-    bmiStatus: data.bmi_status,
-    underweightMax: data.underweight_max,
-    normalMax: data.normal_max,
-    overweightMax: data.overweight_max,
-    heightCm: data.height_cm,
-    weightKg: data.weight_kg
+    hasSavedTargets: true,
+    targets: {
+      calories: { target: data.calories_target, current: 0 },
+      protein: { target: data.protein_target, current: 0 },
+      carbs: { target: data.carbs_target, current: 0 },
+      bmi: data.bmi,
+      bmiPosition: data.bmi_position,
+      bmiStatus: data.bmi_status,
+      underweightMax: data.underweight_max,
+      normalMax: data.normal_max,
+      overweightMax: data.overweight_max,
+      heightCm: data.height_cm,
+      weightKg: data.weight_kg
+    }
   }
 }
 
 /**
  * Custom hook to manage user nutrition targets with Supabase + TanStack Query.
- * Shared across RightPanel, FoodHistoryCards, and ProteinChart via the same query key.
+ * Shared across RightPanel, StickyTotalsBar, FoodHistoryCards, and ProteinChart via the same query key.
  */
 const useUserTargets = (session: Session | null) => {
   const queryClient = useQueryClient()
   const userId = session?.user?.id
+  const isAnonymous = Boolean(session?.user?.is_anonymous)
 
   const targetsQuery = useQuery({
     queryKey: queryKeys.userTargets(userId),
-    queryFn: () => fetchUserTargets(userId!),
+    queryFn: () => fetchUserTargets(userId!, isAnonymous),
     enabled: Boolean(userId)
   })
 
@@ -61,21 +121,7 @@ const useUserTargets = (session: Session | null) => {
     mutationFn: async (newTargets: SavedTargets) => {
       if (!userId) return newTargets
 
-      const targetData = {
-        user_id: userId,
-        bmi: newTargets.bmi,
-        bmi_position: newTargets.bmiPosition,
-        bmi_status: newTargets.bmiStatus,
-        calories_target: newTargets.calories.target,
-        protein_target: newTargets.protein.target,
-        carbs_target: newTargets.carbs.target,
-        underweight_max: newTargets.underweightMax,
-        normal_max: newTargets.normalMax,
-        overweight_max: newTargets.overweightMax,
-        height_cm: newTargets.heightCm,
-        weight_kg: newTargets.weightKg,
-        updated_at: new Date()
-      }
+      const targetData = buildTargetRow(userId, newTargets)
 
       const { data: existingData, error: checkError } = await supabase
         .from('user_targets')
@@ -99,18 +145,24 @@ const useUserTargets = (session: Session | null) => {
     onMutate: async (newTargets) => {
       const key = queryKeys.userTargets(userId)
       await queryClient.cancelQueries({ queryKey: key })
-      const previousTargets = queryClient.getQueryData<SavedTargets>(key)
+      const previousResult = queryClient.getQueryData<TargetsQueryResult>(key)
 
-      queryClient.setQueryData<SavedTargets>(key, newTargets)
+      queryClient.setQueryData<TargetsQueryResult>(key, {
+        targets: newTargets,
+        hasSavedTargets: true
+      })
 
-      return { previousTargets }
+      return { previousResult }
     },
     onError: (error, _newTargets, context) => {
       console.error('Error updating user targets:', error)
-      if (context?.previousTargets) {
-        queryClient.setQueryData(queryKeys.userTargets(userId), context.previousTargets)
+      if (context?.previousResult) {
+        queryClient.setQueryData(queryKeys.userTargets(userId), context.previousResult)
       }
       toast.error('Failed to save nutrition targets')
+    },
+    onSuccess: () => {
+      toast.success('Daily nutrition targets saved')
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.userTargets(userId) })
@@ -118,7 +170,8 @@ const useUserTargets = (session: Session | null) => {
   })
 
   return {
-    targets: targetsQuery.data ?? DEFAULT_TARGETS,
+    targets: targetsQuery.data?.targets ?? DEFAULT_TARGETS,
+    hasSavedTargets: targetsQuery.data?.hasSavedTargets ?? false,
     isLoading: targetsQuery.isLoading,
     updateTargets: updateTargetsMutation.mutate,
     isUpdating: updateTargetsMutation.isPending

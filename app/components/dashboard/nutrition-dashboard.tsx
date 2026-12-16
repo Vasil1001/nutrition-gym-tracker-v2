@@ -6,8 +6,10 @@ import { isSameDay } from 'date-fns'
 import FoodList from '@/app/components/left-panel/food-list'
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import GuestBanner from '@/app/components/auth/GuestBanner'
+import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useFoodSummaries } from '@/hooks/useFoodSummaries'
+import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
 import { ProteinChart } from '@/app/components/charts/protein-chart'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
@@ -43,6 +45,7 @@ export function NutritionDashboard() {
     saveFoodSummary,
     deleteFoodSummary
   } = useFoodSummaries(session)
+  const { hasSavedTargets, isLoading: isLoadingTargets } = useUserTargets(session)
 
   const handleAddFood = useCallback(
     (food: Food) => addFoodToSelection(food.name),
@@ -75,7 +78,11 @@ export function NutritionDashboard() {
 
   return (
     <div className="px-4 pb-8 pt-2 sm:px-0">
-      {isGuestUser && <GuestBanner />}
+      {isGuestUser && <GuestBanner userId={user?.id} />}
+      <TargetsOnboardingBanner
+        userId={user?.id}
+        visible={!isGuestUser && !authLoading && !isLoadingTargets && !hasSavedTargets}
+      />
       <StickyTotalsBar
         totals={liveTotals}
         foodCounts={foodCounts}

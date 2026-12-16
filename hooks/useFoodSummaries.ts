@@ -7,9 +7,12 @@ import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
 import { Food, FoodSummary } from '@/lib/types'
 import { buildSelectedItems, mergeFoodItems, summarizeItems } from '@/lib/food-summary-utils'
+import { buildGuestDemoSummaries } from '@/lib/guest-demo-seed'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 
-async function fetchFoodSummaries(userId: string): Promise<FoodSummary[]> {
+const seedingSummaryUsers = new Set<string>()
+
+async function fetchFoodSummaries(userId: string, isAnonymous: boolean): Promise<FoodSummary[]> {
   const { data, error } = await supabase
     .from('food_summaries')
     .select('*')
@@ -17,7 +20,48 @@ async function fetchFoodSummaries(userId: string): Promise<FoodSummary[]> {
     .order('date', { ascending: false })
 
   if (error) throw error
-  return data || []
+  const existingSummaries = (data || []) as FoodSummary[]
+
+  const seedKey = `summaries_seeded_${userId}`
+  const alreadySeeded = typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'true'
+
+  // Auto-seed 6 realistic past days once for first-time anonymous guest demos
+  if (
+    isAnonymous &&
+    existingSummaries.length === 0 &&
+    !alreadySeeded &&
+    !seedingSummaryUsers.has(userId)
+  ) {
+    seedingSummaryUsers.add(userId)
+    try {
+      const demoSummaries = buildGuestDemoSummaries(userId)
+      const { data: seededData, error: seedError } = await supabase
+        .from('food_summaries')
+        .insert(demoSummaries)
+        .select('*')
+
+      if (seedError) {
+        console.error('Error seeding guest food summaries:', seedError)
+        return []
+      }
+
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(seedKey, 'true')
+      }
+
+      return ((seededData || demoSummaries) as FoodSummary[]).sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      )
+    } finally {
+      seedingSummaryUsers.delete(userId)
+    }
+  }
+
+  if (existingSummaries.length > 0 && typeof window !== 'undefined') {
+    localStorage.setItem(seedKey, 'true')
+  }
+
+  return existingSummaries
 }
 
 interface SaveSummaryPayload {
@@ -28,10 +72,11 @@ interface SaveSummaryPayload {
 export function useFoodSummaries(session: Session | null) {
   const queryClient = useQueryClient()
   const userId = session?.user?.id
+  const isAnonymous = Boolean(session?.user?.is_anonymous)
 
   const summariesQuery = useQuery({
     queryKey: queryKeys.foodSummaries(userId),
-    queryFn: () => fetchFoodSummaries(userId!),
+    queryFn: () => fetchFoodSummaries(userId!, isAnonymous),
     enabled: Boolean(userId)
   })
 
