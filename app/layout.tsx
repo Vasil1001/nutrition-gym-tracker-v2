@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
-import Navbar from '@/app/components/navbar'
+import { AppShell } from '@/app/components/app-shell'
 import { AuthProvider } from './context/AuthContext'
 import { QueryProvider } from './providers/QueryProvider'
 import { Toaster } from '@/components/ui/toaster'
@@ -34,10 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <QueryProvider>
             <AuthProvider initialUser={initialUser}>
-              <Navbar />
-              <div className="mx-auto max-w-6xl  sm:px-6 lg:px-5">
-                <main className="h-full">{children}</main>
-              </div>
+              <AppShell>{children}</AppShell>
               <Toaster />
             </AuthProvider>
           </QueryProvider>

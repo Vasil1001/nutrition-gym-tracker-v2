@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PROTECTED_ROUTES = ['/']
+const PROTECTED_ROUTES: string[] = []
 const AUTH_ROUTES = ['/login', '/register']
 
 export async function updateSession(request: NextRequest) {
@@ -59,7 +59,7 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse
   }
 
-  if (user && isAuthRoute) {
+  if (user && !user.is_anonymous && isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
     const redirectResponse = NextResponse.redirect(url)

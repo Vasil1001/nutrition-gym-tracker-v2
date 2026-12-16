@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import { useForm, SubmitHandler } from 'react-hook-form'
 import Link from 'next/link'
+import { Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
-import { FruitBowlIcon } from '@/components/icons/FruitBowlIcon'
+import { AuthShell } from '@/app/components/auth/AuthShell'
 import { getAuthErrorMessage } from '@/lib/auth-errors'
 
 interface ForgotPasswordFormData {
@@ -45,85 +46,61 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50 px-4 backdrop-blur-lg">
-      <div className="flex w-full max-w-3xl rounded-2xl bg-white/80 shadow-xl backdrop-blur-sm xl:h-[650px]">
-        {/* Left side - hidden on mobile */}
-        <div className="hidden max-w-[250px] items-center justify-center bg-gradient-to-br from-green-400 to-blue-500 p-12 md:flex lg:max-w-xs">
-          <div className="space-y-6 text-center text-white">
-            <div className="rounded-2xl bg-white/20 p-2 backdrop-blur-sm">
-              <div className="mx-auto mb-3 h-24 w-24 rounded-xl border-2 border-dashed bg-white/30 p-5 lg:h-32 lg:w-32">
-                <FruitBowlIcon />
-              </div>
-              <h3 className="mb-2 text-base font-medium tracking-tight">Nutrition</h3>
-              <p className="text-xs opacity-90">Reset your password</p>
-            </div>
+    <AuthShell
+      title="Reset password"
+      subtitle="Enter your email and we’ll send you a reset link"
+      topRightLink={{ href: '/login', label: 'Sign in' }}
+      footer={
+        <p className="text-center text-sm text-zinc-400">
+          Remembered your password?{' '}
+          <Link href="/login" className="font-medium text-white transition-colors hover:underline">
+            Back to sign in
+          </Link>
+        </p>
+      }>
+      <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+        {formError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {formError}
           </div>
+        )}
+        {formSuccess && (
+          <div
+            role="status"
+            className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            {formSuccess}
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-medium text-zinc-300">
+            Email address
+          </label>
+          <input
+            id="forgot-email"
+            type="email"
+            autoComplete="email"
+            {...register('email', { required: 'Email is required' })}
+            className={`w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 ${
+              errors.email
+                ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20'
+                : 'border-white/[0.1] focus:border-emerald-500/70 focus:ring-emerald-500/20'
+            } transition-colors`}
+            placeholder="you@example.com"
+          />
+          {errors.email && <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>}
         </div>
 
-        {/* Right side */}
-        <div className="flex flex-1 bg-white p-6 md:p-12">
-          <div className="mx-auto flex w-full max-w-lg flex-col justify-between">
-            <div>
-              <div className="mb-6 text-center">
-                <h2 className="mb-2 text-3xl font-bold text-gray-900">Forgot password</h2>
-                <p className="text-gray-600">Enter your email to receive a reset link</p>
-              </div>
-
-              <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-                {formError && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {formError}
-                  </div>
-                )}
-                {formSuccess && (
-                  <div
-                    role="status"
-                    className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-                    {formSuccess}
-                  </div>
-                )}
-
-                <div>
-                  <label
-                    htmlFor="forgot-email"
-                    className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Email address
-                  </label>
-                  <input
-                    id="forgot-email"
-                    type="email"
-                    {...register('email', { required: 'Email is required' })}
-                    className={`w-full rounded-lg border bg-zinc-50 px-3.5 py-2.5 text-gray-800 ${
-                      errors.email ? 'border-red-500' : 'border-gray-300'
-                    } transition-all placeholder:text-sm focus:border-green-500 focus:ring-2 focus:ring-green-500`}
-                    placeholder="name@company.com"
-                  />
-                  {errors.email && (
-                    <p className="mt-2 text-sm text-red-600">{errors.email.message}</p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full rounded-lg bg-green-600 px-4 py-2.5 font-medium text-white transition-all hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
-                  {isSubmitting ? 'Sending...' : 'Send reset link'}
-                </button>
-              </form>
-            </div>
-
-            <div className="mt-6 text-center">
-              <Link
-                href="/login"
-                className="text-sm font-medium text-green-600 transition-colors hover:text-green-800">
-                Back to Sign in
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] disabled:cursor-not-allowed disabled:opacity-60">
+          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {isSubmitting ? 'Sending...' : 'Send reset link'}
+        </button>
+      </form>
+    </AuthShell>
   )
 }
