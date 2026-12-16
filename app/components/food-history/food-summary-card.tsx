@@ -35,6 +35,9 @@ export default function FoodSummaryCard({
 }: FoodSummaryCardProps) {
   const isProteinTargetHit = summary.totalProtein >= userTargets.protein
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [animateFromZero] = useState(
+    () => Date.now() - new Date(summary.date).getTime() < 5000
+  )
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation() // Prevent triggering card's onClick
@@ -71,6 +74,7 @@ export default function FoodSummaryCard({
             calories={{ current: summary.totalCalories, target: userTargets.calories }}
             protein={{ current: summary.totalProtein, target: userTargets.protein }}
             carbs={{ current: summary.totalCarbs || 0, target: userTargets.carbs }}
+            animateFromZero={animateFromZero}
           />
         </CardContent>
       </Card>

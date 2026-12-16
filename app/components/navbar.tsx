@@ -9,6 +9,8 @@ import { usePathname } from 'next/navigation'
 import { Button } from '../../components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '../../components/ui/sheet'
 import { useAuth } from '@/app/context/AuthContext'
+import { useQueryClient } from '@tanstack/react-query'
+import { clearUserClientState } from '@/lib/clear-user-state'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +27,7 @@ const Navbar = () => {
   const { theme, setTheme } = useTheme()
   const pathname = usePathname()
   const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
     return null
@@ -59,6 +62,7 @@ const Navbar = () => {
     if (error) {
       console.error('Error logging out:', error)
     } else {
+      clearUserClientState(queryClient)
       window.location.assign('/login')
     }
   }

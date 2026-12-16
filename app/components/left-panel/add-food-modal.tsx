@@ -8,18 +8,18 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog'
 import { useState } from 'react'
-import { supabase } from '@/lib/supabaseClient'
 import { useAuth } from '@/app/context/AuthContext'
 import { Food } from '@/lib/types'
 
 type AddFoodModalProps = {
-  onAddFood: (food: Food) => void
+  onAddFood: (food: Omit<Food, 'id' | 'user_id'>) => Promise<Food>
 }
 
 export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
   const { session } = useAuth()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [newFood, setNewFood] = useState<Omit<Food, 'id' | 'user_id'>>({
     name: '',
     serving_size: '',
@@ -36,25 +36,10 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
       return
     }
 
-    const foodWithUserId: Food = {
-      ...newFood,
-      user_id: session.user.id
-    }
-
-    const { data, error: insertError } = await supabase
-      .from('foods')
-      .insert([foodWithUserId])
-      .select()
-      .single()
-
-    if (insertError) {
-      setError(insertError.message)
-      console.error('Error adding food:', insertError)
-      return
-    }
-
-    if (data) {
-      onAddFood(data)
+    try {
+      setIsSubmitting(true)
+      setError(null)
+      await onAddFood(newFood)
       setOpen(false)
       setNewFood({
         name: '',
@@ -63,7 +48,12 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
         calories: 0,
         carbs: 0
       })
-      setError(null)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to add food'
+      setError(message)
+      console.error('Error adding food:', err)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -155,8 +145,8 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
               />
             </div>
           </div>
-          <Button type="submit" className="mt-4 w-full">
-            Add Food
+          <Button type="submit" className="mt-4 w-full" disabled={isSubmitting}>
+            {isSubmitting ? 'Adding...' : 'Add Food'}
           </Button>
         </form>
       </DialogContent>

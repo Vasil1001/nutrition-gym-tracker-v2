@@ -1,6 +1,8 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState } from 'react'
 import { format } from 'date-fns'
 import { FoodSummary } from '@/lib/types'
+import { useAuth } from '@/app/context/AuthContext'
+import { useUserTargets } from '@/hooks/useUserTargets'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,6 +22,7 @@ interface FoodHistoryCardsProps {
   foodCounts: { [key: string]: number }
   onDeleteSummary: (summaryId: string) => void
   isLoading?: boolean
+  isSaving?: boolean
 }
 
 export default function FoodHistoryCards({
@@ -27,8 +30,11 @@ export default function FoodHistoryCards({
   handleSaveDay,
   foodCounts,
   onDeleteSummary,
-  isLoading = false
+  isLoading = false,
+  isSaving = false
 }: FoodHistoryCardsProps) {
+  const { session } = useAuth()
+  const { targets } = useUserTargets(session)
   const [selectedSummary, setSelectedSummary] = useState<FoodSummary | null>(null)
   const [showAllSummaries, setShowAllSummaries] = useState(false)
   const [deleteConfirmation, setDeleteConfirmation] = useState<{
@@ -38,27 +44,12 @@ export default function FoodHistoryCards({
     open: false,
     summaryId: null
   })
-  const [userTargets, setUserTargets] = useState({
-    calories: 2000,
-    protein: 150,
-    carbs: 250
-  })
 
-  useEffect(() => {
-    const savedTargets = localStorage.getItem('nutritionTargets')
-    if (savedTargets) {
-      const targets = JSON.parse(savedTargets)
-      setUserTargets({
-        calories: targets.calories.target,
-        protein: targets.protein.target,
-        carbs: targets.carbs.target
-      })
-    }
-  }, [])
-
-  const sortedSummaries = useMemo(() => {
-    return [...summaries].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-  }, [summaries])
+  const userTargets = {
+    calories: targets.calories.target,
+    protein: targets.protein.target,
+    carbs: targets.carbs.target
+  }
 
   const displayedSummaries = summaries.slice(0, 6)
   const hasMoreSummaries = summaries.length > 6
@@ -94,9 +85,9 @@ export default function FoodHistoryCards({
         </div>
         <Button
           onClick={() => handleSaveDay()}
-          disabled={Object.keys(foodCounts).length === 0}
+          disabled={Object.keys(foodCounts).length === 0 || isSaving}
           className="px-2 text-xs md:px-3 md:text-sm">
-          Save Today&apos;s Food
+          {isSaving ? 'Saving...' : "Save Today's Food"}
         </Button>
       </div>
 

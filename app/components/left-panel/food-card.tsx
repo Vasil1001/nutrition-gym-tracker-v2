@@ -1,7 +1,9 @@
 'use client'
-import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card'
-import { FoodCardProps } from '@/lib/types'
-import { Minus, Plus } from 'lucide-react'
+
+import { useState } from 'react'
+import { Minus, Trash2 } from 'lucide-react'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -10,92 +12,141 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { FoodCardProps } from '@/lib/types'
+import { cn } from '@/lib/utils'
+
+const MEAL_BENCHMARKS = {
+  protein: 40,
+  carbs: 60,
+  calories: 500
+} as const
+
+const MACRO_COLORS = {
+  protein: '#2196F3',
+  carbs: '#4CAF50',
+  calories: '#FF9800'
+} as const
+
+function formatMacro(value: number) {
+  return Number(value.toFixed(1)).toString()
+}
+
 export default function FoodCard({
   food,
   count,
   onAdd,
   onRemove,
-  onRemoveFoodCard
+  onRemoveFoodCard,
+  activeSortMetric = null
 }: FoodCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const handleDeleteClick = () => {
-    setShowDeleteDialog(true)
-  }
+  const isSelected = count > 0
 
   const handleConfirmDelete = () => {
     onRemoveFoodCard()
     setShowDeleteDialog(false)
   }
-  const handleAdd = () => {
-    onAdd()
-  }
 
-  const handleRemove = () => {
-    if (count > 0) {
-      onRemove()
+  const macroCols = [
+    {
+      key: 'protein' as const,
+      label: 'Protein',
+      value: `${formatMacro(food.protein)}g`,
+      fill: Math.min(100, (food.protein / MEAL_BENCHMARKS.protein) * 100),
+      color: MACRO_COLORS.protein
+    },
+    {
+      key: 'carbs' as const,
+      label: 'Carbs',
+      value: `${formatMacro(food.carbs)}g`,
+      fill: Math.min(100, (food.carbs / MEAL_BENCHMARKS.carbs) * 100),
+      color: MACRO_COLORS.carbs
+    },
+    {
+      key: 'calories' as const,
+      label: 'Calories',
+      value: `${Math.round(food.calories)}`,
+      fill: Math.min(100, (food.calories / MEAL_BENCHMARKS.calories) * 100),
+      color: MACRO_COLORS.calories
     }
-  }
+  ]
 
   return (
     <div>
-      <Card key={food.name} className="group flex h-full flex-col rounded-lg">
-        <CardContent className="flex flex-1 flex-col rounded-xl p-3 text-base">
-          <div className="flex flex-1 flex-col">
-            <div className="mb-2">
-              <div className="flex items-start justify-between">
-                <div className="flex">
-                  <CardTitle className="mb-1 flex items-center text-xs">
-                    {count > 0 && (
-                      <span className="mr-1 whitespace-nowrap text-xs font-medium text-white">
-                        x{count}
-                      </span>
-                    )}
-                    <div className="flex cursor-pointer" onClick={handleDeleteClick}>
-                      <CardTitle className="flex text-sm font-medium hover:text-red-500 hover:line-through ">
-                        {food.name}
-                      </CardTitle>
-                    </div>
-                  </CardTitle>
-                </div>
-                <div className="relative z-10 flex shrink-0 items-end gap-0.5 font-supreme text-xs font-medium text-muted-foreground transition-all delay-150">
-                  {count > 0 && (
-                    <Minus
-                      className="h-5 w-5 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-foreground active:text-gray-400"
-                      onClick={handleRemove}
-                    />
-                  )}
-                  <Plus
-                    className="h-5 w-5 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-foreground active:text-gray-400"
-                    onClick={handleAdd}
-                  />
-                </div>
+      <Card
+        onClick={onAdd}
+        className={cn(
+          'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-colors',
+          isSelected
+            ? 'border-primary dark:bg-[#323540]'
+            : 'border-transparent hover:bg-[#eaeaee] dark:hover:bg-[#343742]'
+        )}>
+        {/* Top-right corner: Trash on hover when unselected; subtle [−] xN when selected */}
+        <div
+          className="absolute right-2.5 top-2.5 flex items-center gap-1"
+          onClick={(e) => e.stopPropagation()}>
+          {isSelected ? (
+            <>
+              <button
+                type="button"
+                aria-label={`Remove one ${food.name}`}
+                onClick={onRemove}
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-black/5 text-foreground opacity-100 transition-opacity hover:bg-black/10 focus:opacity-100 dark:bg-[#23252d] dark:hover:bg-[#3b3e4a] sm:opacity-0 sm:group-hover:opacity-100">
+                <Minus className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Add one ${food.name}`}
+                onClick={onAdd}
+                className="flex h-6 items-center rounded-md bg-primary/15 px-1.5 text-xs font-semibold tabular-nums text-primary transition-colors hover:bg-primary/25">
+                x{count}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              aria-label={`Delete ${food.name}`}
+              onClick={() => setShowDeleteDialog(true)}
+              className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100 hover:bg-black/5 hover:text-destructive dark:hover:bg-white/10">
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Header */}
+        <div className="mb-3.5 space-y-0.5 pr-8">
+          <h3 className="truncate text-sm font-semibold text-foreground">{food.name}</h3>
+          <p className="truncate font-supreme text-xs tabular-nums text-muted-foreground">
+            {food.serving_size}
+            {isSelected ? ` · ${Math.round(food.calories * count)} cal` : ' serving'}
+          </p>
+        </div>
+
+        {/* 3-Col Left-Aligned Value-over-Label Macro Bars */}
+        <div className="grid grid-cols-3 gap-2.5 text-left tabular-nums">
+          {macroCols.map((col) => (
+            <div key={col.key} className="min-w-0 space-y-1">
+              <div className="text-sm font-semibold leading-tight text-foreground">
+                {col.value}
               </div>
-              <CardDescription>
-                <p className="-mt-0.5 font-supreme text-xs text-muted-foreground">
-                  Per {food.serving_size} serving
-                </p>
-              </CardDescription>
+              <div
+                className={cn(
+                  'text-[11px] leading-tight',
+                  activeSortMetric === col.key
+                    ? 'font-semibold text-foreground'
+                    : 'text-muted-foreground'
+                )}>
+                {col.label}
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
+                <div
+                  className="h-full rounded-[2px] transition-all duration-300"
+                  style={{ width: `${col.fill.toFixed(0)}%`, backgroundColor: col.color }}
+                />
+              </div>
             </div>
-            <div className="mt-auto flex items-center justify-evenly gap-4">
-              <div className="flex flex-1 flex-col items-center rounded-sm border border-[#19191f] p-1">
-                <div className="text-xs uppercase text-muted-foreground xl:hidden">PR</div>
-                <div className="hidden text-xs uppercase text-muted-foreground xl:block">
-                  Protein
-                </div>
-                <div className="text-xs">{food.protein}g</div>
-              </div>
-              <div className="flex flex-1 flex-col items-center rounded-sm border border-[#19191f] p-1">
-                <div className="text-xs uppercase text-muted-foreground xl:hidden">CAL</div>
-                <div className="hidden text-xs uppercase text-muted-foreground xl:block">
-                  Calories
-                </div>
-                <div className="text-xs">{food.calories}c</div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
+          ))}
+        </div>
       </Card>
 
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

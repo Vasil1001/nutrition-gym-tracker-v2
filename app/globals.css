@@ -89,11 +89,11 @@ font-family: 'Outfit', sans-serif;
   }
 
   .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--scrollbar-track, transparent);
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background-color: var(--thumb-color);
+    background-color: var(--scrollbar-thumb, var(--thumb-color));
     border-radius: 4px;
   }
 

@@ -8,48 +8,53 @@ import {
 } from '@/components/ui/table'
 import { Food } from '@/lib/types'
 import { Plus, Minus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface SelectedFoodListProps {
   selectedFoods: Food[]
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
+  onSaveDay: () => void
+  isSaving?: boolean
+  proteinTarget?: number
   totals: {
     protein: number
     calories: number
     carbs: number
   }
-  proteinPercentageChange?: number // Added new prop
+  proteinPercentageChange?: number
 }
-
-const proteinTarget = 150 // Hardcoded target, can be dynamic
 
 export default function SelectedFoodList({
   selectedFoods,
   foodCounts,
   onAdd,
   onRemove,
+  onSaveDay,
+  isSaving = false,
+  proteinTarget = 150,
   totals,
-  proteinPercentageChange // Added new prop
+  proteinPercentageChange
 }: SelectedFoodListProps) {
   const hasSelectedFoods = Object.keys(foodCounts).length > 0
 
   return (
-    <div className="mx-2 mt-6 flex max-h-[450px] flex-1 flex-col rounded-xl rounded-b-none outline outline-8 outline-[#2e3039] ">
+    <div className="mx-2 mt-6 flex max-h-[450px] flex-1 flex-col overflow-hidden rounded-xl bg-[#2e3039] outline outline-8 outline-[#2e3039]">
       {!hasSelectedFoods ? (
-        <div className="flex h-[200px] items-center justify-center text-muted-foreground">
+        <div className="flex h-[200px] items-center justify-center rounded-t-xl bg-[#19191f] text-muted-foreground">
           No foods selected
         </div>
       ) : (
-        <Table>
+        <Table containerClassName="overflow-x-hidden overflow-y-auto rounded-t-xl bg-[#19191f] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-[#525668] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-2 [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-[#3d404d] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
           <TableHeader className="sticky top-0 z-10 bg-[#19191f]">
             <TableRow className="hover:bg-[#19191f]">
               <TableHead className="w-[20px] rounded-tl-xl text-left hover:bg-[#19191f]">
                 #
               </TableHead>
               <TableHead className="w-[150px]">Food</TableHead>
-              <TableHead className="w-[1px]  text-center">Protein</TableHead>
-              <TableHead className="w-[1px]  text-center">Calories</TableHead>
+              <TableHead className="w-[1px] text-center">Protein</TableHead>
+              <TableHead className="w-[1px] rounded-tr-xl text-center">Calories</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody className="overflow-y-auto sm:text-xs lg:text-sm">
@@ -57,25 +62,29 @@ export default function SelectedFoodList({
               const food = selectedFoods.find((f) => f.name === foodName)
               if (!food || count === 0) return null
               return (
-                <TableRow className="group dark:hover:bg-[#2e3039]" key={i}>
+                <TableRow className="group hover:bg-[#2e3039]" key={i}>
                   <TableCell className="w-[10px] text-left font-medium text-muted-foreground">
                     x{count}
                   </TableCell>
-                  <TableCell className="w-[150px] border-r">
-                    <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-medium">{foodName}</span>
-                      </div>
-                      <div className="hidden items-center gap-1 group-hover:flex">
-                        <Minus
-                          onClick={() => onRemove(food)}
-                          className="h-4 w-4 cursor-pointer transition-colors hover:text-red-500 active:text-red-600"
-                        />
-                        <Plus
-                          onClick={() => onAdd(food)}
-                          className="h-4 w-4 cursor-pointer transition-colors hover:text-emerald-500 active:text-emerald-600"
-                        />
-                      </div>
+                  <TableCell className="relative max-w-[150px] border-r">
+                    <span className="block truncate font-medium" title={foodName}>
+                      {foodName}
+                    </span>
+                    <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-[#2e3039] via-[#2e3039] to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${foodName}`}
+                        onClick={() => onRemove(food)}
+                        className="rounded p-0.5 transition-colors hover:text-red-500 active:text-red-600">
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Add one ${foodName}`}
+                        onClick={() => onAdd(food)}
+                        className="rounded p-0.5 transition-colors hover:text-emerald-500 active:text-emerald-600">
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </TableCell>
                   <TableCell className="border-r text-center">
@@ -135,9 +144,9 @@ export default function SelectedFoodList({
             {/* Placeholder for progress bar/chart */}
             <p className="text-sm font-bold text-muted-foreground">Protein</p>
 
-            <div className="h-5 w-full rounded-sm rounded-l-sm bg-gray-700">
+            <div className="h-5 w-full rounded-sm bg-gray-700">
               <div
-                className="h-5  rounded-sm bg-emerald-500"
+                className="h-5 rounded-sm bg-emerald-500"
                 style={{
                   width: `${Math.min(100, (totals.protein / (proteinTarget || 1)) * 100)}%`
                 }}></div>
@@ -146,6 +155,17 @@ export default function SelectedFoodList({
               Target: {proteinTarget ? `${proteinTarget}g` : 'Not set'}
             </p>
           </div>
+        </div>
+      )}
+      {hasSelectedFoods && (
+        <div className="bg-[#2e3039] px-3 pb-3 pt-1">
+          <Button
+            type="button"
+            onClick={onSaveDay}
+            disabled={isSaving}
+            className="h-9 w-full text-xs font-semibold">
+            {isSaving ? 'Saving...' : "Save Today's Food"}
+          </Button>
         </div>
       )}
     </div>

@@ -4,6 +4,7 @@ import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import Navbar from '@/app/components/navbar'
 import { AuthProvider } from './context/AuthContext'
+import { QueryProvider } from './providers/QueryProvider'
 import { Toaster } from '@/components/ui/toaster'
 import { createClient } from '@/lib/supabase/server'
 
@@ -31,13 +32,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head />
       <body className={`${inter.className} min-h-screen`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <AuthProvider initialUser={initialUser}>
-            <Navbar />
-            <div className="mx-auto max-w-6xl  sm:px-6 lg:px-5">
-              <main className="h-full">{children}</main>
-            </div>
-            <Toaster />
-          </AuthProvider>
+          <QueryProvider>
+            <AuthProvider initialUser={initialUser}>
+              <Navbar />
+              <div className="mx-auto max-w-6xl  sm:px-6 lg:px-5">
+                <main className="h-full">{children}</main>
+              </div>
+              <Toaster />
+            </AuthProvider>
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

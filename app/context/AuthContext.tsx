@@ -1,8 +1,10 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Session, User } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabaseClient'
+import { clearUserClientState } from '@/lib/clear-user-state'
 
 type AuthContextType = {
   session: Session | null
@@ -23,9 +25,11 @@ export const AuthProvider = ({
   children: React.ReactNode
   initialUser?: User | null
 }) => {
+  const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [user, setUser] = useState<User | null>(initialUser)
   const [loading, setLoading] = useState(true)
+  const previousUserIdRef = useRef<string | null>(initialUser?.id ?? null)
 
   useEffect(() => {
     let isMounted = true
@@ -38,6 +42,11 @@ export const AuthProvider = ({
         if (error) {
           console.error('Error getting session:', error.message)
         }
+        const nextUserId = session?.user?.id ?? null
+        if (previousUserIdRef.current && nextUserId !== previousUserIdRef.current) {
+          clearUserClientState(queryClient)
+        }
+        previousUserIdRef.current = nextUserId
         setSession(session ?? null)
         setUser(session?.user ?? null)
       })
@@ -56,8 +65,16 @@ export const AuthProvider = ({
     // Listen for auth changes
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return
+      const nextUserId = session?.user?.id ?? null
+      const prevUserId = previousUserIdRef.current
+
+      if (event === 'SIGNED_OUT' || (prevUserId !== null && nextUserId !== prevUserId)) {
+        clearUserClientState(queryClient)
+      }
+
+      previousUserIdRef.current = nextUserId
       setSession(session)
       setUser(session?.user ?? null)
       setLoading(false)
@@ -67,7 +84,7 @@ export const AuthProvider = ({
       isMounted = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [queryClient])
 
   return <AuthContext.Provider value={{ session, user, loading }}>{children}</AuthContext.Provider>
 }
