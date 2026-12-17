@@ -66,4 +66,17 @@ describe('useFoodSelectionStore', () => {
     useFoodSelectionStore.getState().clearFoods()
     expect(useFoodSelectionStore.getState().foodCounts).toEqual({})
   })
+
+  it('removes an entire food entry regardless of count without affecting other foods', () => {
+    useFoodSelectionStore.getState().setFoodCounts({
+      'Chicken Breast': 4,
+      'White Rice': 2
+    })
+
+    useFoodSelectionStore.getState().removeFoodEntry('Chicken Breast')
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({
+      'White Rice': 2
+    })
+    expect('Chicken Breast' in useFoodSelectionStore.getState().foodCounts).toBe(false)
+  })
 })

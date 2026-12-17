@@ -34,14 +34,9 @@ A full-stack daily macro & nutrition tracking web application built with **Next.
 - All user data lives in PostgreSQL (`foods`, `food_summaries`, `user_targets`) with **Row Level Security (RLS)** enabled enforcing `auth.uid() = user_id` for both registered and anonymous guest sessions.
 - Full DDL, constraints, indexes, and RLS policies are documented in [`supabase/schema.sql`](./supabase/schema.sql).
 
-### 4. Pure Domain Logic & Unit Testing
-- Business logic is extracted into pure TypeScript modules tested with **Vitest**:
-  - [`lib/nutrition-targets.ts`](./lib/nutrition-targets.ts) — Mifflin-St Jeor BMR/TDEE, goal adjustments, macro split, unit conversions
-  - [`lib/bmi-utils.ts`](./lib/bmi-utils.ts) — BMI calculation, status boundaries, scale clamping
-  - [`lib/food-summary-utils.ts`](./lib/food-summary-utils.ts) — selected item building, same-day merging, totals aggregation
-  - [`lib/nutrition-totals.ts`](./lib/nutrition-totals.ts) — live macro summation
-  - [`lib/auth-errors.ts`](./lib/auth-errors.ts) — Supabase & network error normalization
-  - [`lib/guest-demo-seed.ts`](./lib/guest-demo-seed.ts) — deterministic 6-day demo history & targets builder
+### 4. Testing Architecture (Unit, Hook, Component & E2E)
+- **Vitest + React Testing Library** (`__tests__/`): covers pure domain logic ([`lib/nutrition-targets.ts`](./lib/nutrition-targets.ts), [`lib/bmi-utils.ts`](./lib/bmi-utils.ts), [`lib/food-summary-utils.ts`](./lib/food-summary-utils.ts), [`lib/nutrition-totals.ts`](./lib/nutrition-totals.ts), [`lib/auth-errors.ts`](./lib/auth-errors.ts), [`lib/guest-demo-seed.ts`](./lib/guest-demo-seed.ts), [`lib/nutrition-cues.ts`](./lib/nutrition-cues.ts)), Next.js SSR middleware ([`lib/supabase/middleware.ts`](./lib/supabase/middleware.ts)), session isolation & Zustand stores ([`app/context/AuthContext.tsx`](./app/context/AuthContext.tsx), [`lib/clear-user-state.ts`](./lib/clear-user-state.ts), [`store/useFoodSelectionStore.ts`](./store/useFoodSelectionStore.ts)), all TanStack Query hooks (`useFoodData`, `useFoodSummaries`, `useUserTargets`), and interactive flows (`AuthForm`, `BMITargetsManager`, `FoodList`, `AddFoodModal`).
+- **Playwright E2E** (`e2e/`): runs full-stack browser journeys against an isolated `.next-e2e` production build and an in-memory local mock Supabase GoTrue + PostgREST server ([`e2e/mock-supabase-server.mjs`](./e2e/mock-supabase-server.mjs)), covering guest demo onboarding, auth & middleware redirects, cross-user logout isolation, food logging + same-day summary merging, mobile `375px` layout, target calculation persistence, and trend charts.
 
 ---
 
@@ -51,14 +46,14 @@ A full-stack daily macro & nutrition tracking web application built with **Next.
 - **State & Data:** TanStack Query v5, Zustand v5, React Hook Form
 - **Backend & Auth:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`, PostgreSQL + RLS)
 - **Styling & UI:** Tailwind CSS, Radix UI primitives (`shadcn/ui`), Lucide Icons, Recharts
-- **Testing & CI:** Vitest, ESLint, GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))
+- **Testing & CI:** Vitest, React Testing Library, Playwright, ESLint, GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))
 
 ---
 
 ## Local Setup
 
 ### Prerequisites
-- Node.js 20+
+- Node.js 22+
 - A [Supabase](https://supabase.com/) project with **Anonymous Sign-Ins** enabled (for the guest demo flow)
 
 ### Steps
@@ -94,11 +89,13 @@ A full-stack daily macro & nutrition tracking web application built with **Next.
 | `npm run dev` | Start Next.js development server |
 | `npx tsc --noEmit` | Run strict TypeScript typechecking |
 | `npm run lint` | Run Next.js + Tailwind ESLint checks |
-| `npm test` | Run Vitest unit test suite |
+| `npm test` | Run Vitest unit, hook & component test suite |
 | `npm run test:watch` | Run Vitest in watch mode |
+| `npm run test:e2e` | Run Playwright full-stack E2E suite (isolated `.next-e2e` build + mock Supabase) |
+| `npm run test:e2e:ui` | Open Playwright interactive UI test runner |
 | `npm run build` | Build production bundle |
 
-GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) automatically runs `tsc --noEmit`, `npm run lint`, `npm test`, and `npm run build` on every push to `main` and every pull request.
+GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)) automatically runs `tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, and `npm run test:e2e` on every push to `main` and every pull request.
 
 ## License
 

@@ -157,6 +157,7 @@ export function useFoodData(session: Session | null) {
     addDefaultFoods: addDefaultFoodsMutation.mutate,
     deleteFood: deleteFoodMutation.mutate,
     isAddingFood: addFoodMutation.isPending,
+    isAddingDefaultFoods: addDefaultFoodsMutation.isPending,
     isDeletingFood: deleteFoodMutation.isPending
   }
 }

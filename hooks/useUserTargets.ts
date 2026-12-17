@@ -18,6 +18,7 @@ interface TargetsQueryResult {
 }
 
 const seedingTargetUsers = new Set<string>()
+const failedTargetSeedUsers = new Set<string>()
 
 function buildTargetRow(userId: string, targets: SavedTargets) {
   return {
@@ -44,9 +45,9 @@ async function fetchUserTargets(userId: string, isAnonymous: boolean): Promise<T
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .limit(1)
-    .single()
+    .maybeSingle()
 
-  if (error && error.code !== 'PGRST116') {
+  if (error) {
     throw error
   }
 
@@ -54,8 +55,13 @@ async function fetchUserTargets(userId: string, isAnonymous: boolean): Promise<T
   const alreadySeeded = typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'true'
 
   if (!data) {
-    // Auto-seed realistic Mifflin-St Jeor targets once for first-time anonymous guest demos
-    if (isAnonymous && !alreadySeeded && !seedingTargetUsers.has(userId)) {
+    // Auto-seed realistic targets once for first-time anonymous guest demos
+    if (
+      isAnonymous &&
+      !alreadySeeded &&
+      !seedingTargetUsers.has(userId) &&
+      !failedTargetSeedUsers.has(userId)
+    ) {
       seedingTargetUsers.add(userId)
       try {
         const guestTargets = buildGuestDemoTargets()
@@ -64,8 +70,9 @@ async function fetchUserTargets(userId: string, isAnonymous: boolean): Promise<T
           .insert(buildTargetRow(userId, guestTargets))
 
         if (seedError) {
+          failedTargetSeedUsers.add(userId)
           console.error('Error seeding guest targets:', seedError)
-          return { targets: DEFAULT_TARGETS, hasSavedTargets: false }
+          return { targets: guestTargets, hasSavedTargets: false }
         }
 
         if (typeof window !== 'undefined') {
@@ -75,6 +82,10 @@ async function fetchUserTargets(userId: string, isAnonymous: boolean): Promise<T
       } finally {
         seedingTargetUsers.delete(userId)
       }
+    }
+
+    if (isAnonymous && failedTargetSeedUsers.has(userId)) {
+      return { targets: buildGuestDemoTargets(), hasSavedTargets: false }
     }
 
     return { targets: DEFAULT_TARGETS, hasSavedTargets: false }
@@ -129,9 +140,9 @@ const useUserTargets = (session: Session | null) => {
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single()
+        .maybeSingle()
 
-      if (checkError && checkError.code !== 'PGRST116') {
+      if (checkError) {
         throw checkError
       }
 
