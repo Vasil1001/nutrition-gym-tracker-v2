@@ -78,8 +78,8 @@ export default function FoodCard({
         className={cn(
           'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-colors',
           isSelected
-            ? 'border-primary dark:bg-[#232530]'
-            : 'border-black/10 hover:bg-[#eaeaee] dark:border-white/[0.08] dark:hover:bg-[#242631]'
+            ? 'border-primary dark:bg-[#323540]'
+            : 'border-transparent hover:bg-[#eaeaee] dark:hover:bg-[#343742]'
         )}>
         {/* Top-right corner: Trash on hover when unselected; subtle [−] xN when selected */}
         <div
@@ -138,7 +138,7 @@ export default function FoodCard({
                 )}>
                 {col.label}
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#111217]">
+              <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                 <div
                   className="h-full rounded-[2px] transition-all duration-300"
                   style={{ width: `${col.fill.toFixed(0)}%`, backgroundColor: col.color }}

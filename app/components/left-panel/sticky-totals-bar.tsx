@@ -40,6 +40,7 @@ export default function StickyTotalsBar({
     key: MacroKey
     label: string
     current: number
+    compactValue: string
     target: number
     unit: 'cal' | 'g'
     color: string
@@ -48,6 +49,7 @@ export default function StickyTotalsBar({
       key: 'calories',
       label: 'Calories',
       current: Math.round(totals.calories),
+      compactValue: `${Math.round(totals.calories)}`,
       target: targets.calories.target,
       unit: 'cal',
       color: MACRO_COLORS.calories
@@ -56,6 +58,7 @@ export default function StickyTotalsBar({
       key: 'protein',
       label: 'Protein',
       current: Number(totals.protein.toFixed(1)),
+      compactValue: `${Math.round(totals.protein)}g`,
       target: targets.protein.target,
       unit: 'g',
       color: MACRO_COLORS.protein
@@ -64,6 +67,7 @@ export default function StickyTotalsBar({
       key: 'carbs',
       label: 'Carbs',
       current: Math.round(totals.carbs),
+      compactValue: `${Math.round(totals.carbs)}g`,
       target: targets.carbs.target,
       unit: 'g',
       color: MACRO_COLORS.carbs
@@ -71,24 +75,79 @@ export default function StickyTotalsBar({
   ]
 
   return (
-    <div className="sticky top-2 z-30 my-3 rounded-xl border border-black/10 bg-[#f4f4f5]/95 px-4 py-3 shadow-md backdrop-blur-md dark:border-white/[0.08] dark:bg-[#1c1d24]/95">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid min-w-[240px] flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="sticky top-2 z-30 my-3 rounded-xl border border-black/15 bg-[#f4f4f5]/95 shadow-[0_8px_28px_rgba(0,0,0,0.16)] ring-1 ring-black/5 backdrop-blur-md dark:border-white/20 dark:bg-[#262831]/95 dark:shadow-[0_10px_32px_rgba(0,0,0,0.6)] dark:ring-white/10">
+      {/* Compact mobile bar (< sm) */}
+      <div className="px-3 py-2 sm:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs font-semibold tabular-nums text-foreground">
+            {meters.map((meter) => (
+              <span key={meter.key} className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: meter.color }}
+                />
+                {meter.compactValue}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasSelection && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onClear}
+                className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground">
+                Clear
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={onSaveDay}
+              disabled={!hasSelection || isSaving}
+              className="h-7 px-2.5 text-xs font-semibold">
+              {isSaving ? 'Saving...' : 'Save'}
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
           {meters.map((meter) => {
             const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
             return (
-              <div key={meter.key} className="space-y-1">
-                <div className="flex items-center justify-between text-xs tabular-nums">
+              <div
+                key={meter.key}
+                className="h-1 w-full overflow-hidden rounded-full bg-black/10 dark:bg-[#19191f]">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
+                />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Single-row split-screen & desktop bar (>= sm) */}
+      <div className="hidden items-center justify-between gap-3 px-4 py-2.5 sm:flex">
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-2.5 lg:gap-3">
+          {meters.map((meter) => {
+            const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
+            return (
+              <div key={meter.key} className="min-w-0 space-y-1">
+                <div className="flex flex-col gap-0.5 text-xs tabular-nums xl:flex-row xl:items-center xl:justify-between">
                   <MacroTooltip macro={meter.key} showIcon>
-                    <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
+                    <span className="flex items-center gap-1.5 whitespace-nowrap font-medium text-muted-foreground">
                       <span
-                        className="h-2 w-2 rounded-full"
+                        className="h-2 w-2 shrink-0 rounded-full"
                         style={{ backgroundColor: meter.color }}
                       />
                       {meter.label}
                     </span>
                   </MacroTooltip>
-                  <span className="font-semibold text-foreground">
+                  <span className="whitespace-nowrap font-semibold text-foreground">
                     {meter.current}
                     {meter.unit === 'g' ? 'g' : ''}{' '}
                     <span className="font-normal text-muted-foreground">
@@ -97,7 +156,7 @@ export default function StickyTotalsBar({
                     </span>
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#111217]">
+                <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                   <div
                     className="h-full rounded-[2px] transition-all duration-300"
                     style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
@@ -108,8 +167,8 @@ export default function StickyTotalsBar({
           })}
         </div>
 
-        <div className="flex w-full shrink-0 items-center justify-end gap-2 border-t border-black/10 pt-2 dark:border-white/[0.08] sm:w-auto sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-          <span className="rounded-full bg-black/5 px-2.5 py-1 text-xs font-medium tabular-nums text-foreground dark:bg-[#13141a]">
+        <div className="flex shrink-0 items-center gap-2 border-l border-black/10 pl-3 dark:border-white/10">
+          <span className="hidden rounded-full bg-black/5 px-2.5 py-1 text-xs font-medium tabular-nums text-foreground dark:bg-[#19191f] xl:inline-flex">
             {totalSelectedCount} selected
           </span>
           <Button
@@ -118,7 +177,7 @@ export default function StickyTotalsBar({
             size="sm"
             onClick={onClear}
             disabled={!hasSelection}
-            className="h-8 border-black/10 bg-white px-2.5 text-xs hover:bg-black/5 dark:border-white/10 dark:bg-[#13141a] dark:hover:bg-[#2a2c36]">
+            className="h-8 border-black/10 bg-white px-2.5 text-xs hover:bg-black/5 dark:border-white/10 dark:bg-[#19191f] dark:hover:bg-[#383b46]">
             Clear
           </Button>
           <Button

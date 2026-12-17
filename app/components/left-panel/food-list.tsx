@@ -111,7 +111,7 @@ export default function FoodList({
     return (
       <Button
         variant="outline"
-        className="rounded px-2.5 py-2 text-xs transition duration-300 lg:text-sm"
+        className="rounded-lg border-black/15 bg-[#f4f4f5] px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/20 dark:bg-[#2e3039] dark:hover:bg-[#383b46] lg:text-sm"
         onClick={handleAddDefaultFoods}>
         Add {missingDefaultFoods.length} Default Foods
       </Button>
@@ -127,13 +127,13 @@ export default function FoodList({
           <h2 className="my-4 text-lg font-semibold tracking-tight md:text-xl">Food List</h2>
           <div className="flex items-center gap-2">
             {renderAddDefaultFoodsButton()}
-            <AddFoodModal onAddFood={onAddFood} />
             <Button
-              variant={'outline'}
-              className="rounded px-2.5 py-2 text-xs transition duration-300 lg:text-sm"
+              variant="outline"
+              className="w-[74px] rounded-lg border-black/15 bg-[#f4f4f5] px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/20 dark:bg-[#2e3039] dark:hover:bg-[#383b46] lg:text-sm"
               onClick={toggleView}>
               {isListView ? 'Gallery' : 'List'}
             </Button>
+            <AddFoodModal onAddFood={onAddFood} />
           </div>
         </div>
 
@@ -143,7 +143,7 @@ export default function FoodList({
             type="text"
             value={searchTerm}
             placeholder="Search for food..."
-            className="h-11 w-full rounded-xl border border-black/10 bg-[#f4f4f5] px-4 py-2 text-sm focus:border-primary/60 focus-visible:ring-1 dark:border-white/[0.08] dark:bg-[#1c1d24]"
+            className="h-11 w-full rounded-xl border border-black/10 bg-[#f4f4f5] px-4 py-2 text-sm focus:border-primary/60 focus-visible:ring-1 dark:border-white/10 dark:bg-[#2e3039]"
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
@@ -161,7 +161,7 @@ export default function FoodList({
                   'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
                   isActive
                     ? 'border-primary bg-primary/15 text-foreground'
-                    : 'border-black/10 bg-[#f4f4f5] text-muted-foreground hover:text-foreground dark:border-white/[0.08] dark:bg-[#1c1d24] dark:hover:bg-[#262832]'
+                    : 'border-black/10 bg-[#f4f4f5] text-muted-foreground hover:text-foreground dark:border-white/10 dark:bg-[#2e3039] dark:hover:bg-[#383b46]'
                 )}>
                 {option.dotColor && (
                   <span
@@ -200,7 +200,7 @@ export default function FoodList({
               'mb-2 grid gap-3.5',
               isListView
                 ? 'grid-cols-1'
-                : 'max-h-[70vh] grid-cols-1 overflow-y-auto py-0.5 pr-2 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 sm:grid-cols-2 lg:grid-cols-3'
+                : 'max-h-[70vh] grid-cols-1 overflow-y-auto py-0.5 pr-3 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 sm:grid-cols-2 lg:grid-cols-3'
             )}>
             {isListView ? (
               <FoodAsListTable

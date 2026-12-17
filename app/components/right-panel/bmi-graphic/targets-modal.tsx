@@ -121,7 +121,7 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
             Calculate Daily Targets
           </DialogTitle>
           <p className="text-center text-sm text-muted-foreground">
-            Powered by the Mifflin-St Jeor equation for accurate macro targets
+            Calculate personalized daily calorie, protein, and carb targets
           </p>
         </DialogHeader>
 

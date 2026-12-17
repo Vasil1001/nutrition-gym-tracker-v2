@@ -32,10 +32,10 @@ const PREVIEW_PRESETS: Record<PreviewMode, PreviewPreset> = {
       { day: 'Today', value: 148 }
     ],
     meals: [
-      { name: 'Chicken Breast', servings: 'x2 · 200g', protein: '62g P', calories: '330 cal' },
-      { name: 'Salmon', servings: 'x1 · 113g', protein: '23g P', calories: '206 cal' },
-      { name: 'Greek Yogurt', servings: 'x2 · 340g', protein: '35g P', calories: '200 cal' },
-      { name: 'White Rice', servings: 'x3 · 300g', protein: '8g P', calories: '387 cal' }
+      { name: 'Chicken Breast', servings: 'x2 · 200g', protein: '62g protein', calories: '330 cal' },
+      { name: 'Salmon', servings: 'x1 · 113g', protein: '23g protein', calories: '206 cal' },
+      { name: 'Greek Yogurt', servings: 'x2 · 340g', protein: '35g protein', calories: '200 cal' },
+      { name: 'White Rice', servings: 'x3 · 300g', protein: '8g protein', calories: '387 cal' }
     ],
     bmi: { value: 23.1, status: 'Normal weight', positionPct: 40.5 }
   },
@@ -54,10 +54,10 @@ const PREVIEW_PRESETS: Record<PreviewMode, PreviewPreset> = {
       { day: 'Today', value: 142 }
     ],
     meals: [
-      { name: 'Chicken Breast', servings: 'x2 · 200g', protein: '62g P', calories: '330 cal' },
-      { name: 'Eggs', servings: 'x3 · 150g', protein: '19g P', calories: '216 cal' },
-      { name: 'Greek Yogurt', servings: 'x2 · 340g', protein: '35g P', calories: '200 cal' },
-      { name: 'Broccoli', servings: 'x2 · 170g', protein: '5g P', calories: '62 cal' }
+      { name: 'Chicken Breast', servings: 'x2 · 200g', protein: '62g protein', calories: '330 cal' },
+      { name: 'Eggs', servings: 'x3 · 150g', protein: '19g protein', calories: '216 cal' },
+      { name: 'Greek Yogurt', servings: 'x2 · 340g', protein: '35g protein', calories: '200 cal' },
+      { name: 'Broccoli', servings: 'x2 · 170g', protein: '5g protein', calories: '62 cal' }
     ],
     bmi: { value: 22.4, status: 'Normal weight', positionPct: 37 }
   }
@@ -201,7 +201,7 @@ export function HeroProductPreview() {
                 <div>
                   <p className="text-xs font-medium text-zinc-200">7-Day Protein Consistency</p>
                   <p className="text-[11px] text-zinc-500">
-                    Target {proteinTarget}g / day · Mifflin-St Jeor calibrated
+                    Target {proteinTarget}g / day · Personalized daily goal
                   </p>
                 </div>
                 <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-blue-300">

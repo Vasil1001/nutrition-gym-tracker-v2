@@ -72,9 +72,9 @@ export default function FoodAsListTable({
 
   return (
     <>
-      <div className="max-h-[70vh] overflow-auto rounded-xl border border-black/10 bg-[#f4f4f5] scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 dark:border-white/[0.08] dark:bg-[#1c1d24]">
+      <div className="max-h-[70vh] overflow-auto rounded-xl border border-black/10 bg-[#f4f4f5] scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 dark:border-white/10 dark:bg-[#2e3039]">
         <Table>
-          <TableHeader className="sticky top-0 z-10 bg-[#e9e9ec]/95 backdrop-blur-sm dark:bg-[#14151b]/95">
+          <TableHeader className="sticky top-0 z-10 bg-[#e9e9ec]/95 backdrop-blur-sm dark:bg-[#19191f]/95">
             <TableRow className="border-b border-black/10 hover:bg-transparent dark:border-white/10">
               <TableHead className="w-[34%] text-xs font-medium text-muted-foreground">
                 Food
@@ -120,11 +120,10 @@ export default function FoodAsListTable({
                   className={cn(
                     'group border-b border-black/5 transition-colors dark:border-white/5',
                     isSelected
-                      ? 'bg-black/[0.04] hover:bg-black/[0.07] dark:bg-[#262835] dark:hover:bg-[#2c2f3d]'
-                      : 'hover:bg-black/[0.03] dark:hover:bg-[#232530]'
+                      ? 'bg-black/[0.08] hover:bg-black/[0.11] dark:bg-[#3d4152] dark:hover:bg-[#454a5e]'
+                      : 'hover:bg-black/[0.03] dark:hover:bg-[#333640]'
                   )}>
-                  <TableCell
-                    className={cn('py-3', isSelected && 'border-l-2 border-l-primary')}>
+                  <TableCell className="py-3">
                     <div className="max-w-[230px] space-y-1.5">
                       <span className="block truncate text-sm font-semibold text-foreground">
                         {food.name}

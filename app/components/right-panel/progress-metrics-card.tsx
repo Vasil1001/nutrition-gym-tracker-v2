@@ -25,7 +25,7 @@ export default function ProgressMetricsCard({ totals, targets }: ProgressMetrics
   ]
 
   return (
-    <Card className="border-black/10 bg-[#f4f4f5] dark:border-white/[0.08] dark:bg-[#1c1d24]">
+    <Card>
       <CardContent className="p-4">
         <div className="grid grid-cols-3 gap-3">
           {nutrients.map(({ key, label, color }) => (

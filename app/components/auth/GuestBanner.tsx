@@ -26,8 +26,8 @@ const GuestBanner: React.FC<GuestBannerProps> = ({ userId }) => {
 
   return (
     <div className="mb-3 space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/10 bg-[#f4f4f5] px-4 py-2.5 text-sm dark:border-white/[0.08] dark:bg-[#19191f]">
-        <p className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 sm:text-sm">
+      <div className="flex flex-col items-center justify-between gap-2 rounded-xl bg-zinc-100 px-4 py-3 text-center text-sm shadow-sm dark:bg-[#2e3039] lg:flex-row lg:text-left">
+        <p className="flex items-center justify-center gap-2 text-xs text-zinc-800 dark:text-zinc-200 sm:text-sm lg:justify-start">
           <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-400" />
           <span>
             Live Demo session — pre-loaded with 6 days of sample history &amp; daily goals.
@@ -35,7 +35,7 @@ const GuestBanner: React.FC<GuestBannerProps> = ({ userId }) => {
         </p>
         <Link
           href="/register"
-          className="text-xs font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 sm:text-sm">
+          className="shrink-0 text-xs font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 sm:text-sm">
           Create account to save progress →
         </Link>
       </div>

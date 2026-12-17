@@ -90,7 +90,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="rounded px-2.5 py-2 text-xs transition duration-300 lg:text-sm">
+          className="rounded-lg border-black/15 bg-[#f4f4f5] px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/20 dark:bg-[#2e3039] dark:hover:bg-[#383b46] lg:text-sm">
           Add Food
         </Button>
       </DialogTrigger>

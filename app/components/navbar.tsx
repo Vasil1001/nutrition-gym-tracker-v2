@@ -39,12 +39,7 @@ const Navbar = () => {
   const isAuthenticated = Boolean(user)
 
   const routes = isAuthenticated
-    ? [
-        {
-          href: '/',
-          label: 'Nutrition Tracking'
-        }
-      ]
+    ? []
     : [
         {
           href: '/login',
@@ -67,14 +62,14 @@ const Navbar = () => {
   }
 
   return (
-    <header className="pt-2">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-5">
-        <div className="relative grid h-16 w-full grid-cols-2 items-center border-b border-black/10 pb-2 dark:border-white/[0.08] md:grid-cols-3">
+    <header>
+      <div className="mx-auto max-w-7xl px-3 sm:px-4">
+        <div className="flex h-14 w-full items-center justify-between border-b">
           {/* Mobile Navigation + Brand */}
-          <div className="col-span-1 flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5">
             <Sheet>
-              <SheetTrigger aria-label="Open menu">
-                <Menu className="h-5 w-5 text-foreground md:hidden" />
+              <SheetTrigger aria-label="Open menu" className="md:hidden">
+                <Menu className="h-5 w-5 text-foreground" />
               </SheetTrigger>
               <SheetContent side="left" className="w-[280px] bg-background sm:w-[360px]">
                 <nav className="mt-6 flex flex-col gap-4">
@@ -115,22 +110,24 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Navigation + Account Controls */}
-          <div className="col-span-1 flex items-center justify-end md:col-span-2">
-            <nav className="hidden justify-center space-x-2 md:flex">
-              {routes.map((route, i) => (
-                <Button asChild variant="ghost" key={i}>
-                  <Link
-                    href={route.href}
-                    className={cn(
-                      'text-sm font-medium text-foreground transition-colors hover:bg-accent/70',
-                      pathname === route.href ? 'bg-accent/80' : 'hover:bg-accent/50'
-                    )}>
-                    {route.label}
-                  </Link>
-                </Button>
-              ))}
-            </nav>
-            <div className="ml-2 flex items-center">
+          <div className="flex items-center justify-end">
+            {routes.length > 0 && (
+              <nav className="hidden justify-center space-x-2 md:flex">
+                {routes.map((route, i) => (
+                  <Button asChild variant="ghost" key={i}>
+                    <Link
+                      href={route.href}
+                      className={cn(
+                        'text-sm font-medium text-foreground transition-colors hover:bg-accent/70',
+                        pathname === route.href ? 'bg-accent/80' : 'hover:bg-accent/50'
+                      )}>
+                      {route.label}
+                    </Link>
+                  </Button>
+                ))}
+              </nav>
+            )}
+            <div className="flex items-center">
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Account menu"
@@ -175,7 +172,7 @@ const Navbar = () => {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Theme"
-                className="ml-2 h-9 w-9 rounded-lg border border-black/10 bg-[#f4f4f5] hover:bg-black/5 dark:border-white/[0.08] dark:bg-[#1c1d24] dark:hover:bg-[#2a2c36]"
+                className="ml-2 h-9 w-9 rounded-lg bg-[#f4f4f5] hover:bg-[#f4f4f5]/80 dark:bg-[#2e3039] dark:hover:bg-[#2e3039]/80"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
                 <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                 <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />

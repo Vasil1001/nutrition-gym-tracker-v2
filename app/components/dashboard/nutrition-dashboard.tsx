@@ -77,7 +77,7 @@ export function NutritionDashboard() {
   }
 
   return (
-    <div className="px-4 pb-8 pt-2 sm:px-0">
+    <div className="pb-8 pt-3">
       {isGuestUser && <GuestBanner userId={user?.id} />}
       <TargetsOnboardingBanner
         userId={user?.id}
@@ -90,7 +90,7 @@ export function NutritionDashboard() {
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
       />
-      <div className="grid h-full gap-4 border-b pb-4 md:grid-cols-[2fr_1fr]">
+      <div className="grid h-full gap-3 border-b pb-4 md:grid-cols-[2fr_1fr]">
         <div className="relative order-2 md:order-1">
           <FoodList
             foods={foodsArray}
@@ -121,7 +121,7 @@ export function NutritionDashboard() {
         isLoading={authLoading || isLoadingSummaries}
         isSaving={isSavingSummary}
       />
-      <div className="rounded-xl border border-black/10 bg-[#f4f4f5]/50 dark:border-white/[0.08] dark:bg-[#19191f]/70">
+      <div className="rounded-lg border">
         <ProteinChart data={summaries} isLoading={authLoading || isLoadingSummaries} />
       </div>
     </div>

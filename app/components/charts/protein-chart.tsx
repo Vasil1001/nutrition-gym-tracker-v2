@@ -110,13 +110,11 @@ export function ProteinChart({
 
   const renderCustomizedLabel = (props: any) => {
     const { viewBox } = props
-    const { width } = viewBox
-    const x = width / 2
+    const x = (viewBox.x ?? 0) + viewBox.width / 2
     const y = viewBox.y
     const labelValue = `Target ${proteinTarget}g`
-    const labelWidth = labelValue.length * 8
+    const rectWidth = labelValue.length * 7.5 + 16
     const rectHeight = 22
-    const rectWidth = labelWidth + 3
 
     return (
       <g>
@@ -125,17 +123,19 @@ export function ProteinChart({
           y={y - rectHeight / 2}
           width={rectWidth}
           height={rectHeight}
-          fill="rgba(33, 150, 243, 0.4)"
-          rx={3}
+          fill="#1e3a5f"
+          stroke="#2196F3"
+          strokeWidth={1}
+          rx={5}
         />
         <text
           x={x}
-          y={y + 5}
+          y={y + 4}
           dy={0}
           textAnchor="middle"
-          fill="white"
-          fontSize={13}
-          fontWeight={400}>
+          fill="#ffffff"
+          fontSize={12}
+          fontWeight={500}>
           {labelValue}
         </text>
       </g>
@@ -195,12 +195,18 @@ export function ProteinChart({
                   </g>
                 )}
               />
-              <YAxis stroke="#666" fontSize={12} />
+              <YAxis
+                stroke="#666"
+                fontSize={12}
+                domain={[0, (dataMax: number) => Math.ceil(Math.max(dataMax || 0, proteinTarget) + 20)]}
+              />
               <Tooltip content={CustomTooltip} />
               <ReferenceLine
                 y={proteinTarget}
                 stroke="#2196F3"
                 strokeDasharray="3 3"
+                isFront={true}
+                ifOverflow="extendDomain"
                 label={renderCustomizedLabel}
               />
               <Line

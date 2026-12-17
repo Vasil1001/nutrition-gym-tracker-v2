@@ -52,7 +52,7 @@ function TargetsResults({
             Your Calculated Targets
           </DialogTitle>
           <p className="text-center text-sm text-muted-foreground">
-            Mifflin-St Jeor recommendation based on your profile
+            Recommended daily targets based on your profile
           </p>
         </DialogHeader>
 

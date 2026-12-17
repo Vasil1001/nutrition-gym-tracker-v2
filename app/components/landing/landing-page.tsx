@@ -18,9 +18,9 @@ const HIGHLIGHTS = [
   },
   {
     icon: SlidersHorizontal,
-    title: 'Mifflin-St Jeor Targets',
+    title: 'Personalized Daily Targets',
     description:
-      'Calibrate personalized daily calories, protein, carbs, and BMI from your height, weight, activity level, and goal.'
+      'Calculate daily calories, protein, carbs, and BMI tailored to your height, weight, activity level, and goal.'
   },
   {
     icon: TrendingUp,
@@ -145,11 +145,13 @@ export function LandingPage() {
           aria-label="Core capabilities"
           className="mt-16 grid grid-cols-1 gap-6 border-t border-white/[0.07] pt-12 sm:grid-cols-3">
           {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="space-y-2.5">
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-200">
-                <Icon className="h-4 w-4" />
+            <div key={title} className="space-y-2">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-200">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <h2 className="text-sm font-semibold tracking-tight text-white">{title}</h2>
               </div>
-              <h2 className="text-sm font-semibold tracking-tight text-white">{title}</h2>
               <p className="text-sm leading-relaxed text-zinc-400">{description}</p>
             </div>
           ))}

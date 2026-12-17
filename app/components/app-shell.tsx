@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar />
-      <div className="mx-auto max-w-6xl sm:px-6 lg:px-5">
+      <div className="mx-auto max-w-7xl px-3 sm:px-4">
         <main className="h-full">{children}</main>
       </div>
     </>
