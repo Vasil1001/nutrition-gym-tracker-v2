@@ -9,8 +9,7 @@ import {
   CalculatedNutritionTargets,
   calculateNutritionTargets,
   convertToImperial,
-  convertToMetric,
-  DEFAULT_AGE
+  convertToMetric
 } from '@/lib/nutrition-targets'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 
@@ -25,23 +24,32 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
 
   const [isResultsModalOpen, setIsResultsModalOpen] = useState(false)
   const [formValues, setFormValues] = useState<Partial<TargetsFormValues>>({
-    unitSystem: 'metric',
-    age: DEFAULT_AGE
+    unitSystem: 'metric'
   })
   const [calculatedResults, setCalculatedResults] = useState<CalculatedNutritionTargets | null>(
     null
   )
 
-  // Seed height/weight inputs from Supabase-backed savedTargets when available
+  // Sync height/weight inputs from Supabase-backed savedTargets when modals are closed
   useEffect(() => {
-    if (savedTargets.heightCm || savedTargets.weightKg) {
-      setFormValues((prev) => ({
-        ...prev,
-        heightCm: prev.heightCm ?? savedTargets.heightCm,
-        weightKg: prev.weightKg ?? savedTargets.weightKg
-      }))
+    if (isTargetsModalOpen || isResultsModalOpen) return
+    setFormValues({
+      unitSystem: 'metric',
+      heightCm: savedTargets.heightCm,
+      weightKg: savedTargets.weightKg
+    })
+  }, [savedTargets.heightCm, savedTargets.weightKg, isTargetsModalOpen, isResultsModalOpen])
+
+  const handleInputModalOpenChange = (open: boolean) => {
+    setTargetsModalOpen(open)
+    if (!open) {
+      setFormValues({
+        unitSystem: 'metric',
+        heightCm: savedTargets.heightCm,
+        weightKg: savedTargets.weightKg
+      })
     }
-  }, [savedTargets.heightCm, savedTargets.weightKg])
+  }
 
   const handleTargetsSubmit = (data: TargetsFormValues) => {
     const { weightKg, heightCm } = convertToMetric(data.weight, data.height, data.unitSystem)
@@ -73,19 +81,29 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
     setTargetsModalOpen(true)
   }
 
+  const handleDiscardResults = () => {
+    setCalculatedResults(null)
+    setIsResultsModalOpen(false)
+    setFormValues({
+      unitSystem: 'metric',
+      heightCm: savedTargets.heightCm,
+      weightKg: savedTargets.weightKg
+    })
+  }
+
   return (
     <>
       <button
         type="button"
         onClick={() => setTargetsModalOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-black/5 dark:border-white/10 dark:bg-[#19191f] dark:hover:bg-[#383b46]">
-        <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
+        className="group inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-black/25 hover:bg-white dark:border-white/10 dark:bg-[#19191f] dark:hover:border-white/30 dark:hover:bg-[#111116]">
+        <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-foreground" />
         {savedTargets.bmi ? 'Edit' : 'Set Targets'}
       </button>
 
       <TargetsModal
         isOpen={isTargetsModalOpen}
-        onOpenChange={setTargetsModalOpen}
+        onOpenChange={handleInputModalOpenChange}
         onSubmit={handleTargetsSubmit}
         initialValues={formValues}
       />
@@ -97,6 +115,7 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
           results={calculatedResults}
           onSaveTargets={onSaveTargets}
           onStartOver={handleStartOver}
+          onDiscard={handleDiscardResults}
         />
       )}
     </>

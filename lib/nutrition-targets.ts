@@ -57,6 +57,9 @@ export interface CalculatedNutritionTargets {
   normalMax: number
   overweightMax: number
   calorieTarget: number
+  calorieAdjustment: number
+  fitnessGoal: FitnessGoal
+  activityLevel: ActivityLevel
   proteinTarget: number
   carbsTarget: number
   fatTarget: number
@@ -117,8 +120,10 @@ export function calculateNutritionTargets(
 
   const bmr = calculateMifflinStJeorBmr(sex, weightKg, heightCm, age)
   const tdee = bmr * ACTIVITY_MULTIPLIERS[activityLevel]
+  const roundedTdee = Math.round(tdee)
   const rawCalories = tdee + GOAL_CALORIE_ADJUSTMENT[fitnessGoal]
   const calorieTarget = Math.round(Math.max(MIN_CALORIES_BY_SEX[sex], rawCalories))
+  const calorieAdjustment = calorieTarget - roundedTdee
 
   const proteinTarget = Math.round(weightKg * PROTEIN_GRAMS_PER_KG[fitnessGoal])
   const fatCalories = calorieTarget * 0.25
@@ -133,7 +138,7 @@ export function calculateNutritionTargets(
 
   return {
     bmr: Math.round(bmr),
-    tdee: Math.round(tdee),
+    tdee: roundedTdee,
     bmi,
     bmiPosition,
     bmiStatus,
@@ -141,6 +146,9 @@ export function calculateNutritionTargets(
     normalMax,
     overweightMax,
     calorieTarget,
+    calorieAdjustment,
+    fitnessGoal,
+    activityLevel,
     proteinTarget,
     carbsTarget,
     fatTarget,

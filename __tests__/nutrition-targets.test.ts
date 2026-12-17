@@ -64,7 +64,19 @@ describe('nutrition-targets', () => {
     })
 
     expect(cut.calorieTarget).toBe(moderate.calorieTarget - 400)
+    expect(cut.fitnessGoal).toBe('Lose Weight')
+    expect(cut.activityLevel).toBe('Moderately Active')
+    expect(cut.calorieAdjustment).toBe(-400)
+    expect(cut.tdee + cut.calorieAdjustment).toBe(cut.calorieTarget)
+
     expect(bulk.calorieTarget).toBe(moderate.calorieTarget + 250)
+    expect(bulk.fitnessGoal).toBe('Build Muscle')
+    expect(bulk.activityLevel).toBe('Moderately Active')
+    expect(bulk.calorieAdjustment).toBe(250)
+    expect(bulk.tdee + bulk.calorieAdjustment).toBe(bulk.calorieTarget)
+
+    expect(moderate.fitnessGoal).toBe('Maintain')
+    expect(moderate.calorieAdjustment).toBe(0)
     expect(bulk.proteinTarget).toBe(Math.round(75 * 1.8))
     expect(moderate.proteinTarget).toBe(Math.round(75 * 1.6))
   })
@@ -81,6 +93,9 @@ describe('nutrition-targets', () => {
 
     expect(smallFemaleCut.calorieTarget).toBeGreaterThanOrEqual(1200)
     expect(smallFemaleCut.carbsTarget).toBeGreaterThanOrEqual(50)
+    expect(smallFemaleCut.fitnessGoal).toBe('Lose Weight')
+    expect(smallFemaleCut.activityLevel).toBe('Sedentary')
+    expect(smallFemaleCut.tdee + smallFemaleCut.calorieAdjustment).toBe(smallFemaleCut.calorieTarget)
 
     const macroCalories =
       smallFemaleCut.proteinTarget * 4 +

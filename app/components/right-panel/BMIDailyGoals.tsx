@@ -5,13 +5,18 @@ import { ChevronDown } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { useAuth } from '@/app/context/AuthContext'
 import { getBmiStatus, calculateBmiPosition, getBmiRangePositions } from '@/lib/bmi-utils'
-import { SavedTargets } from '@/lib/types'
+import type { CueMacroTab } from '@/lib/nutrition-cues'
+import { Food, SavedTargets } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import BMITargetsManager from './bmi-graphic/bmi-targets-manager'
+import MacroVisualGuideModal from './macro-visual-guide-modal'
 
 interface NutritionGoalsCardProps {
   savedTargets: SavedTargets
   onGoalsUpdate: (targets: SavedTargets) => void
+  totals?: { calories: number; protein: number; carbs: number }
+  foods?: Food[]
+  onAddFood?: (food: Food) => void
 }
 
 function resolveBmiColor(bmi: number, storedColor?: string): string {
@@ -21,9 +26,17 @@ function resolveBmiColor(bmi: number, storedColor?: string): string {
   return getBmiStatus(bmi).color
 }
 
-export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: NutritionGoalsCardProps) {
+export default function BMIDailyGoals({
+  savedTargets,
+  onGoalsUpdate,
+  totals,
+  foods,
+  onAddFood
+}: NutritionGoalsCardProps) {
   const { session } = useAuth()
   const [isExpanded, setIsExpanded] = useState(false)
+  const [isGuideOpen, setIsGuideOpen] = useState(false)
+  const [guideTab, setGuideTab] = useState<CueMacroTab>('calories')
 
   const bmiData = useMemo(() => {
     const { underweightMax, normalMax, overweightMax } = getBmiRangePositions()
@@ -48,7 +61,7 @@ export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: Nutrition
   const proteinTarget = Math.round(savedTargets.protein.target)
   const carbsTarget = Math.round(savedTargets.carbs.target)
 
-  const summaryPills = [
+  const summaryPills: { key: CueMacroTab; label: string; color: string }[] = [
     { key: 'calories', label: `${caloriesTarget.toLocaleString()} cal`, color: '#FF9800' },
     { key: 'protein', label: `${proteinTarget}g protein`, color: '#2196F3' },
     { key: 'carbs', label: `${carbsTarget}g carbs`, color: '#4CAF50' }
@@ -99,10 +112,16 @@ export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: Nutrition
         {/* Row 2: 2-on-row-1 + 3rd centered below on smaller/split screens, 3-across on xl */}
         <div className="mt-2.5 grid grid-cols-2 gap-1.5 xl:grid-cols-3">
           {summaryPills.map((pill, index) => (
-            <div
+            <button
               key={pill.key}
+              type="button"
+              onClick={() => {
+                setGuideTab(pill.key)
+                setIsGuideOpen(true)
+              }}
+              title="Click to see what this looks like in real food"
               className={cn(
-                'flex items-center justify-center gap-1.5 rounded-md bg-black/5 px-2 py-1 text-center text-xs font-medium tabular-nums text-foreground dark:bg-[#19191f]',
+                'flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-black/5 px-2 py-1 text-center text-xs font-medium tabular-nums text-foreground transition-colors hover:border-black/15 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[#19191f] dark:hover:border-white/20 dark:hover:bg-[#24262f]',
                 index === 2 && 'col-span-2 xl:col-span-1'
               )}>
               <span
@@ -110,10 +129,25 @@ export default function BMIDailyGoals({ savedTargets, onGoalsUpdate }: Nutrition
                 style={{ backgroundColor: pill.color }}
               />
               <span className="whitespace-nowrap">{pill.label}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>
+
+      <MacroVisualGuideModal
+        isOpen={isGuideOpen}
+        onOpenChange={setIsGuideOpen}
+        activeTab={guideTab}
+        onTabChange={setGuideTab}
+        targets={{
+          calories: caloriesTarget,
+          protein: proteinTarget,
+          carbs: carbsTarget
+        }}
+        totals={totals}
+        foods={foods}
+        onAddFood={onAddFood}
+      />
 
       {/* Animated click-to-expand BMI bar */}
       {hasBmi && (
