@@ -80,7 +80,7 @@ export default function FoodSummaryCard({
       </Card>
 
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
+        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>Delete Food Summary</DialogTitle>
             <DialogDescription>

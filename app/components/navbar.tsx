@@ -26,7 +26,7 @@ import User from '../../components/ui/icons/user-round-icon'
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
 
 const Navbar = () => {
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const pathname = usePathname()
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -109,6 +109,20 @@ const Navbar = () => {
             </Link>
           </div>
 
+          {/* Centered Guest Demo Pill (Desktop) */}
+          {user?.is_anonymous && (
+            <div className="hidden items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-1 text-xs dark:bg-[#2e3039] md:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span className="text-muted-foreground">Guest account demo</span>
+              <span className="text-muted-foreground/40">·</span>
+              <Link
+                href="/register"
+                className="font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">
+                Create account →
+              </Link>
+            </div>
+          )}
+
           {/* Desktop Navigation + Account Controls */}
           <div className="flex items-center justify-end">
             {routes.length > 0 && (
@@ -134,19 +148,25 @@ const Navbar = () => {
                   className="rounded-lg p-1.5 transition-colors hover:bg-black/5 dark:hover:bg-white/[0.08]">
                   <User />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-48 rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-[#2e3039] dark:bg-[#19191f]">
                   <DropdownMenuLabel>
                     {user?.is_anonymous ? 'Guest Session' : 'My Account'}
                   </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
                   {!isAuthenticated ? (
                     <>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem
+                        asChild
+                        className="rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]">
                         <Link className="cursor-pointer" href="/login">
                           Login
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem
+                        asChild
+                        className="rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]">
                         <Link className="cursor-pointer" href="/register">
                           Register
                         </Link>
@@ -155,13 +175,15 @@ const Navbar = () => {
                   ) : (
                     <>
                       <DropdownMenuItem
-                        className="cursor-pointer gap-2"
+                        className="cursor-pointer gap-2 rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"
                         onClick={openTargetsModal}>
                         <Target className="h-4 w-4 text-muted-foreground" />
                         Macro &amp; BMI Goals
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem className="cursor-pointer" onClick={handleLogout}>
+                      <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
+                      <DropdownMenuItem
+                        className="cursor-pointer rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"
+                        onClick={handleLogout}>
                         Logout
                       </DropdownMenuItem>
                     </>
@@ -173,7 +195,7 @@ const Navbar = () => {
                 size="icon"
                 aria-label="Toggle Theme"
                 className="ml-2 h-9 w-9 rounded-lg bg-[#f4f4f5] hover:bg-[#f4f4f5]/80 dark:bg-[#2e3039] dark:hover:bg-[#2e3039]/80"
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
                 <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                 <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
                 <span className="sr-only">Toggle Theme</span>
@@ -181,6 +203,20 @@ const Navbar = () => {
             </div>
           </div>
         </div>
+
+        {/* Compact Guest Demo Strip (Mobile) */}
+        {user?.is_anonymous && (
+          <div className="flex items-center justify-center gap-2 border-b py-1.5 text-xs md:hidden">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            <span className="text-muted-foreground">Guest account demo</span>
+            <span className="text-muted-foreground/40">·</span>
+            <Link
+              href="/register"
+              className="font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">
+              Create account →
+            </Link>
+          </div>
+        )}
       </div>
     </header>
   )

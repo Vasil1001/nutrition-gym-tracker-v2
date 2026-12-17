@@ -74,24 +74,21 @@ export default function FoodCard({
   return (
     <div>
       <Card
-        onClick={onAdd}
         className={cn(
-          'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-colors',
+          'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-primary/50',
           isSelected
             ? 'border-primary dark:bg-[#323540]'
             : 'border-transparent hover:bg-[#eaeaee] dark:hover:bg-[#343742]'
         )}>
         {/* Top-right corner: Trash on hover when unselected; subtle [−] xN when selected */}
-        <div
-          className="absolute right-2.5 top-2.5 flex items-center gap-1"
-          onClick={(e) => e.stopPropagation()}>
+        <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1">
           {isSelected ? (
             <>
               <button
                 type="button"
                 aria-label={`Remove one ${food.name}`}
                 onClick={onRemove}
-                className="flex h-6 w-6 items-center justify-center rounded-md bg-black/5 text-foreground opacity-100 transition-opacity hover:bg-black/10 focus:opacity-100 dark:bg-[#23252d] dark:hover:bg-[#3b3e4a] sm:opacity-0 sm:group-hover:opacity-100">
+                className="flex h-6 w-6 items-center justify-center rounded-md bg-black/5 text-foreground opacity-100 transition-opacity hover:bg-black/10 focus-visible:opacity-100 dark:bg-[#23252d] dark:hover:bg-[#3b3e4a] sm:opacity-0 sm:group-hover:opacity-100">
                 <Minus className="h-3 w-3" />
               </button>
               <button
@@ -107,15 +104,23 @@ export default function FoodCard({
               type="button"
               aria-label={`Delete ${food.name}`}
               onClick={() => setShowDeleteDialog(true)}
-              className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/5 hover:text-destructive focus:opacity-100 dark:hover:bg-white/10">
+              className="rounded-md p-1 text-muted-foreground opacity-100 transition-opacity hover:bg-black/5 hover:text-destructive focus-visible:opacity-100 dark:hover:bg-white/10 sm:opacity-0 sm:group-hover:opacity-100">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
 
-        {/* Header */}
-        <div className="mb-3.5 space-y-0.5 pr-8">
-          <h3 className="truncate text-sm font-semibold text-foreground">{food.name}</h3>
+        {/* Header with full-card keyboard/pointer trigger */}
+        <div className={cn('mb-3.5 space-y-0.5', isSelected ? 'pr-16' : 'pr-8')}>
+          <h3 className="truncate text-sm font-semibold text-foreground">
+            <button
+              type="button"
+              onClick={onAdd}
+              aria-label={isSelected ? `Add another ${food.name}` : `Add ${food.name}`}
+              className="w-full truncate text-left after:absolute after:inset-0 focus-visible:outline-none">
+              {food.name}
+            </button>
+          </h3>
           <p className="truncate font-supreme text-xs tabular-nums text-muted-foreground">
             {food.serving_size}
             {isSelected ? ` · ${Math.round(food.calories * count)} cal` : ' serving'}
@@ -150,7 +155,7 @@ export default function FoodCard({
       </Card>
 
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
+        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>Delete Food Card</DialogTitle>
             <DialogDescription>
