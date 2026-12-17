@@ -1,17 +1,16 @@
 'use client'
 
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import { isSameDay } from 'date-fns'
 import FoodList from '@/app/components/left-panel/food-list'
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
-import GuestBanner from '@/app/components/auth/GuestBanner'
 import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
+import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useFoodSummaries } from '@/hooks/useFoodSummaries'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
-import { ProteinChart } from '@/app/components/charts/protein-chart'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 import { Food } from '@/lib/types'
@@ -23,6 +22,16 @@ const RightPanel = dynamic(() => import('@/app/components/right-panel'), {
   loading: () => <RightPanelSkeleton />
 })
 
+const ProteinChart = dynamic(
+  () => import('@/app/components/charts/protein-chart').then((mod) => mod.ProteinChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[340px] animate-pulse rounded-xl bg-black/5 dark:bg-[#19191f]" />
+    )
+  }
+)
+
 export function NutritionDashboard() {
   const { session, user, loading: authLoading } = useAuth()
 
@@ -30,6 +39,7 @@ export function NutritionDashboard() {
   const foodCounts = useFoodSelectionStore((state) => state.foodCounts)
   const addFoodToSelection = useFoodSelectionStore((state) => state.addFood)
   const removeFoodFromSelection = useFoodSelectionStore((state) => state.removeFood)
+  const removeFoodEntry = useFoodSelectionStore((state) => state.removeFoodEntry)
   const clearSelectedFoods = useFoodSelectionStore((state) => state.clearFoods)
 
   useEffect(() => {
@@ -37,7 +47,14 @@ export function NutritionDashboard() {
   }, [])
 
   // Server state (TanStack Query)
-  const { foodsArray, isLoading, addFood, addDefaultFoods, deleteFood } = useFoodData(session)
+  const {
+    foodsArray,
+    isLoading,
+    addFood,
+    addDefaultFoods,
+    isAddingDefaultFoods,
+    deleteFood
+  } = useFoodData(session)
   const {
     summaries,
     isLoadingSummaries,
@@ -45,7 +62,18 @@ export function NutritionDashboard() {
     saveFoodSummary,
     deleteFoodSummary
   } = useFoodSummaries(session)
-  const { hasSavedTargets, isLoading: isLoadingTargets } = useUserTargets(session)
+  const { targets, hasSavedTargets, isLoading: isLoadingTargets } = useUserTargets(session)
+
+  const activeFoodCounts = useMemo(() => {
+    const validNames = new Set(foodsArray.map((food) => food.name))
+    const nextCounts: Record<string, number> = {}
+    for (const [name, count] of Object.entries(foodCounts)) {
+      if (count > 0 && validNames.has(name)) {
+        nextCounts[name] = count
+      }
+    }
+    return nextCounts
+  }, [foodsArray, foodCounts])
 
   const handleAddFood = useCallback(
     (food: Food) => addFoodToSelection(food.name),
@@ -55,13 +83,21 @@ export function NutritionDashboard() {
     (food: Food) => removeFoodFromSelection(food.name),
     [removeFoodFromSelection]
   )
+  const handleDeleteFood = useCallback(
+    (food: Food) => {
+      deleteFood(food, {
+        onSuccess: () => removeFoodEntry(food.name)
+      })
+    },
+    [removeFoodEntry, deleteFood]
+  )
   const handleSaveDay = useCallback(
-    () => saveFoodSummary(foodsArray, foodCounts),
-    [saveFoodSummary, foodsArray, foodCounts]
+    () => saveFoodSummary(foodsArray, activeFoodCounts),
+    [saveFoodSummary, foodsArray, activeFoodCounts]
   )
 
   const isGuestUser = Boolean(user?.is_anonymous)
-  const liveTotals = useNutritionTotals(foodsArray, foodCounts)
+  const liveTotals = useNutritionTotals(foodsArray, activeFoodCounts)
 
   // Calculate protein percentage change vs most recent previous day
   const today = new Date()
@@ -78,14 +114,18 @@ export function NutritionDashboard() {
 
   return (
     <div className="pb-8 pt-3">
-      {isGuestUser && <GuestBanner userId={user?.id} />}
       <TargetsOnboardingBanner
         userId={user?.id}
         visible={!isGuestUser && !authLoading && !isLoadingTargets && !hasSavedTargets}
       />
+      <DashboardMomentumStrip
+        summaries={summaries}
+        proteinTarget={targets.protein.target}
+        isLoading={authLoading || isLoadingSummaries || isLoadingTargets}
+      />
       <StickyTotalsBar
         totals={liveTotals}
-        foodCounts={foodCounts}
+        foodCounts={activeFoodCounts}
         onClear={clearSelectedFoods}
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
@@ -94,18 +134,19 @@ export function NutritionDashboard() {
         <div className="relative order-2 md:order-1">
           <FoodList
             foods={foodsArray}
-            foodCounts={foodCounts}
+            foodCounts={activeFoodCounts}
             onAdd={handleAddFood}
             onRemove={handleRemoveFood}
             onAddFood={addFood}
             onAddDefaultFoods={addDefaultFoods}
-            onDeleteFood={deleteFood}
+            isAddingDefaultFoods={isAddingDefaultFoods}
+            onDeleteFood={handleDeleteFood}
             isLoading={authLoading || isLoading}
           />
         </div>
         <RightPanel
           selectedFoods={foodsArray}
-          foodCounts={foodCounts}
+          foodCounts={activeFoodCounts}
           onAdd={handleAddFood}
           onRemove={handleRemoveFood}
           onSaveDay={handleSaveDay}
@@ -115,15 +156,14 @@ export function NutritionDashboard() {
       </div>
       <FoodHistoryCards
         summaries={summaries}
-        handleSaveDay={handleSaveDay}
-        foodCounts={foodCounts}
         onDeleteSummary={deleteFoodSummary}
         isLoading={authLoading || isLoadingSummaries}
-        isSaving={isSavingSummary}
       />
-      <div className="rounded-lg border">
-        <ProteinChart data={summaries} isLoading={authLoading || isLoadingSummaries} />
-      </div>
+      <section id="nutrition-trends" className="scroll-mt-20 border-t pt-8">
+        <div className="rounded-xl bg-[#f4f4f5] p-4 shadow-sm dark:bg-[#2e3039] sm:p-5">
+          <ProteinChart data={summaries} isLoading={authLoading || isLoadingSummaries} />
+        </div>
+      </section>
     </div>
   )
 }

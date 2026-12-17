@@ -18,20 +18,14 @@ import { Trash2 } from 'lucide-react'
 
 interface FoodHistoryCardsProps {
   summaries: FoodSummary[]
-  handleSaveDay: () => void
-  foodCounts: { [key: string]: number }
   onDeleteSummary: (summaryId: string) => void
   isLoading?: boolean
-  isSaving?: boolean
 }
 
 export default function FoodHistoryCards({
   summaries,
-  handleSaveDay,
-  foodCounts,
   onDeleteSummary,
-  isLoading = false,
-  isSaving = false
+  isLoading = false
 }: FoodHistoryCardsProps) {
   const { session } = useAuth()
   const { targets } = useUserTargets(session)
@@ -70,7 +64,7 @@ export default function FoodHistoryCards({
   }
 
   return (
-    <div className="mb-10 mt-4">
+    <div className="mb-0 mt-6 pb-8">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <h2 className="text-lg font-medium md:text-xl">Food History</h2>
@@ -78,36 +72,27 @@ export default function FoodHistoryCards({
             <Button
               variant="outline"
               onClick={() => setShowAllSummaries(true)}
-              className="text-xs md:text-xs ">
+              className="border-0 bg-[#f4f4f5] text-xs hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944]">
               View All ({summaries.length})
             </Button>
           )}
         </div>
-        <Button
-          onClick={() => handleSaveDay()}
-          disabled={Object.keys(foodCounts).length === 0 || isSaving}
-          className="px-2 text-xs md:px-3 md:text-sm">
-          {isSaving ? 'Saving...' : "Save Today's Food"}
-        </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4  lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {isLoading
-          ? Array.from({ length: 5 }).map((_, index) => (
+          ? Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="relative overflow-hidden rounded-xl border bg-card/50 p-4">
-                <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
-                    <div className="h-4 w-24 animate-pulse rounded bg-muted/60" />
-                    <div className="h-5 w-5 animate-pulse rounded bg-muted/60" />
-                  </div>
-                  <div className="h-14 w-full animate-pulse rounded bg-muted/60" />
-                  <div className="flex justify-between gap-2">
-                    <div className="h-3 w-12 animate-pulse rounded bg-muted/60" />
-                    <div className="h-3 w-12 animate-pulse rounded bg-muted/60" />
-                  </div>
+                className="flex flex-col items-center gap-3 rounded-xl bg-[#f4f4f5] p-4 dark:bg-[#2e3039]">
+                <div className="flex w-full items-center justify-between">
+                  <div className="h-3.5 w-14 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                  <div className="h-4 w-4 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+                </div>
+                <div className="h-20 w-20 animate-pulse rounded-full border-[5px] border-black/10 dark:border-white/[0.08]" />
+                <div className="flex flex-col items-center gap-1.5">
+                  <div className="h-3.5 w-16 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                  <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
                 </div>
               </div>
             ))
@@ -124,16 +109,16 @@ export default function FoodHistoryCards({
       </div>
 
       <Dialog open={showAllSummaries} onOpenChange={setShowAllSummaries}>
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-3xl sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>All Food History</DialogTitle>
           </DialogHeader>
-          <div className="max-h-[60vh] overflow-y-auto">
-            <div className="divide-y">
+          <div className="max-h-[60vh] overflow-y-auto rounded-xl border border-black/10 bg-white dark:border-white/10 dark:bg-[#19191f]">
+            <div className="divide-y divide-black/10 dark:divide-white/10">
               {summaries.map((summary) => (
                 <div
                   key={summary.id}
-                  className={`flex cursor-pointer items-center justify-between p-4 hover:bg-accent/50 ${
+                  className={`flex cursor-pointer items-center justify-between p-4 transition-colors hover:bg-black/[0.03] dark:hover:bg-[#2e3039]/70 ${
                     isProteinTargetHit(summary.totalProtein) ? 'bg-blue-500/10' : ''
                   }`}>
                   <div
@@ -178,7 +163,7 @@ export default function FoodHistoryCards({
       <Dialog
         open={deleteConfirmation.open}
         onOpenChange={(open) => setDeleteConfirmation({ ...deleteConfirmation, open })}>
-        <DialogContent>
+        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>Delete Food Summary</DialogTitle>
             <DialogDescription>

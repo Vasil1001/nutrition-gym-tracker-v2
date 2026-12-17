@@ -1,9 +1,21 @@
+'use client'
+
+import dynamic from 'next/dynamic'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { format } from 'date-fns'
 import { FoodSummary } from '@/lib/types'
 import { ProgressCircle } from '../charts/progress-circle'
 import { ProgressRings } from '../charts/progress-rings'
-import { ProteinChart } from '../charts/protein-chart'
+
+const ProteinChart = dynamic(
+  () => import('../charts/protein-chart').then((mod) => mod.ProteinChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[220px] animate-pulse rounded-xl bg-black/5 dark:bg-[#19191f]" />
+    )
+  }
+)
 
 interface SummaryModalProps {
   selectedSummary: FoodSummary | null
@@ -22,7 +34,7 @@ export default function SummaryModal({
 }: SummaryModalProps) {
   return (
     <Dialog open={!!selectedSummary} onOpenChange={() => setSelectedSummary(null)}>
-      <DialogContent className="mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl p-0  sm:mx-auto lg:max-w-3xl">
+      <DialogContent className="mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl border-0 bg-[#f4f4f5] p-0 shadow-2xl dark:bg-[#2e3039] sm:mx-auto sm:rounded-2xl lg:max-w-3xl">
         <div className="max-h-[calc(90vh-2rem)] overflow-y-auto px-3 py-4 sm:px-6">
           <DialogHeader>
             <DialogTitle className="flex justify-center">
@@ -54,10 +66,10 @@ export default function SummaryModal({
                 </>
               )}
             </div>
-            <div className="rounded-lg border p-4">
-              <ProteinChart data={summaries} selectedSummaryId={selectedSummary?.id} />
+            <div className="rounded-xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#19191f]">
+              <ProteinChart data={summaries} selectedSummaryId={selectedSummary?.id} compact />
             </div>
-            <div className="flex flex-col rounded-lg border">
+            <div className="flex flex-col rounded-xl border border-black/10 bg-white dark:border-white/10 dark:bg-[#19191f]">
               <div className="border-b p-3 sm:p-4">
                 <div className="flex flex-col items-center gap-4 px-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-4">
                   <div className="flex items-center justify-center">

@@ -50,8 +50,8 @@ export const ProgressCircle: React.FC<ProgressCircleProps> = ({
           </svg>
           <div className="absolute inset-0 flex items-center justify-center tabular-nums">
             <div
-              className={`text-xs font-medium md:text-[10px] ${
-                current >= target ? 'text-foreground' : 'text-muted-foreground'
+              className={`text-xs font-semibold ${
+                current >= target ? 'text-foreground lg:text-sm' : 'text-foreground/90'
               }`}>
               {current.toFixed(0)}
               <span className="hidden lg:inline">
