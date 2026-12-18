@@ -50,10 +50,19 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-svh overflow-x-hidden bg-[#050507] text-zinc-50 selection:bg-emerald-500/30 selection:text-white">
-      {/* Subtle top-center ambient spotlight */}
+      {/* Subtle top-center ambient spotlight + pure-CSS obsidian grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(56,189,248,0.12),rgba(16,185,129,0.06)_45%,transparent_75%)]"
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)',
+          backgroundSize: '40px 40px'
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_20%,#000_35%,transparent_100%)]"
       />
 
       {/* Minimal top bar */}
@@ -90,9 +99,8 @@ export function LandingPage() {
             effortlessly.
           </h1>
 
-          <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Log meals in seconds, watch live calorie and protein meters update, and build daily
-            consistency without clutter.
+          <p className="mx-auto mt-4 max-w-md text-sm tracking-tight text-zinc-400 sm:text-[15px]">
+            Track calories, protein, and carbs in seconds.
           </p>
 
           {/* Primary + Secondary CTAs */}
@@ -121,10 +129,6 @@ export function LandingPage() {
               Sign In
             </Link>
           </div>
-
-          <p className="mt-3.5 text-xs text-zinc-500">
-            Pre-loaded with 6 days of food history, default foods &amp; daily targets.
-          </p>
 
           {errorMessage && (
             <div

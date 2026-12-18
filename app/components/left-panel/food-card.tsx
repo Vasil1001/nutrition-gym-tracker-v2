@@ -75,10 +75,10 @@ export default function FoodCard({
     <div>
       <Card
         className={cn(
-          'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-primary/50',
+          'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border p-3.5 transition-all duration-150 focus-within:ring-1 focus-within:ring-inset focus-within:ring-primary/50 active:scale-[0.985]',
           isSelected
-            ? 'border-primary dark:bg-[#323540]'
-            : 'border-transparent hover:bg-[#eaeaee] dark:hover:bg-[#343742]'
+            ? 'border-primary dark:border-primary dark:bg-[#323540]'
+            : 'border-transparent hover:bg-[#eaeaee] dark:border-transparent dark:hover:bg-[#343742]'
         )}>
         {/* Top-right corner: Trash on hover when unselected; subtle [−] xN when selected */}
         <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1">
