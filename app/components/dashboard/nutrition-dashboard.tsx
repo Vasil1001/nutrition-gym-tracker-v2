@@ -1,12 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { isSameDay } from 'date-fns'
 import FoodList from '@/app/components/left-panel/food-list'
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
 import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
+import { SaveFlightOverlay, SaveFlightPayload } from '@/app/components/dashboard/save-flight-overlay'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useFoodSummaries } from '@/hooks/useFoodSummaries'
 import { useUserTargets } from '@/hooks/useUserTargets'
@@ -42,8 +43,17 @@ export function NutritionDashboard() {
   const removeFoodEntry = useFoodSelectionStore((state) => state.removeFoodEntry)
   const clearSelectedFoods = useFoodSelectionStore((state) => state.clearFoods)
 
+  const [flightPayload, setFlightPayload] = useState<SaveFlightPayload | null>(null)
+  const [highlightLatest, setHighlightLatest] = useState(false)
+  const highlightTimerRef = useRef<number | null>(null)
+
   useEffect(() => {
     void useFoodSelectionStore.persist.rehydrate()
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current)
+      }
+    }
   }, [])
 
   // Server state (TanStack Query)
@@ -91,13 +101,66 @@ export function NutritionDashboard() {
     },
     [removeFoodEntry, deleteFood]
   )
-  const handleSaveDay = useCallback(
-    () => saveFoodSummary(foodsArray, activeFoodCounts),
-    [saveFoodSummary, foodsArray, activeFoodCounts]
-  )
-
   const isGuestUser = Boolean(user?.is_anonymous)
   const liveTotals = useNutritionTotals(foodsArray, activeFoodCounts)
+
+  const handleSaveDay = useCallback(() => {
+    if (Object.keys(activeFoodCounts).length > 0 && typeof document !== 'undefined') {
+      const sourceEl = document.querySelector<HTMLElement>(
+        '[data-save-source="selected-food-list"]'
+      )
+      const gridEl = document.querySelector<HTMLElement>('[data-save-target="history-grid"]')
+      const targetEl = (gridEl?.firstElementChild as HTMLElement | null) ?? gridEl
+
+      if (sourceEl && targetEl) {
+        const sourceRect = sourceEl.getBoundingClientRect()
+        const rawTargetRect = targetEl.getBoundingClientRect()
+        const toRect =
+          targetEl === gridEl
+            ? {
+                left: rawTargetRect.left,
+                top: rawTargetRect.top,
+                width: Math.min(rawTargetRect.width / 2, 180),
+                height: 150
+              }
+            : {
+                left: rawTargetRect.left,
+                top: rawTargetRect.top,
+                width: rawTargetRect.width,
+                height: rawTargetRect.height
+              }
+
+        if (sourceRect.width > 0 && toRect.width > 0) {
+          const itemCount = Object.values(activeFoodCounts).reduce((sum, count) => sum + count, 0)
+          setFlightPayload({
+            id: Date.now(),
+            calories: liveTotals.calories,
+            protein: liveTotals.protein,
+            carbs: liveTotals.carbs,
+            itemCount,
+            fromRect: {
+              left: sourceRect.left,
+              top: sourceRect.top,
+              width: sourceRect.width,
+              height: sourceRect.height
+            },
+            toRect
+          })
+        }
+      }
+
+      setHighlightLatest(true)
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current)
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightLatest(false)
+        highlightTimerRef.current = null
+      }, 1200)
+    }
+
+    saveFoodSummary(foodsArray, activeFoodCounts)
+  }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals])
 
   // Calculate protein percentage change vs most recent previous day
   const today = new Date()
@@ -158,7 +221,9 @@ export function NutritionDashboard() {
         summaries={summaries}
         onDeleteSummary={deleteFoodSummary}
         isLoading={authLoading || isLoadingSummaries}
+        highlightLatest={highlightLatest}
       />
+      <SaveFlightOverlay payload={flightPayload} onComplete={() => setFlightPayload(null)} />
       <section id="nutrition-trends" className="scroll-mt-20 border-t pt-8">
         <div className="rounded-xl bg-[#f4f4f5] p-4 shadow-sm dark:bg-[#2e3039] sm:p-5">
           <ProteinChart data={summaries} isLoading={authLoading || isLoadingSummaries} />

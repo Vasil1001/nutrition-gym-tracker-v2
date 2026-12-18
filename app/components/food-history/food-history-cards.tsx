@@ -20,12 +20,14 @@ interface FoodHistoryCardsProps {
   summaries: FoodSummary[]
   onDeleteSummary: (summaryId: string) => void
   isLoading?: boolean
+  highlightLatest?: boolean
 }
 
 export default function FoodHistoryCards({
   summaries,
   onDeleteSummary,
-  isLoading = false
+  isLoading = false,
+  highlightLatest = false
 }: FoodHistoryCardsProps) {
   const { session } = useAuth()
   const { targets } = useUserTargets(session)
@@ -79,7 +81,7 @@ export default function FoodHistoryCards({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div data-save-target="history-grid" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {isLoading
           ? Array.from({ length: 6 }).map((_, index) => (
               <div
@@ -96,12 +98,13 @@ export default function FoodHistoryCards({
                 </div>
               </div>
             ))
-          : displayedSummaries.map((summary) => (
+          : displayedSummaries.map((summary, index) => (
               <FoodSummaryCard
                 key={summary.id}
                 summary={summary}
                 userTargets={userTargets}
                 isSelected={summary.id === selectedSummary?.id}
+                isJustSaved={highlightLatest && index === 0}
                 onClick={() => setSelectedSummary(summary)}
                 onDelete={onDeleteSummary}
               />

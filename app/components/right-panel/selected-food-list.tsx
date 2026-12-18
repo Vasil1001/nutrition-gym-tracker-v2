@@ -55,7 +55,9 @@ export default function SelectedFoodList({
   const hasSelectedFoods = selectedEntries.length > 0
 
   return (
-    <div className="mx-2 mb-2 mt-6 flex max-h-[490px] flex-1 flex-col overflow-hidden rounded-xl bg-[#f4f4f5] outline outline-8 outline-[#f4f4f5] dark:bg-[#2e3039] dark:outline-[#2e3039]">
+    <div
+      data-save-source="selected-food-list"
+      className="mx-2 mb-2 mt-6 flex max-h-[490px] flex-1 flex-col overflow-hidden rounded-xl bg-[#f4f4f5] outline outline-8 outline-[#f4f4f5] dark:bg-[#2e3039] dark:outline-[#2e3039]">
       {!hasSelectedFoods ? (
         <>
           <div className="flex h-[200px] items-center justify-center rounded-t-lg bg-white text-muted-foreground dark:bg-[#19191f]">
