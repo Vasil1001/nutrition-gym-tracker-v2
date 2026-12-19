@@ -1,43 +1,69 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 
 export default function RightPanelSkeleton() {
   return (
     <div className="relative order-1 max-h-[calc(100vh-11rem)] overflow-y-auto md:order-2 lg:border-l">
-      <div className="space-y-4 pb-4 pt-4 lg:pl-4">
-        {/* Daily Goals (collapsed header only) */}
-        <Card className="relative overflow-hidden bg-card/50">
-          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
-            <CardHeader className="flex flex-row items-center justify-between p-3 align-middle">
-              <div className="h-5 w-20 animate-pulse rounded bg-muted/60" />
-              <div className="h-8 w-24 animate-pulse rounded-md bg-muted/60" />
-            </CardHeader>
+      <div className="space-y-4 pb-4 lg:pl-3">
+        {/* Compact Daily Goals skeleton */}
+        <Card className="overflow-hidden">
+          <div className="px-3.5 py-3">
+            <div className="flex items-center justify-between">
+              <div className="h-4 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              <div className="h-7 w-20 animate-pulse rounded-md bg-black/10 dark:bg-white/[0.08]" />
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 xl:grid-cols-3">
+              <div className="h-6 animate-pulse rounded-md bg-black/5 dark:bg-[#19191f]" />
+              <div className="h-6 animate-pulse rounded-md bg-black/5 dark:bg-[#19191f]" />
+              <div className="col-span-2 h-6 animate-pulse rounded-md bg-black/5 dark:bg-[#19191f] xl:col-span-1" />
+            </div>
+          </div>
         </Card>
 
-        {/* Progress Metrics (3 rings + labels, matching ProgressCircle) */}
-        <Card className="relative overflow-hidden bg-card/50">
-          <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
-          <CardContent>
-            <div className="mt-4 grid grid-cols-3 gap-4">
+        {/* Progress Metrics skeleton (Option C1 semi-circle arches) */}
+        <Card className="overflow-hidden">
+          <CardContent className="px-3 py-4">
+            <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="rounded-lg p-3 md:p-0">
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="h-20 w-20 animate-pulse rounded-full border-[6px] border-muted/60 md:h-14 md:w-14 lg:h-20 lg:w-20" />
-                      <div className="h-5 w-14 animate-pulse rounded bg-muted/60 md:h-4 lg:h-5" />
-                    </div>
+                <div key={index} className="flex flex-col items-center">
+                  <div className="mb-1.5 h-3 w-14 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+                  <div className="relative flex h-12 w-24 items-end justify-center pb-1">
+                    <div className="absolute inset-0 animate-pulse rounded-t-full border-x-[7px] border-t-[7px] border-black/10 dark:border-white/[0.1]" />
+                    <div className="h-3.5 w-14 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
                   </div>
-              ))}
                 </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
-        {/* Selected Food List (square bottom, outline-[#2e3039], matching empty state) */}
-        <div className="mt-4">
-          <div className="relative mx-2 mt-6 flex flex-1 flex-col overflow-hidden rounded-xl rounded-b-none bg-card/50 outline outline-8 outline-[#2e3039]">
-            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-muted/10 to-transparent" />
-            <div className="flex h-[200px] items-center justify-center">
-              <div className="h-4 w-32 animate-pulse rounded bg-muted/60" />
+        {/* Selected Food List skeleton (matching #2e3039 bezel + #19191f inner table) */}
+        <div className="mx-2 mb-2 mt-6 flex flex-col overflow-hidden rounded-xl bg-[#f4f4f5] outline outline-8 outline-[#f4f4f5] dark:bg-[#2e3039] dark:outline-[#2e3039]">
+          <div className="rounded-t-lg bg-black/5 dark:bg-[#19191f]">
+            {/* Table Header */}
+            <div className="grid grid-cols-[2rem_1fr_3.5rem_4rem] items-center gap-2 border-b border-black/[0.06] px-3 py-2.5 dark:border-white/[0.06]">
+              <div className="h-3 w-3 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              <div className="ml-auto h-3 w-10 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              <div className="ml-auto h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
             </div>
-            <div className="h-10 w-full bg-[#2e3039]" />
+            {/* 3 Food Rows */}
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="grid grid-cols-[2rem_1fr_3.5rem_4rem] items-center gap-2 border-b border-black/[0.05] p-3 dark:border-white/[0.05]">
+                <div className="h-3 w-5 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                <div className="h-3.5 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                <div className="ml-auto h-3.5 w-8 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                <div className="ml-auto h-3.5 w-11 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              </div>
+            ))}
+          </div>
+          {/* Totals Footer */}
+          <div className="grid grid-cols-[2rem_1fr_3.5rem_4rem] items-center gap-2 p-3">
+            <div className="h-3 w-3 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+            <div className="h-3.5 w-12 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+            <div className="ml-auto h-3.5 w-9 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+            <div className="ml-auto h-3.5 w-12 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
           </div>
         </div>
       </div>

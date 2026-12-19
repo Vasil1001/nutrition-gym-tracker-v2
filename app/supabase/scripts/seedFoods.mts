@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { foods } from '@/lib/foods'
+import { defaultFoods } from '@/lib/foods'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL as string
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY as string
@@ -20,7 +20,7 @@ const insertFoods = async () => {
       return
     }
 
-    const { data, error } = await supabase.from('foods').insert(foods)
+    const { data, error } = await supabase.from('foods').insert(defaultFoods)
     if (error) {
       console.error('Error inserting foods:', error)
     } else {

@@ -5,10 +5,14 @@ import { isSameDay } from 'date-fns'
 import { toast } from 'react-hot-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
-import { Food, FoodItem, FoodSummary } from '@/lib/types'
+import { Food, FoodSummary } from '@/lib/types'
+import { buildSelectedItems, mergeFoodItems, summarizeItems } from '@/lib/food-summary-utils'
+import { buildGuestDemoSummaries } from '@/lib/guest-demo-seed'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 
-async function fetchFoodSummaries(userId: string): Promise<FoodSummary[]> {
+const seedingSummaryUsers = new Set<string>()
+
+async function fetchFoodSummaries(userId: string, isAnonymous: boolean): Promise<FoodSummary[]> {
   const { data, error } = await supabase
     .from('food_summaries')
     .select('*')
@@ -16,56 +20,48 @@ async function fetchFoodSummaries(userId: string): Promise<FoodSummary[]> {
     .order('date', { ascending: false })
 
   if (error) throw error
-  return data || []
-}
+  const existingSummaries = (data || []) as FoodSummary[]
 
-function buildSelectedItems(foods: Food[], foodCounts: Record<string, number>): FoodItem[] {
-  return Object.entries(foodCounts)
-    .map(([name, count]): FoodItem | null => {
-      const food = foods.find((f) => f.name === name)
-      if (!food) return null
-      return {
-        name,
-        count,
-        protein: Number((food.protein * count).toFixed(2)),
-        calories: Number((food.calories * count).toFixed(2)),
-        carbs: Number((food.carbs * count).toFixed(2))
+  const seedKey = `summaries_seeded_${userId}`
+  const alreadySeeded = typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'true'
+
+  // Auto-seed 6 realistic past days once for first-time anonymous guest demos
+  if (
+    isAnonymous &&
+    existingSummaries.length === 0 &&
+    !alreadySeeded &&
+    !seedingSummaryUsers.has(userId)
+  ) {
+    seedingSummaryUsers.add(userId)
+    try {
+      const demoSummaries = buildGuestDemoSummaries(userId)
+      const { data: seededData, error: seedError } = await supabase
+        .from('food_summaries')
+        .insert(demoSummaries)
+        .select('*')
+
+      if (seedError) {
+        console.error('Error seeding guest food summaries:', seedError)
+        return []
       }
-    })
-    .filter((item): item is FoodItem => item !== null)
-}
 
-function mergeFoodItems(existing: FoodItem[], incoming: FoodItem[]): FoodItem[] {
-  const merged = new Map<string, FoodItem>()
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(seedKey, 'true')
+      }
 
-  for (const item of existing) {
-    merged.set(item.name, { ...item })
-  }
-
-  for (const item of incoming) {
-    const prev = merged.get(item.name)
-    if (prev) {
-      merged.set(item.name, {
-        name: item.name,
-        count: prev.count + item.count,
-        protein: Number((prev.protein + item.protein).toFixed(2)),
-        calories: Number((prev.calories + item.calories).toFixed(2)),
-        carbs: Number((prev.carbs + item.carbs).toFixed(2))
-      })
-    } else {
-      merged.set(item.name, { ...item })
+      return ((seededData || demoSummaries) as FoodSummary[]).sort(
+        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      )
+    } finally {
+      seedingSummaryUsers.delete(userId)
     }
   }
 
-  return Array.from(merged.values())
-}
-
-function summarizeItems(items: FoodItem[]) {
-  return {
-    totalProtein: Number(items.reduce((total, item) => total + item.protein, 0).toFixed(2)),
-    totalCalories: Number(items.reduce((total, item) => total + item.calories, 0).toFixed(2)),
-    totalCarbs: Number(items.reduce((total, item) => total + item.carbs, 0).toFixed(2))
+  if (existingSummaries.length > 0 && typeof window !== 'undefined') {
+    localStorage.setItem(seedKey, 'true')
   }
+
+  return existingSummaries
 }
 
 interface SaveSummaryPayload {
@@ -76,10 +72,11 @@ interface SaveSummaryPayload {
 export function useFoodSummaries(session: Session | null) {
   const queryClient = useQueryClient()
   const userId = session?.user?.id
+  const isAnonymous = Boolean(session?.user?.is_anonymous)
 
   const summariesQuery = useQuery({
     queryKey: queryKeys.foodSummaries(userId),
-    queryFn: () => fetchFoodSummaries(userId!),
+    queryFn: () => fetchFoodSummaries(userId!, isAnonymous),
     enabled: Boolean(userId)
   })
 

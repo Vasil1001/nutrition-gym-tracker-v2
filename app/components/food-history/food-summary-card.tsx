@@ -22,6 +22,7 @@ interface FoodSummaryCardProps {
     carbs: number
   }
   isSelected: boolean
+  isJustSaved?: boolean
   onClick: () => void
   onDelete: (summaryId: string) => void
 }
@@ -30,6 +31,7 @@ export default function FoodSummaryCard({
   summary,
   userTargets,
   isSelected,
+  isJustSaved = false,
   onClick,
   onDelete
 }: FoodSummaryCardProps) {
@@ -54,7 +56,9 @@ export default function FoodSummaryCard({
       <Card
         className={`cursor-pointer transition-colors hover:bg-accent/50 ${
           isProteinTargetHit ? 'border-2 border-blue-500/50 bg-blue-500/10' : ''
-        } ${isSelected ? 'ring-2 ring-primary' : ''}`}
+        } ${isSelected ? 'ring-2 ring-primary' : ''} ${
+          isJustSaved ? 'animate-history-card-arrive' : ''
+        }`}
         onClick={onClick}>
         <CardContent className="flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between">
@@ -80,7 +84,7 @@ export default function FoodSummaryCard({
       </Card>
 
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
+        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
           <DialogHeader>
             <DialogTitle>Delete Food Summary</DialogTitle>
             <DialogDescription>

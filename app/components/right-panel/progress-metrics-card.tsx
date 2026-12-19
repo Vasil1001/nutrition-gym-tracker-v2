@@ -1,7 +1,8 @@
 'use client'
 
+import { useId } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
-import { ProgressCircle } from '../charts/progress-circle'
+import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
 
 interface ProgressMetricsCardProps {
   totals: {
@@ -16,24 +17,140 @@ interface ProgressMetricsCardProps {
   }
 }
 
+interface DashboardSemiGaugeProps {
+  macroKey: MacroKey
+  label: string
+  current: number
+  target: number
+  unit: 'cal' | 'g'
+  color: string
+  accentColor: string
+}
+
+function DashboardSemiGauge({
+  macroKey,
+  label,
+  current,
+  target,
+  unit,
+  color,
+  accentColor
+}: DashboardSemiGaugeProps) {
+  const gradientId = useId()
+  const percentage = target > 0 ? Math.min(100, Math.max(0, (current / target) * 100)) : 0
+
+  const radius = 48
+  const strokeWidth = 8
+  const cx = 60
+  const cy = 58
+  const arcLength = Math.PI * radius
+  const dashOffset = arcLength * (1 - percentage / 100)
+  const arcPath = `M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`
+
+  const displayCurrent =
+    unit === 'cal' ? Math.round(current).toLocaleString() : `${Math.round(current)}g`
+  const displayTarget =
+    unit === 'cal' ? `/ ${Math.round(target).toLocaleString()}` : `/ ${Math.round(target)}g`
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="mb-0.5">
+        <MacroTooltip macro={macroKey} showIcon>
+          <span className="text-xs font-semibold text-foreground lg:text-sm">{label}</span>
+        </MacroTooltip>
+      </div>
+
+      <div className="relative w-full max-w-[116px]">
+        <svg viewBox="0 0 120 68" className="w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor={color} />
+              <stop offset="100%" stopColor={accentColor} />
+            </linearGradient>
+          </defs>
+
+          {/* Dark gray track */}
+          <path
+            d={arcPath}
+            fill="none"
+            className="stroke-black/10 dark:stroke-white/15"
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+          />
+
+          {/* Subtle glow layer */}
+          {percentage > 0 && (
+            <path
+              d={arcPath}
+              fill="none"
+              stroke={`url(#${gradientId})`}
+              strokeOpacity={0.22}
+              strokeWidth={strokeWidth + 4}
+              strokeLinecap="round"
+              strokeDasharray={arcLength}
+              strokeDashoffset={dashOffset}
+              style={{
+                filter: 'blur(3px)',
+                transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)'
+              }}
+            />
+          )}
+
+          {/* Crisp progress arc */}
+          {percentage > 0 && (
+            <path
+              d={arcPath}
+              fill="none"
+              stroke={`url(#${gradientId})`}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={arcLength}
+              strokeDashoffset={dashOffset}
+              style={{
+                transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)'
+              }}
+            />
+          )}
+        </svg>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0.5 flex flex-col items-center text-center tabular-nums leading-tight">
+          <span className="text-[13px] font-bold tracking-tight text-foreground lg:text-[15px]">
+            {displayCurrent}
+          </span>
+          <span className="text-[10px] font-medium text-muted-foreground">{displayTarget}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function ProgressMetricsCard({ totals, targets }: ProgressMetricsCardProps) {
-  const nutrients = [
-    { key: 'calories', label: 'Calories', color: '#FF9800' },
-    { key: 'protein', label: 'Protein', color: '#2196F3' },
-    { key: 'carbs', label: 'Carbs', color: '#4CAF50' }
+  const nutrients: {
+    key: MacroKey
+    label: string
+    unit: 'cal' | 'g'
+    color: string
+    accentColor: string
+  }[] = [
+    { key: 'calories', label: 'Calories', unit: 'cal', color: '#FF9800', accentColor: '#FBBF24' },
+    { key: 'protein', label: 'Protein', unit: 'g', color: '#2196F3', accentColor: '#38BDF8' },
+    { key: 'carbs', label: 'Carbs', unit: 'g', color: '#4CAF50', accentColor: '#34D399' }
   ]
 
   return (
     <Card>
-      <CardContent>
-        <div className="mt-4 grid grid-cols-3 gap-4">
-          {nutrients.map(({ key, label, color }) => (
-            <ProgressCircle
+      <CardContent className="px-3 py-4">
+        <div className="grid grid-cols-3 gap-2">
+          {nutrients.map(({ key, label, unit, color, accentColor }) => (
+            <DashboardSemiGauge
               key={key}
-              current={totals[key as keyof typeof totals]}
-              target={targets[key as keyof typeof targets].target}
+              macroKey={key}
               label={label}
+              current={totals[key]}
+              target={targets[key].target}
+              unit={unit}
               color={color}
+              accentColor={accentColor}
             />
           ))}
         </div>

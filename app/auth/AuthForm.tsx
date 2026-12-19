@@ -1,5 +1,9 @@
-import React from 'react'
+'use client'
+
+import React, { useState } from 'react'
+import Link from 'next/link'
 import { useForm, SubmitHandler } from 'react-hook-form'
+import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 interface AuthFormData {
   email: string
@@ -17,6 +21,7 @@ interface AuthFormProps {
   isSubmitting: boolean
   submitText: string
   showConfirm?: boolean
+  showForgotPassword?: boolean
   fieldError?: FieldError
   formError?: string | null
   formSuccess?: string | null
@@ -27,10 +32,14 @@ const AuthForm: React.FC<AuthFormProps> = ({
   isSubmitting,
   submitText,
   showConfirm = false,
+  showForgotPassword = false,
   fieldError,
   formError,
   formSuccess
 }) => {
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
   const {
     register,
     handleSubmit,
@@ -46,83 +55,137 @@ const AuthForm: React.FC<AuthFormProps> = ({
   }
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit(internalSubmit)}>
+    <form className="space-y-4" onSubmit={handleSubmit(internalSubmit)}>
       {formError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {formError}
         </div>
       )}
       {formSuccess && (
         <div
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           {formSuccess}
         </div>
       )}
+
       {/* Email */}
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-gray-700">Email address</label>
+        <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-zinc-300">
+          Email address
+        </label>
         <input
+          id="auth-email"
           type="email"
+          autoComplete="email"
           {...register('email', { required: 'Email is required' })}
-          className={`w-full rounded-lg border bg-zinc-50 px-3.5 py-2.5 text-gray-800 ${
-            errors.email ? 'border-red-500' : 'border-gray-300'
-          } transition-all placeholder:text-sm focus:border-green-500 focus:ring-2 focus:ring-green-500`}
-          placeholder="name@company.com"
+          className={`w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 ${
+            errors.email
+              ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20'
+              : 'border-white/[0.1] focus:border-emerald-500/70 focus:ring-emerald-500/20'
+          } transition-colors`}
+          placeholder="you@example.com"
         />
-        {errors.email && <p className="mt-2 text-sm text-red-600">{errors.email.message}</p>}
+        {errors.email && <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>}
         {fieldError?.field === 'email' && (
-          <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+          <p className="mt-1.5 text-xs text-red-400">{fieldError.message}</p>
         )}
       </div>
+
       {/* Password */}
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-gray-700">Password</label>
-        <input
-          type="password"
-          {...register('password', {
-            required: 'Password is required',
-            minLength: { value: 6, message: 'Password must be at least 6 characters' }
-          })}
-          className={`w-full rounded-lg border bg-zinc-50 px-3.5 py-2.5 text-gray-800 ${
-            errors.password ? 'border-red-500' : 'border-gray-300'
-          } transition-all placeholder:text-sm focus:border-green-500 focus:ring-2 focus:ring-green-500`}
-          placeholder={showConfirm ? '6+ characters' : 'Enter your password'}
-        />
-        {errors.password && <p className="mt-2 text-sm text-red-600">{errors.password.message}</p>}
+        <div className="mb-1.5 flex items-center justify-between">
+          <label htmlFor="auth-password" className="block text-xs font-medium text-zinc-300">
+            Password
+          </label>
+          {showForgotPassword && (
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-zinc-400 transition-colors hover:text-white">
+              Forgot password?
+            </Link>
+          )}
+        </div>
+        <div className="relative">
+          <input
+            id="auth-password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete={showConfirm ? 'new-password' : 'current-password'}
+            {...register('password', {
+              required: 'Password is required',
+              minLength: { value: 6, message: 'Password must be at least 6 characters' }
+            })}
+            className={`w-full rounded-xl border bg-white/[0.04] py-2.5 pl-3.5 pr-11 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 ${
+              errors.password
+                ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20'
+                : 'border-white/[0.1] focus:border-emerald-500/70 focus:ring-emerald-500/20'
+            } transition-colors`}
+            placeholder={showConfirm ? 'At least 6 characters' : 'Enter your password'}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 transition-colors hover:text-zinc-200">
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        {errors.password && (
+          <p className="mt-1.5 text-xs text-red-400">{errors.password.message}</p>
+        )}
         {fieldError?.field === 'password' && (
-          <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+          <p className="mt-1.5 text-xs text-red-400">{fieldError.message}</p>
         )}
       </div>
+
       {/* Confirm Password */}
       {showConfirm && (
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-gray-700">Confirm Password</label>
-          <input
-            type="password"
-            {...register('confirmPassword', {
-              required: 'Please confirm your password',
-              validate: (value) => value === getValues('password') || 'Passwords do not match'
-            })}
-            className={`w-full rounded-lg border bg-zinc-50 px-3.5 py-2.5 text-gray-800 ${
-              errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
-            } transition-all placeholder:text-sm focus:border-green-500 focus:ring-2 focus:ring-green-500`}
-            placeholder="Confirm your password"
-          />
+          <label
+            htmlFor="auth-confirm-password"
+            className="mb-1.5 block text-xs font-medium text-zinc-300">
+            Confirm password
+          </label>
+          <div className="relative">
+            <input
+              id="auth-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              {...register('confirmPassword', {
+                required: 'Please confirm your password',
+                validate: (value) => value === getValues('password') || 'Passwords do not match'
+              })}
+              className={`w-full rounded-xl border bg-white/[0.04] py-2.5 pl-3.5 pr-11 text-base text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 ${
+                errors.confirmPassword
+                  ? 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20'
+                  : 'border-white/[0.1] focus:border-emerald-500/70 focus:ring-emerald-500/20'
+              } transition-colors`}
+              placeholder="Re-enter your password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 transition-colors hover:text-zinc-200">
+              {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
           {errors.confirmPassword && (
-            <p className="mt-2 text-sm text-red-600">{errors.confirmPassword.message}</p>
+            <p className="mt-1.5 text-xs text-red-400">{errors.confirmPassword.message}</p>
           )}
           {fieldError?.field === 'confirmPassword' && (
-            <p className="animate-fadeIn mt-2 text-sm text-red-600">{fieldError.message}</p>
+            <p className="mt-1.5 text-xs text-red-400">{fieldError.message}</p>
           )}
         </div>
       )}
+
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-lg bg-green-600 px-4 py-2.5 font-medium text-white transition-all hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-[#0b0b0f] disabled:cursor-not-allowed disabled:opacity-60">
+        {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {isSubmitting ? 'Processing...' : submitText}
       </button>
     </form>

@@ -11,11 +11,6 @@
 @tailwind components;
 @tailwind utilities;
 
-font-family: 'Satoshi', sans-serif;
-font-family: 'General Sans', sans-serif;
-font-family: 'Supreme', sans-serif;
-font-family: 'Outfit', sans-serif;
-
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -46,24 +41,24 @@ font-family: 'Outfit', sans-serif;
   }
 
   .dark {
-    --background: 240, 12%, 11%;
+    --background: 240 12% 11%;
     --foreground: 0 0% 95%;
-    --card: 24 9.8% 10%;
+    --card: 229 11% 20%;
     --card-foreground: 0 0% 95%;
-    --popover: 0 0% 9%;
+    --popover: 240 11% 11%;
     --popover-foreground: 0 0% 95%;
     --primary: 142.1 70.6% 45.3%;
     --primary-foreground: 144.9 80.4% 10%;
-    --secondary: 240 3.7% 15.9%;
+    --secondary: 229 11% 20%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 15%;
+    --muted: 229 10% 18%;
     --muted-foreground: 240 5% 64.9%;
-    --accent: 12 6.5% 15.1%;
+    --accent: 229 11% 20%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 85.7% 97.3%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
+    --border: 229 10% 22%;
+    --input: 229 10% 22%;
     --ring: 142.4 71.8% 29.2%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
@@ -71,12 +66,11 @@ font-family: 'Outfit', sans-serif;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
   }
-}
 
-@layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -104,15 +98,31 @@ font-family: 'Outfit', sans-serif;
   .hover\:scrollbar-thumb-muted-foreground\/30:hover::-webkit-scrollbar-thumb {
     --thumb-color: rgb(160 160 160 / 0.3);
   }
-}
 
-
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+  @keyframes history-card-arrive {
+    0% {
+      transform: scale(0.92);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+    45% {
+      transform: scale(1.03);
+      box-shadow:
+        0 0 0 2px rgba(16, 185, 129, 0.7),
+        0 0 24px rgba(16, 185, 129, 0.28);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
   }
-  body {
-    @apply bg-background text-foreground;
+
+  .animate-history-card-arrive {
+    animation: history-card-arrive 720ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-history-card-arrive {
+      animation: none;
+    }
   }
 }

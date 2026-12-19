@@ -1,0 +1,86 @@
+import crypto from 'node:crypto'
+import { expect, test } from '@playwright/test'
+
+test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', () => {
+  test('calculates and saves personalized Mifflin-St Jeor targets with unsaved discard guard and reload persistence', async ({
+    page
+  }) => {
+    const email = `targets-${crypto.randomUUID().slice(0, 8)}@example.com`
+    await page.goto('/register')
+    await page.getByLabel('Email address').fill(email)
+    await page.getByLabel('Password', { exact: true }).fill('password123')
+    await page.getByLabel('Confirm password', { exact: true }).fill('password123')
+    await page.getByRole('button', { name: 'Create account' }).click()
+    await expect(page).toHaveURL(/\/$/)
+
+    // Open calculator via onboarding banner Set Targets CTA
+    await page.getByRole('button', { name: 'Set Targets' }).first().click()
+    const calcDialog = page.getByRole('dialog')
+    await expect(calcDialog.getByText('Calculate Daily Targets')).toBeVisible()
+
+    await calcDialog.getByText('Male', { exact: true }).click()
+    await calcDialog.getByLabel(/Weight \(kg\)/i).fill('80')
+    await calcDialog.getByLabel(/Height \(cm\)/i).fill('182')
+    await calcDialog.getByLabel(/Age/i).fill('28')
+    await calcDialog.getByText('Moderately Active').click()
+    await calcDialog.getByText('Build Muscle').click()
+    await calcDialog.getByRole('button', { name: 'Calculate Your Targets' }).click()
+
+    await expect(page.getByText('Your Calculated Targets')).toBeVisible()
+    await expect(page.getByText('24.2 · Normal weight')).toBeVisible()
+
+    // Pressing Escape triggers unsaved discard guard; Keep Reviewing preserves results
+    await page.keyboard.press('Escape')
+    await expect(page.getByText('Discard unsaved targets?')).toBeVisible()
+    await page.getByRole('button', { name: 'Keep Reviewing' }).click()
+    await expect(page.getByText('Your Calculated Targets')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Save Targets' }).click()
+    await expect(page.getByRole('button', { name: /Daily Goals.*BMI 24\.2/i })).toBeVisible()
+
+    // Reload page -> saved targets and BMI persist from Supabase
+    await page.reload()
+    await expect(page.getByRole('button', { name: /Daily Goals.*BMI 24\.2/i })).toBeVisible()
+
+    // Open Everyday Portion Visuals modal from Daily Goals pill and switch tabs
+    await page.getByRole('button', { name: /g protein/i }).click()
+    const guideDialog = page.getByRole('dialog')
+    await expect(guideDialog.getByText('Everyday Portion Visuals')).toBeVisible()
+    await guideDialog.getByRole('tab', { name: /Carbs/i }).click()
+    await expect(guideDialog.getByRole('tab', { name: /Carbs/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    await guideDialog.getByRole('tab', { name: /Calories/i }).click()
+    await expect(guideDialog.getByRole('tab', { name: /Calories/i })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+  })
+
+  test('switches Nutrition Trends chart metrics on pre-seeded guest history', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: /Try Live Demo/i }).click()
+
+    const metricGroup = page.getByRole('group', { name: 'Select nutrition metric' })
+    await expect(metricGroup).toBeVisible()
+    await expect(metricGroup.getByRole('button', { name: 'Protein' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+
+    await metricGroup.getByRole('button', { name: 'Calories' }).click()
+    await expect(metricGroup.getByRole('button', { name: 'Calories' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await expect(page.getByText('Within ±15%')).toBeVisible()
+
+    await metricGroup.getByRole('button', { name: 'Carbs' }).click()
+    await expect(metricGroup.getByRole('button', { name: 'Carbs' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await expect(page.getByText('On or above')).toBeVisible()
+  })
+})

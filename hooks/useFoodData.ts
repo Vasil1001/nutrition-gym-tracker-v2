@@ -4,7 +4,7 @@ import { toast } from 'react-hot-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
 import { Food } from '@/lib/types'
-import { defaultFoods } from '@/seed-foods'
+import { defaultFoods } from '@/lib/foods'
 
 const seedingUsers = new Set<string>()
 
@@ -157,6 +157,7 @@ export function useFoodData(session: Session | null) {
     addDefaultFoods: addDefaultFoodsMutation.mutate,
     deleteFood: deleteFoodMutation.mutate,
     isAddingFood: addFoodMutation.isPending,
+    isAddingDefaultFoods: addDefaultFoodsMutation.isPending,
     isDeletingFood: deleteFoodMutation.isPending
   }
 }

@@ -1,11 +1,3 @@
-export type Weight = {
-  date: string
-  exercise: string
-  kgLifted: number
-  sets: number
-  reps: number
-}
-
 export type Food = {
   id?: number
   name: string
@@ -22,7 +14,6 @@ export type FoodCardProps = {
   onAdd: () => void
   onRemove: () => void
   onRemoveFoodCard: () => void
-  isListView: boolean
   activeSortMetric?: 'protein' | 'calories' | 'carbs' | null
 }
 
