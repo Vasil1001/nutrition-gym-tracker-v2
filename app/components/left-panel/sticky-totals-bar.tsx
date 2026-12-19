@@ -97,7 +97,7 @@ export default function StickyTotalsBar({
       <div ref={sentinelRef} className="h-px w-full" aria-hidden="true" />
       <div
         className={cn(
-          'sticky top-2.5 z-30 mb-3 transition-[margin,background-color,border-color,box-shadow,border-radius] duration-300 ease-out',
+          'sticky top-2.5 z-30 mb-6 transition-[margin,background-color,border-color,box-shadow,border-radius] duration-300 ease-out',
           isStuck
             ? 'mx-2 rounded-2xl border border-black/10 bg-white/75 shadow-[0_12px_36px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.16] dark:bg-[#2e3039]/65 dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] sm:mx-4'
             : 'mx-0 rounded-xl border border-transparent bg-[#f4f4f5] shadow-none dark:bg-[#2e3039]'
