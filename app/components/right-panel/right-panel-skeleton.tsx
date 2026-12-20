@@ -19,16 +19,45 @@ export default function RightPanelSkeleton() {
           </div>
         </Card>
 
-        {/* Progress Metrics skeleton (Option C1 semi-circle arches) */}
+        {/* Progress Metrics skeleton (matches ProgressMetricsCard SVG 1:1) */}
         <Card className="overflow-hidden">
           <CardContent className="px-3 py-4">
             <div className="grid grid-cols-3 gap-2">
               {Array.from({ length: 3 }).map((_, index) => (
                 <div key={index} className="flex flex-col items-center">
-                  <div className="mb-1.5 h-3 w-14 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
-                  <div className="relative flex h-12 w-24 items-end justify-center pb-1">
-                    <div className="absolute inset-0 animate-pulse rounded-t-full border-x-[7px] border-t-[7px] border-black/10 dark:border-white/[0.1]" />
-                    <div className="h-3.5 w-14 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                  <div className="mb-0.5 flex h-4 items-center gap-1 xl:h-5">
+                    <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
+                    <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-black/[0.06] dark:bg-white/[0.05]" />
+                  </div>
+                  <div className="relative w-full max-w-[120px]">
+                    <svg
+                      viewBox="0 0 120 64"
+                      className="w-full animate-pulse overflow-visible"
+                      aria-hidden="true">
+                      <path
+                        d="M 12 57 A 48 48 0 0 1 108 57"
+                        fill="none"
+                        className="stroke-black/10 dark:stroke-white/[0.1]"
+                        strokeWidth={8}
+                        strokeLinecap="round"
+                      />
+                      <rect
+                        x="39"
+                        y="34"
+                        width="42"
+                        height="12"
+                        rx="3"
+                        className="fill-black/10 dark:fill-white/[0.08]"
+                      />
+                      <rect
+                        x="44"
+                        y="51"
+                        width="32"
+                        height="8"
+                        rx="2.5"
+                        className="fill-black/[0.06] dark:fill-white/[0.05]"
+                      />
+                    </svg>
                   </div>
                 </div>
               ))}

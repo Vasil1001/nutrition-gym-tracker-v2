@@ -78,25 +78,25 @@ export default function BMIDailyGoals({
               onClick={() => setIsExpanded((prev) => !prev)}
               aria-expanded={isExpanded}
               aria-controls="daily-goals-details"
-              className="flex min-w-0 flex-1 items-center gap-2 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+              className="flex min-w-0 flex-1 items-center gap-1.5 text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-ring">
               <ChevronDown
                 className={cn(
                   'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200',
                   isExpanded && 'rotate-180 text-foreground'
                 )}
               />
-              <span className="text-sm font-semibold tracking-tight text-foreground">
+              <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
                 Daily Goals
               </span>
               <span
-                className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium tabular-nums dark:bg-[#19191f]"
+                className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium tabular-nums leading-tight dark:bg-[#19191f]"
                 style={{ color: bmiData.bmiStatus.color }}>
                 BMI {bmiData.bmi.toFixed(1)}
               </span>
             </button>
           ) : (
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-foreground">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
                 Daily Goals
               </span>
             </div>
@@ -167,8 +167,8 @@ export default function BMIDailyGoals({
                   {bmiData.bmi.toFixed(1)} · {bmiData.bmiStatus.status}
                 </span>
               </div>
-              <div className="relative h-2.5 w-full rounded-full">
-                <div className="flex h-full w-full overflow-hidden rounded-full">
+              <div className="relative h-2.5 w-full rounded-[2px]">
+                <div className="flex h-full w-full overflow-hidden rounded-[2px]">
                   <div
                     className="h-full bg-blue-500"
                     style={{ width: `${bmiData.underweightMax}%` }}

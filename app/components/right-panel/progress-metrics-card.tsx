@@ -42,7 +42,7 @@ function DashboardSemiGauge({
   const radius = 48
   const strokeWidth = 8
   const cx = 60
-  const cy = 58
+  const cy = 57
   const arcLength = Math.PI * radius
   const dashOffset = arcLength * (1 - percentage / 100)
   const arcPath = `M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`
@@ -56,12 +56,12 @@ function DashboardSemiGauge({
     <div className="flex flex-col items-center">
       <div className="mb-0.5">
         <MacroTooltip macro={macroKey} showIcon>
-          <span className="text-xs font-semibold text-foreground lg:text-sm">{label}</span>
+          <span className="text-xs font-semibold text-foreground xl:text-sm">{label}</span>
         </MacroTooltip>
       </div>
 
-      <div className="relative w-full max-w-[116px]">
-        <svg viewBox="0 0 120 68" className="w-full overflow-visible" aria-hidden="true">
+      <div className="relative w-full max-w-[120px]">
+        <svg viewBox="0 0 120 64" className="w-full overflow-visible">
           <defs>
             <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor={color} />
@@ -111,14 +111,27 @@ function DashboardSemiGauge({
               }}
             />
           )}
-        </svg>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0.5 flex flex-col items-center text-center tabular-nums leading-tight">
-          <span className="text-[13px] font-bold tracking-tight text-foreground lg:text-[15px]">
+          <text
+            x={cx}
+            y="46.5"
+            textAnchor="middle"
+            fontSize="15.5"
+            fontWeight="700"
+            style={{ letterSpacing: '-0.02em' }}
+            className="fill-foreground font-bold tabular-nums">
             {displayCurrent}
-          </span>
-          <span className="text-[10px] font-medium text-muted-foreground">{displayTarget}</span>
-        </div>
+          </text>
+          <text
+            x={cx}
+            y="60"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="500"
+            className="fill-muted-foreground font-medium tabular-nums">
+            {displayTarget}
+          </text>
+        </svg>
       </div>
     </div>
   )

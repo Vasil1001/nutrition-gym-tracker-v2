@@ -38,9 +38,9 @@ export function CaloriesGuideTab({ targetCalories }: { targetCalories: number })
                   <span className="font-normal text-muted-foreground">({meal.sharePercent}%)</span>
                 </span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
+              <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/5 dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-[#FF9800]"
+                  className="h-full rounded-[2px] bg-[#FF9800]"
                   style={{ width: `${meal.sharePercent}%` }}
                 />
               </div>
@@ -53,9 +53,7 @@ export function CaloriesGuideTab({ targetCalories }: { targetCalories: number })
       {/* Everyday Meals & Calorie Cues Table */}
       <div className="overflow-hidden rounded-xl border border-black/10 bg-white dark:border-white/15 dark:bg-[#19191f]">
         <div className="border-b border-black/10 px-4 py-2.5 dark:border-white/10">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Everyday Meals & Calorie Cues (USDA)
-          </h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Everyday Meals & Calorie Cues (USDA)</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -69,40 +67,26 @@ export function CaloriesGuideTab({ targetCalories }: { targetCalories: number })
             </thead>
             <tbody className="divide-y divide-black/5 dark:divide-white/5">
               {CALORIE_CUES.map((item) => {
-                const { rawPercent, barWidth } = getShareOfTargetPercent(
-                  item.calories,
-                  targetCalories
-                )
+                const { rawPercent, barWidth } = getShareOfTargetPercent(item.calories, targetCalories)
                 return (
                   <tr key={item.id}>
                     <td className="px-4 py-2.5 align-middle">
                       <div className="flex items-center gap-1.5 font-medium text-foreground">
                         <span>{item.name}</span>
-                        {item.caution && (
-                          <AlertTriangle className="h-3 w-3 shrink-0 text-amber-500" />
-                        )}
+                        {item.caution && <AlertTriangle className="h-3 w-3 shrink-0 text-amber-500" />}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        {item.portion} · {item.note}
-                      </div>
+                      <div className="text-[11px] text-muted-foreground">{item.portion} · {item.note}</div>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle font-semibold tabular-nums">
-                      {item.calories} kcal
-                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle font-semibold tabular-nums">{item.calories} kcal</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle tabular-nums text-muted-foreground">
                       {Math.round(item.protein)}g P · {Math.round(item.carbs)}g C
                     </td>
                     <td className="px-4 py-2.5 align-middle">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
-                          <div
-                            className="h-full rounded-full bg-[#FF9800]"
-                            style={{ width: `${barWidth}%` }}
-                          />
+                        <div className="h-1.5 w-16 overflow-hidden rounded-[2px] bg-black/5 dark:bg-white/10">
+                          <div className="h-full rounded-[2px] bg-[#FF9800]" style={{ width: `${barWidth}%` }} />
                         </div>
-                        <span className="text-[11px] tabular-nums text-muted-foreground">
-                          {rawPercent}%
-                        </span>
+                        <span className="text-[11px] tabular-nums text-muted-foreground">{rawPercent}%</span>
                       </div>
                     </td>
                   </tr>
@@ -287,9 +271,9 @@ export function CarbsGuideTab({ targetCarbs }: { targetCarbs: number }) {
                     </td>
                     <td className="px-3 py-2.5 align-middle">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-[2px] bg-black/5 dark:bg-white/10">
                           <div
-                            className="h-full rounded-full bg-[#4CAF50]"
+                            className="h-full rounded-[2px] bg-[#4CAF50]"
                             style={{ width: `${barWidth}%` }}
                           />
                         </div>
