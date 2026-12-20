@@ -10,7 +10,9 @@ import {
 } from '@/components/ui/dialog'
 import { useState } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
+import { SERVING_SIZE_QUICK_CHIPS } from '@/lib/portion-utils'
 import { Food } from '@/lib/types'
+import { cn } from '@/lib/utils'
 
 type AddFoodModalProps = {
   onAddFood: (food: Omit<Food, 'id' | 'user_id'>) => Promise<Food>
@@ -110,7 +112,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          className="h-10 shrink-0 rounded-xl border-0 bg-[#f4f4f5] px-3.5 text-xs font-medium text-foreground shadow-none transition-colors hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944] lg:text-sm">
+          className="h-10 shrink-0 rounded-xl border-0 bg-[#f4f4f5] px-3 text-xs font-medium text-foreground shadow-none transition-colors hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944]">
           Add Food
         </Button>
       </DialogTrigger>
@@ -143,7 +145,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
                 required
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid gap-2">
               <label htmlFor="serving" className="text-xs font-medium text-muted-foreground">
                 Serving Size
               </label>
@@ -153,11 +155,48 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
                 onChange={(e) => setNewFood({ ...newFood, serving_size: e.target.value })}
                 className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
                 required
-                placeholder="e.g., 100g, 1 scoop"
+                placeholder="e.g., 1 large egg (50g), 1 scoop (30g)"
               />
+              <div className="flex flex-wrap gap-1.5">
+                {SERVING_SIZE_QUICK_CHIPS.map((chip) => {
+                  const isSelected = newFood.serving_size.trim() === chip
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setNewFood({ ...newFood, serving_size: chip })}
+                      className={cn(
+                        'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
+                        isSelected
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-black/5 text-muted-foreground hover:bg-black/10 hover:text-foreground dark:bg-[#19191f] dark:hover:bg-[#23252d]'
+                      )}>
+                      {chip}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
+            <div className="grid gap-1.5">
+              <label
+                htmlFor="calories"
+                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <span className="h-2 w-2 rounded-full bg-[#FF9800]" />
+                Calories
+              </label>
+              <Input
+                id="calories"
+                value={newFood.calories}
+                onChange={(e) => setNewFood({ ...newFood, calories: e.target.value })}
+                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
+                required
+                type="number"
+                min="0"
+                placeholder="0"
+              />
+            </div>
             <div className="grid gap-1.5">
               <label
                 htmlFor="protein"
@@ -174,24 +213,6 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
                 type="number"
                 min="0"
                 step="0.1"
-                placeholder="0"
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="calories"
-                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-[#FF9800]" />
-                Calories
-              </label>
-              <Input
-                id="calories"
-                value={newFood.calories}
-                onChange={(e) => setNewFood({ ...newFood, calories: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                required
-                type="number"
-                min="0"
                 placeholder="0"
               />
             </div>

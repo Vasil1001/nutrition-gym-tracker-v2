@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { format } from 'date-fns'
 import { FoodSummary } from '@/lib/types'
+import { formatPortionCount } from '@/lib/portion-utils'
 import { ProgressCircle } from '../charts/progress-circle'
 import { ProgressRings } from '../charts/progress-rings'
 
@@ -91,15 +92,15 @@ export default function SummaryModal({
                   </div>
                   <div className="grid grid-cols-3 gap-4 sm:flex sm:flex-1 sm:justify-end sm:gap-8">
                     <div className="flex flex-col items-center">
-                      <span className="text-xs text-muted-foreground sm:text-sm">Protein</span>
-                      <span className="text-xl font-bold text-blue-500 sm:text-2xl">
-                        {Math.round(selectedSummary?.totalProtein || 0)}g
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center">
                       <span className="text-xs text-muted-foreground sm:text-sm">Calories</span>
                       <span className="text-xl font-bold text-orange-500 sm:text-2xl">
                         {Math.round(selectedSummary?.totalCalories || 0)}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="text-xs text-muted-foreground sm:text-sm">Protein</span>
+                      <span className="text-xl font-bold text-blue-500 sm:text-2xl">
+                        {Math.round(selectedSummary?.totalProtein || 0)}g
                       </span>
                     </div>
                     <div className="flex flex-col items-center">
@@ -119,13 +120,13 @@ export default function SummaryModal({
                       className="flex flex-col py-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-2">
                         <span className="rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium">
-                          x{food.count}
+                          x{formatPortionCount(food.count)}
                         </span>
                         <span className="text-xs font-medium sm:text-sm">{food.name}</span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-2 pl-8 text-sm text-muted-foreground sm:mt-0 sm:pl-0 sm:text-sm">
-                        <span className="whitespace-nowrap">{food.protein.toFixed()}g protein</span>
                         <span className="whitespace-nowrap">{food.calories.toFixed()} cal</span>
+                        <span className="whitespace-nowrap">{food.protein.toFixed()}g protein</span>
                         <span className="whitespace-nowrap">{food.carbs.toFixed()}g carbs</span>
                       </div>
                     </div>
