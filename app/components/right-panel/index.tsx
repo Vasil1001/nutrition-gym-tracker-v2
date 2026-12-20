@@ -4,6 +4,7 @@ import { Food } from '@/lib/types'
 import SelectedFoodList from './selected-food-list'
 import BMIDailyGoals from './BMIDailyGoals'
 import ProgressMetricsCard from './progress-metrics-card'
+import { RemainingMacroCoach } from './remaining-macro-coach'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
@@ -12,6 +13,7 @@ interface RightPanelProps {
   selectedFoods: Food[]
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
+  onAddSuggestion?: (food: Food, count: number) => void
   onRemove: (food: Food) => void
   onOpenFoodDetail?: (food: Food) => void
   onSaveMeal?: (name: string) => Promise<void>
@@ -24,6 +26,7 @@ export default function RightPanel({
   selectedFoods,
   foodCounts,
   onAdd,
+  onAddSuggestion,
   onRemove,
   onOpenFoodDetail,
   onSaveMeal,
@@ -46,6 +49,23 @@ export default function RightPanel({
           onAddFood={onAdd}
         />
         <ProgressMetricsCard totals={totals} targets={targets} />
+        <RemainingMacroCoach
+          foods={selectedFoods}
+          foodCounts={foodCounts}
+          targets={{
+            calories: targets.calories.target,
+            protein: targets.protein.target,
+            carbs: targets.carbs.target
+          }}
+          totals={totals}
+          onAddFood={(food, count) => {
+            if (onAddSuggestion) {
+              onAddSuggestion(food, count)
+            } else {
+              onAdd(food)
+            }
+          }}
+        />
         <SelectedFoodList
           selectedFoods={selectedFoods}
           foodCounts={foodCounts}

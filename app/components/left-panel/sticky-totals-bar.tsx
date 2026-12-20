@@ -25,6 +25,66 @@ const MACRO_COLORS = {
   carbs: '#4CAF50'
 } as const
 
+function getInlineStatusMeta(key: MacroKey, current: number, target: number) {
+  const remaining = Math.round(target - current)
+  if (key === 'calories') {
+    if (target > 0 && current > target) {
+      return {
+        text: `+${Math.round(current - target).toLocaleString()} over`,
+        badgeClass: 'text-[#FF9800]',
+        valueClass: 'text-[#FF9800]',
+        barColor: MACRO_COLORS.calories
+      }
+    }
+    if (target > 0 && remaining === 0) {
+      return {
+        text: 'Goal hit',
+        badgeClass: 'text-emerald-500',
+        valueClass: 'text-foreground',
+        barColor: MACRO_COLORS.calories
+      }
+    }
+    return {
+      text: `${Math.max(0, remaining).toLocaleString()} left`,
+      badgeClass: 'text-muted-foreground',
+      valueClass: 'text-foreground',
+      barColor: MACRO_COLORS.calories
+    }
+  }
+
+  if (key === 'protein') {
+    if (target > 0 && current >= target) {
+      return {
+        text: 'Goal hit',
+        badgeClass: 'text-[#2196F3]',
+        valueClass: 'text-[#2196F3]',
+        barColor: MACRO_COLORS.protein
+      }
+    }
+    return {
+      text: `${Math.max(0, remaining)}g left`,
+      badgeClass: 'text-muted-foreground',
+      valueClass: 'text-foreground',
+      barColor: MACRO_COLORS.protein
+    }
+  }
+
+  if (target > 0 && current >= target) {
+    return {
+      text: 'Goal hit',
+      badgeClass: 'text-[#4CAF50]',
+      valueClass: 'text-[#4CAF50]',
+      barColor: MACRO_COLORS.carbs
+    }
+  }
+  return {
+    text: `${Math.max(0, remaining)}g left`,
+    badgeClass: 'text-muted-foreground',
+    valueClass: 'text-foreground',
+    barColor: MACRO_COLORS.carbs
+  }
+}
+
 export default function StickyTotalsBar({
   totals,
   foodCounts,
@@ -54,6 +114,35 @@ export default function StickyTotalsBar({
 
   const hasSelection = Object.values(foodCounts).some((count) => count > 0)
 
+  const caloriesRemaining = Math.round(targets.calories.target - totals.calories)
+  const proteinRemaining = Math.round(targets.protein.target - totals.protein)
+  const mobileStatus =
+    proteinRemaining <= 0 && caloriesRemaining < -100
+      ? {
+          text: `Protein hit · +${Math.abs(caloriesRemaining).toLocaleString()} cal over`,
+          tone: 'over' as const
+        }
+      : proteinRemaining <= 0 && caloriesRemaining <= 100
+        ? { text: 'Targets hit', tone: 'hit' as const }
+        : proteinRemaining <= 0
+          ? {
+              text: `Protein hit · ${caloriesRemaining.toLocaleString()} cal left`,
+              tone: 'hit' as const
+            }
+          : caloriesRemaining <= 0
+            ? {
+                text: `${proteinRemaining}g protein left · ${
+                  caloriesRemaining < 0
+                    ? `+${Math.abs(caloriesRemaining).toLocaleString()} cal over`
+                    : '0 cal left'
+                }`,
+                tone: 'over' as const
+              }
+            : {
+                text: `${proteinRemaining}g protein · ${caloriesRemaining.toLocaleString()} cal left`,
+                tone: 'muted' as const
+              }
+
   const meters: {
     key: MacroKey
     label: string
@@ -76,7 +165,7 @@ export default function StickyTotalsBar({
       key: 'protein',
       label: 'Protein',
       current: Number(totals.protein.toFixed(1)),
-      compactValue: `${Math.round(totals.protein)}g P`,
+      compactValue: `${Math.round(totals.protein)}g protein`,
       target: targets.protein.target,
       unit: 'g',
       color: MACRO_COLORS.protein
@@ -85,7 +174,7 @@ export default function StickyTotalsBar({
       key: 'carbs',
       label: 'Carbs',
       current: Math.round(totals.carbs),
-      compactValue: `${Math.round(totals.carbs)}g C`,
+      compactValue: `${Math.round(totals.carbs)}g carbs`,
       target: targets.carbs.target,
       unit: 'g',
       color: MACRO_COLORS.carbs
@@ -105,17 +194,25 @@ export default function StickyTotalsBar({
         {/* Compact mobile bar (< sm) */}
         <div className="px-3.5 py-2 sm:hidden">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-3 text-xs font-semibold tabular-nums text-foreground">
-              {meters.map((meter) => (
-                <span key={meter.key} className="inline-flex items-center gap-1 whitespace-nowrap">
+            <div className="flex min-w-0 items-center gap-2.5 text-[11px] font-semibold tabular-nums text-foreground">
+              {meters.map((meter) => {
+                const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
+                return (
                   <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: meter.color }}
-                  />
-                  <span className="sr-only">{meter.label}: </span>
-                  {meter.compactValue}
-                </span>
-              ))}
+                    key={meter.key}
+                    className={cn(
+                      'inline-flex items-center gap-1 whitespace-nowrap',
+                      statusMeta.valueClass
+                    )}>
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: statusMeta.barColor }}
+                    />
+                    <span className="sr-only">{meter.label}: </span>
+                    {meter.compactValue}
+                  </span>
+                )
+              })}
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
@@ -143,6 +240,7 @@ export default function StickyTotalsBar({
 
           <div className="mt-1.5 grid grid-cols-3 gap-2">
             {meters.map((meter) => {
+              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
               const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
               return (
                 <div
@@ -150,34 +248,58 @@ export default function StickyTotalsBar({
                   className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                   <div
                     className="h-full rounded-[2px] transition-all duration-300"
-                    style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
+                    style={{ width: `${pct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
                   />
                 </div>
               )
             })}
           </div>
+
+          <p
+            className={cn(
+              'mt-1 text-[11px] font-medium tabular-nums',
+              mobileStatus.tone === 'hit'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : mobileStatus.tone === 'over'
+                  ? 'text-[#FF9800]'
+                  : 'text-muted-foreground'
+            )}>
+            {mobileStatus.text}
+          </p>
         </div>
 
-        {/* Single-row split-screen & desktop bar (>= sm) */}
+        {/* Slim single-row split-screen & desktop bar (>= sm) */}
         <div className="hidden items-center justify-between gap-4 px-4 py-2.5 sm:flex">
           <div className="grid min-w-0 flex-1 grid-cols-3 gap-5 lg:gap-7">
             {meters.map((meter) => {
+              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
               const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
               return (
                 <div key={meter.key} className="min-w-0 space-y-1.5">
                   <div className="flex flex-col gap-0.5 text-xs tabular-nums xl:flex-row xl:items-center xl:justify-between">
-                    <MacroTooltip macro={meter.key} showIcon>
-                      <span className="flex items-center gap-1.5 whitespace-nowrap font-semibold tracking-tight text-foreground">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: meter.color }}
-                        />
-                        {meter.label}
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <MacroTooltip macro={meter.key} showIcon>
+                        <span className="flex items-center gap-1.5 whitespace-nowrap font-semibold tracking-tight text-foreground">
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: statusMeta.barColor }}
+                          />
+                          {meter.label}
+                        </span>
+                      </MacroTooltip>
+                      <span
+                        className={cn(
+                          'truncate text-[11px] font-medium leading-none',
+                          statusMeta.badgeClass
+                        )}>
+                        {statusMeta.text}
                       </span>
-                    </MacroTooltip>
-                    <span className="whitespace-nowrap font-semibold text-foreground">
-                      {meter.current}
-                      {meter.unit === 'g' ? 'g' : ''}{' '}
+                    </div>
+                    <span className="whitespace-nowrap font-semibold">
+                      <span className={statusMeta.valueClass}>
+                        {meter.current}
+                        {meter.unit === 'g' ? 'g' : ''}
+                      </span>{' '}
                       <span className="font-normal text-muted-foreground">
                         / {meter.target}
                         {meter.unit === 'g' ? 'g' : ' cal'}
@@ -187,7 +309,7 @@ export default function StickyTotalsBar({
                   <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                     <div
                       className="h-full rounded-[2px] transition-all duration-300"
-                      style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
+                      style={{ width: `${pct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
                     />
                   </div>
                 </div>
