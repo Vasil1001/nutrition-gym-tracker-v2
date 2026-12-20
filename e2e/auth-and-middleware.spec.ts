@@ -6,6 +6,14 @@ function uniqueEmail(prefix = 'athlete') {
 }
 
 test.describe('Authentication, Middleware Routing & Cross-User Isolation', () => {
+  test('redirects unauthenticated requests for /history and /trends to /login', async ({ page }) => {
+    await page.goto('/history')
+    await expect(page).toHaveURL(/\/login$/)
+
+    await page.goto('/trends')
+    await expect(page).toHaveURL(/\/login$/)
+  })
+
   test('login shows friendly errors, toggles password visibility, and forgot-password returns neutral status', async ({
     page
   }) => {
