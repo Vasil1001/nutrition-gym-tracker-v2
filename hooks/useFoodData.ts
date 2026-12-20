@@ -51,6 +51,11 @@ async function fetchUserFoods(userId: string): Promise<Food[]> {
   return existingFoods
 }
 
+export type UpdateFoodInput = Pick<
+  Food,
+  'name' | 'serving_size' | 'protein' | 'calories' | 'carbs'
+> & { id: number }
+
 export function useFoodData(session: Session | null) {
   const queryClient = useQueryClient()
   const userId = session?.user?.id
@@ -110,6 +115,63 @@ export function useFoodData(session: Session | null) {
     }
   })
 
+  const updateFoodMutation = useMutation({
+    mutationFn: async (input: UpdateFoodInput) => {
+      if (!userId) throw new Error('You must be logged in to update food')
+
+      const { id, name, serving_size, protein, calories, carbs } = input
+      const { data, error } = await supabase
+        .from('foods')
+        .update({ name, serving_size, protein, calories, carbs })
+        .eq('id', id)
+        .eq('user_id', userId)
+        .select()
+        .single()
+
+      if (error) throw error
+      return data as Food
+    },
+    onMutate: async (input) => {
+      const key = queryKeys.foods(userId)
+      await queryClient.cancelQueries({ queryKey: key })
+      const previousFoods = queryClient.getQueryData<Food[]>(key)
+
+      queryClient.setQueryData<Food[]>(key, (prev = []) =>
+        prev.map((food) =>
+          food.id === input.id
+            ? {
+                ...food,
+                name: input.name,
+                serving_size: input.serving_size,
+                protein: input.protein,
+                calories: input.calories,
+                carbs: input.carbs
+              }
+            : food
+        )
+      )
+
+      return { previousFoods }
+    },
+    onError: (error, _input, context) => {
+      console.error('Error updating food:', error)
+      if (context?.previousFoods) {
+        queryClient.setQueryData(queryKeys.foods(userId), context.previousFoods)
+      }
+      toast.error('Failed to update food')
+    },
+    onSuccess: (updatedFood) => {
+      const key = queryKeys.foods(userId)
+      queryClient.setQueryData<Food[]>(key, (prev = []) =>
+        prev.map((food) => (food.id === updatedFood.id ? updatedFood : food))
+      )
+      toast.success('Food updated')
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.foods(userId) })
+    }
+  })
+
   const deleteFoodMutation = useMutation({
     mutationFn: async (food: Food) => {
       if (!userId || food.id === undefined) {
@@ -151,12 +213,14 @@ export function useFoodData(session: Session | null) {
   return {
     foodsArray: foodsQuery.data ?? [],
     isLoading: foodsQuery.isLoading,
-    // mutateAsync so AddFoodModal can await & display inline form errors before closing
+    // mutateAsync so AddFoodModal / EditFoodForm can await & display inline form errors before closing
     addFood: addFoodMutation.mutateAsync,
+    updateFood: updateFoodMutation.mutateAsync,
     // mutate for fire-and-forget actions whose errors are handled via onError toasts
     addDefaultFoods: addDefaultFoodsMutation.mutate,
     deleteFood: deleteFoodMutation.mutate,
     isAddingFood: addFoodMutation.isPending,
+    isUpdatingFood: updateFoodMutation.isPending,
     isAddingDefaultFoods: addDefaultFoodsMutation.isPending,
     isDeletingFood: deleteFoodMutation.isPending
   }
