@@ -1,0 +1,306 @@
+import { subDays } from 'date-fns'
+import { describe, expect, it } from 'vitest'
+import {
+  buildAdherenceHeatmap,
+  buildRemainingMacroCoach,
+  buildTopFoodsBreakdown,
+  buildWeeklyComparison,
+  calculateProteinStreak,
+  filterSummariesByRange
+} from '@/lib/nutrition-analytics'
+import { buildGuestDemoSummaries, buildGuestDemoTargets } from '@/lib/guest-demo-seed'
+import type { Food, FoodSummary } from '@/lib/types'
+
+const REF_DATE = new Date(2026, 11, 20, 14, 0, 0) // Dec 20, 2026 local
+
+function makeSummary(
+  id: string,
+  daysAgo: number,
+  protein: number,
+  calories = 2000,
+  carbs = 200,
+  foods: FoodSummary['foods'] = []
+): FoodSummary {
+  const date = subDays(REF_DATE, daysAgo)
+  date.setHours(18, 0, 0, 0)
+  return {
+    id,
+    user_id: 'u1',
+    date: date.toISOString(),
+    totalProtein: protein,
+    totalCalories: calories,
+    totalCarbs: carbs,
+    foods
+  }
+}
+
+describe('nutrition-analytics', () => {
+  describe('calculateProteinStreak', () => {
+    it('returns zeros when target is invalid or no summaries exist', () => {
+      expect(calculateProteinStreak([], 150, REF_DATE)).toEqual({
+        currentStreak: 0,
+        longestStreak: 0,
+        hitToday: false,
+        atRisk: false,
+        target: 150
+      })
+      expect(calculateProteinStreak([makeSummary('1', 0, 160)], 0, REF_DATE).currentStreak).toBe(0)
+    })
+
+    it('counts active streak including today and tracks longer historical run', () => {
+      const summaries = [
+        makeSummary('a', 0, 155),
+        makeSummary('b', 1, 150),
+        makeSummary('c', 2, 170),
+        makeSummary('d', 3, 120), // miss
+        makeSummary('e', 5, 160),
+        makeSummary('f', 6, 160),
+        makeSummary('g', 7, 160),
+        makeSummary('h', 8, 160)
+      ]
+
+      const result = calculateProteinStreak(summaries, 150, REF_DATE)
+      expect(result).toEqual({
+        currentStreak: 3,
+        longestStreak: 4,
+        hitToday: true,
+        atRisk: false,
+        target: 150
+      })
+    })
+
+    it('keeps streak alive and marks atRisk when yesterday hit but today not logged yet', () => {
+      const summaries = [makeSummary('1', 1, 150), makeSummary('2', 2, 160), makeSummary('3', 3, 100)]
+      const result = calculateProteinStreak(summaries, 150, REF_DATE)
+      expect(result.currentStreak).toBe(2)
+      expect(result.hitToday).toBe(false)
+      expect(result.atRisk).toBe(true)
+      expect(result.longestStreak).toBe(2)
+    })
+
+    it('sums multiple entries on the same calendar day', () => {
+      const summaries = [makeSummary('1', 0, 80), makeSummary('2', 0, 75), makeSummary('3', 1, 155)]
+      const result = calculateProteinStreak(summaries, 150, REF_DATE)
+      expect(result.currentStreak).toBe(2)
+      expect(result.hitToday).toBe(true)
+    })
+
+    it('computes a streak of >= 2 for the seeded guest demo', () => {
+      const summaries = buildGuestDemoSummaries('guest-1', REF_DATE)
+      const target = buildGuestDemoTargets().protein.target
+      const result = calculateProteinStreak(summaries, target, REF_DATE)
+      expect(result.longestStreak).toBeGreaterThanOrEqual(2)
+    })
+  })
+
+  describe('filterSummariesByRange', () => {
+    it('filters inclusively for 7d, 14d, 30d, and returns ascending order for all', () => {
+      const future = new Date(REF_DATE)
+      future.setDate(future.getDate() + 2)
+      const summaries = [
+        makeSummary('d0', 0, 150),
+        makeSummary('d6', 6, 150),
+        makeSummary('d7', 7, 150),
+        makeSummary('d13', 13, 150),
+        makeSummary('d14', 14, 150),
+        makeSummary('d40', 40, 150),
+        { ...makeSummary('future', 0, 150), date: future.toISOString() }
+      ]
+
+      expect(filterSummariesByRange(summaries, '7d', REF_DATE).map((s) => s.id)).toEqual(['d6', 'd0'])
+      expect(filterSummariesByRange(summaries, '14d', REF_DATE).map((s) => s.id)).toEqual([
+        'd13',
+        'd7',
+        'd6',
+        'd0'
+      ])
+      expect(filterSummariesByRange(summaries, '30d', REF_DATE).map((s) => s.id)).toEqual([
+        'd14',
+        'd13',
+        'd7',
+        'd6',
+        'd0'
+      ])
+      expect(filterSummariesByRange(summaries, 'all', REF_DATE).map((s) => s.id)).toEqual([
+        'd40',
+        'd14',
+        'd13',
+        'd7',
+        'd6',
+        'd0',
+        'future'
+      ])
+    })
+  })
+
+  describe('buildAdherenceHeatmap', () => {
+    it('classifies hit, close (>=80%), partial, and empty days accurately', () => {
+      const summaries = [
+        makeSummary('hit', 0, 160),
+        makeSummary('close', 1, 125), // 83% of 150
+        makeSummary('partial', 2, 90) // 60% of 150
+      ]
+      const heatmap = buildAdherenceHeatmap(summaries, 150, 7, REF_DATE)
+      expect(heatmap.totalDays).toBe(7)
+      expect(heatmap.loggedCount).toBe(3)
+      expect(heatmap.hitCount).toBe(1)
+      expect(heatmap.cells.slice(-3).map((c) => c.status)).toEqual(['partial', 'close', 'hit'])
+      expect(heatmap.cells[0].status).toBe('empty')
+    })
+  })
+
+  describe('buildWeeklyComparison', () => {
+    it('computes week-over-week deltas and returns null deltas when prior week is empty', () => {
+      const oneWeek = [makeSummary('1', 0, 150, 2000, 220), makeSummary('2', 1, 150, 2000, 220)]
+      const noPrior = buildWeeklyComparison(oneWeek, 150, REF_DATE)
+      expect(noPrior.currentWeek.avgProtein).toBe(150)
+      expect(noPrior.previousWeek.loggedDays).toBe(0)
+      expect(noPrior.proteinDeltaPct).toBeNull()
+
+      const twoWeeks = [
+        ...oneWeek,
+        makeSummary('3', 7, 100, 2000, 200),
+        makeSummary('4', 8, 100, 2000, 200)
+      ]
+      const compared = buildWeeklyComparison(twoWeeks, 150, REF_DATE)
+      expect(compared.proteinDeltaPct).toBe(50)
+      expect(compared.caloriesDeltaPct).toBe(0)
+      expect(compared.carbsDeltaPct).toBe(10)
+      expect(compared.hitRateDeltaPct).toBe(100)
+    })
+  })
+
+  describe('buildTopFoodsBreakdown', () => {
+    it('groups renamed foods by food_id and ranks by protein and frequency', () => {
+      const summaries = [
+        makeSummary('1', 0, 100, 1000, 100, [
+          { food_id: 1, name: 'Grilled Chicken', count: 2, protein: 62, calories: 330, carbs: 0 },
+          { food_id: 2, name: 'White Rice', count: 1, protein: 3, calories: 130, carbs: 28 }
+        ]),
+        makeSummary('2', 1, 100, 1000, 100, [
+          { food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 },
+          { food_id: 3, name: 'Eggs', count: 2, protein: 12.6, calories: 144, carbs: 0.7 }
+        ]),
+        makeSummary('3', 2, 100, 1000, 100, [
+          { food_id: 2, name: 'White Rice', count: 1, protein: 3, calories: 130, carbs: 28 },
+          { food_id: 2, name: 'White Rice', count: 1, protein: 3, calories: 130, carbs: 28 }
+        ]),
+        makeSummary('4', 3, 100, 1000, 100, [
+          { food_id: 2, name: 'White Rice', count: 1, protein: 3, calories: 130, carbs: 28 }
+        ])
+      ]
+
+      const result = buildTopFoodsBreakdown(summaries, 5)
+      expect(result.totalUniqueFoods).toBe(3)
+      expect(result.byProtein[0].name).toBe('Grilled Chicken')
+      expect(result.byProtein[0].totalProtein).toBe(93)
+      expect(result.byProtein[0].daysLogged).toBe(2)
+      expect(result.byProtein[0].proteinSharePct).toBe(79)
+
+      expect(result.byFrequency[0].name).toBe('White Rice')
+      expect(result.byFrequency[0].daysLogged).toBe(3)
+      expect(result.byFrequency[0].totalCount).toBe(4)
+    })
+  })
+
+  describe('buildRemainingMacroCoach', () => {
+    const foods: Food[] = [
+      { id: 1, name: 'Chicken Breast', serving_size: '100g', protein: 31, calories: 165, carbs: 0 },
+      { id: 2, name: 'Greek Yogurt', serving_size: '170g', protein: 17, calories: 100, carbs: 6 },
+      { id: 3, name: 'Protein Shake', serving_size: '1 scoop', protein: 24, calories: 120, carbs: 3 },
+      { id: 4, name: 'White Rice', serving_size: '100g', protein: 2.7, calories: 129, carbs: 28 },
+      { id: 5, name: 'Big Pasta Bowl', serving_size: '1 bowl', protein: 20, calories: 520, carbs: 65 }
+    ]
+
+    it('returns complete state with no suggestions when targets are hit', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 220 },
+        { calories: 1980, protein: 155, carbs: 210 }
+      )
+      expect(result.status).toBe('complete')
+      expect(result.suggestions).toEqual([])
+    })
+
+    it('prioritizes lean high-protein foods and halves oversized items when budget is tight', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 1820, protein: 110, carbs: 180 } // 40g P in 180 cal -> lean_needed
+      )
+      expect(result.status).toBe('lean_needed')
+      expect(result.suggestions).toHaveLength(3)
+      expect(result.suggestions[0].food.name).toBe('Chicken Breast')
+      expect(result.suggestions.some((s) => s.food.name === 'Protein Shake')).toBe(true)
+
+      const halveResult = buildRemainingMacroCoach(
+        [{ id: 5, name: 'Big Pasta Bowl', serving_size: '1 bowl', protein: 20, calories: 520, carbs: 65 }],
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 1700, protein: 130, carbs: 140 } // 300 cal left -> 520 cal bowl halved to 0.5
+      )
+      expect(halveResult.suggestions[0].suggestedCount).toBe(0.5)
+      expect(halveResult.suggestions[0].calories).toBe(260)
+    })
+
+    it('switches to flexible carb/light picks once protein target is hit with calories remaining', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2200, protein: 150, carbs: 250 },
+        { calories: 1700, protein: 155, carbs: 120 }
+      )
+      expect(result.status).toBe('protein_hit')
+      expect(result.suggestions.some((s) => s.fitBadge === 'Carb fuel')).toBe(true)
+    })
+
+    it('suggests ultra-lean options when already over calories with protein remaining', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 2150, protein: 120, carbs: 230 }
+      )
+      expect(result.status).toBe('over_calories')
+      expect(result.suggestions[0].fitBadge).toBe('Lean fit')
+    })
+
+    it('returns over_budget with zero suggestions when protein is hit and calories are over', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2344, protein: 140, carbs: 299 },
+        { calories: 2644, protein: 184, carbs: 320 }
+      )
+      expect(result.status).toBe('over_budget')
+      expect(result.suggestions).toEqual([])
+      expect(result.headline).toContain('300 cal over budget')
+      expect(result.headline).not.toContain('-44')
+    })
+
+    it('returns over_calories lean suggestions when protein remains and 0 calories are left', () => {
+      const result = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 2000, protein: 120, carbs: 220 }
+      )
+      expect(result.status).toBe('over_calories')
+      expect(result.headline).toContain('0 cal left')
+      expect(result.suggestions[0].fitBadge).toBe('Lean fit')
+    })
+
+    it('boosts foods not yet logged today when loggedFoodKeys is provided', () => {
+      const resultWithoutLog = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 1600, protein: 100, carbs: 160 }
+      )
+      expect(resultWithoutLog.suggestions[0].food.name).toBe('Protein Shake')
+
+      const resultWithShakeLogged = buildRemainingMacroCoach(
+        foods,
+        { calories: 2000, protein: 150, carbs: 200 },
+        { calories: 1600, protein: 100, carbs: 160 },
+        3,
+        new Set(['3'])
+      )
+      expect(resultWithShakeLogged.suggestions[0].food.name).toBe('Chicken Breast')
+    })
+  })
+})

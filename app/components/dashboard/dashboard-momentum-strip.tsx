@@ -1,7 +1,9 @@
 'use client'
 
 import { memo, useMemo } from 'react'
-import { ChevronDown } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { calculateProteinStreak } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -9,52 +11,63 @@ interface DashboardMomentumStripProps {
   summaries: FoodSummary[]
   proteinTarget: number
   isLoading?: boolean
+  referenceDate?: Date
 }
 
 export const DashboardMomentumStrip = memo(function DashboardMomentumStrip({
   summaries,
   proteinTarget,
-  isLoading = false
+  isLoading = false,
+  referenceDate
 }: DashboardMomentumStripProps) {
-  const { recent, latest, avgProtein, roundedAvgVsTargetPct, roundedVsPrevPct, dayHits, hitDays } =
-    useMemo(() => {
-      const sorted = [...summaries].sort(
-        (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-      )
-      const recentEntries = sorted.slice(-7)
-      const latestVal = Number(recentEntries[recentEntries.length - 1]?.totalProtein || 0)
-      const prevVal =
-        recentEntries.length >= 2
-          ? Number(recentEntries[recentEntries.length - 2]?.totalProtein || 0)
-          : undefined
-      const rawVsPrev =
-        prevVal !== undefined && prevVal > 0 ? ((latestVal - prevVal) / prevVal) * 100 : undefined
+  const {
+    recent,
+    latest,
+    avgProtein,
+    roundedAvgVsTargetPct,
+    roundedVsPrevPct,
+    dayHits,
+    hitDays,
+    streak
+  } = useMemo(() => {
+    const sorted = [...summaries].sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+    )
+    const recentEntries = sorted.slice(-7)
+    const latestVal = Number(recentEntries[recentEntries.length - 1]?.totalProtein || 0)
+    const prevVal =
+      recentEntries.length >= 2
+        ? Number(recentEntries[recentEntries.length - 2]?.totalProtein || 0)
+        : undefined
+    const rawVsPrev =
+      prevVal !== undefined && prevVal > 0 ? ((latestVal - prevVal) / prevVal) * 100 : undefined
 
-      const avg =
-        recentEntries.length > 0
-          ? recentEntries.reduce((sum, item) => sum + Number(item.totalProtein || 0), 0) /
-            recentEntries.length
-          : 0
-      const rawAvgVsTarget =
-        proteinTarget > 0 && recentEntries.length > 0
-          ? ((avg - proteinTarget) / proteinTarget) * 100
-          : undefined
+    const avg =
+      recentEntries.length > 0
+        ? recentEntries.reduce((sum, item) => sum + Number(item.totalProtein || 0), 0) /
+          recentEntries.length
+        : 0
+    const rawAvgVsTarget =
+      proteinTarget > 0 && recentEntries.length > 0
+        ? ((avg - proteinTarget) / proteinTarget) * 100
+        : undefined
 
-      const hits = recentEntries.map((item) =>
-        proteinTarget > 0 ? Number(item.totalProtein || 0) >= proteinTarget : false
-      )
+    const hits = recentEntries.map((item) =>
+      proteinTarget > 0 ? Number(item.totalProtein || 0) >= proteinTarget : false
+    )
 
-      return {
-        recent: recentEntries,
-        latest: latestVal,
-        avgProtein: avg,
-        roundedAvgVsTargetPct:
-          rawAvgVsTarget !== undefined ? Math.round(rawAvgVsTarget) || 0 : undefined,
-        roundedVsPrevPct: rawVsPrev !== undefined ? Math.round(rawVsPrev) || 0 : undefined,
-        dayHits: hits,
-        hitDays: hits.filter(Boolean).length
-      }
-    }, [summaries, proteinTarget])
+    return {
+      recent: recentEntries,
+      latest: latestVal,
+      avgProtein: avg,
+      roundedAvgVsTargetPct:
+        rawAvgVsTarget !== undefined ? Math.round(rawAvgVsTarget) || 0 : undefined,
+      roundedVsPrevPct: rawVsPrev !== undefined ? Math.round(rawVsPrev) || 0 : undefined,
+      dayHits: hits,
+      hitDays: hits.filter(Boolean).length,
+      streak: calculateProteinStreak(summaries, proteinTarget, referenceDate)
+    }
+  }, [summaries, proteinTarget, referenceDate])
 
   if (isLoading) {
     return (
@@ -66,7 +79,7 @@ export const DashboardMomentumStrip = memo(function DashboardMomentumStrip({
           <div className="h-3 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
           <div className="h-3 w-24 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
         </div>
-        <div className="h-3 w-14 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+        <div className="h-3 w-20 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
       </div>
     )
   }
@@ -75,14 +88,27 @@ export const DashboardMomentumStrip = memo(function DashboardMomentumStrip({
     return null
   }
 
-  const scrollToTrends = () => {
-    const el = document.getElementById('nutrition-trends')
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl bg-[#f4f4f5] px-4 py-2 text-xs tabular-nums dark:bg-[#2e3039]">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {streak.currentStreak >= 2 && (
+          <>
+            <Link
+              href="/trends"
+              aria-label={`Protein streak: ${streak.currentStreak} days`}
+              title={
+                streak.atRisk
+                  ? `Hit ${proteinTarget}g protein today to keep your ${streak.currentStreak}-day streak alive!`
+                  : `${streak.currentStreak}-day protein streak · Best: ${streak.longestStreak}d`
+              }
+              className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-600 transition-colors hover:bg-amber-500/25 dark:text-amber-400">
+              <span aria-hidden="true">🔥</span>
+              <span>{streak.currentStreak}d</span>
+            </Link>
+            <span className="hidden h-3 w-px bg-black/10 dark:bg-white/10 sm:block" />
+          </>
+        )}
+
         {/* 7-day average */}
         <div className="flex items-center gap-1.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#2196F3]" />
@@ -148,13 +174,19 @@ export const DashboardMomentumStrip = memo(function DashboardMomentumStrip({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={scrollToTrends}
-        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-        Trends
-        <ChevronDown className="h-3.5 w-3.5" />
-      </button>
+      <div className="flex items-center gap-3">
+        <Link
+          href="/history"
+          className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+          History
+        </Link>
+        <Link
+          href="/trends"
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+          Trends
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
     </div>
   )
 })

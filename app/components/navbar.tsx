@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import { cn } from '@/lib/utils'
 import { Menu, Moon, Sun, Target } from 'lucide-react'
@@ -25,12 +26,19 @@ import User from '../../components/ui/icons/user-round-icon'
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
 
+const APP_NAV_ITEMS = [
+  { href: '/', label: 'Today' },
+  { href: '/history', label: 'History' },
+  { href: '/trends', label: 'Trends' }
+] as const
+
 const Navbar = () => {
   const { resolvedTheme, setTheme } = useTheme()
   const pathname = usePathname()
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const openTargetsModal = useTargetsModalStore((state) => state.openModal)
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
     return null
@@ -38,20 +46,18 @@ const Navbar = () => {
 
   const isAuthenticated = Boolean(user)
 
-  const routes = isAuthenticated
+  const guestAuthRoutes = isAuthenticated
     ? []
     : [
-        {
-          href: '/login',
-          label: 'Login'
-        },
-        {
-          href: '/register',
-          label: 'Register'
-        }
+        { href: '/login', label: 'Login' },
+        { href: '/register', label: 'Register' }
       ]
 
+  const isRouteActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname?.startsWith(`${href}/`)
+
   const handleLogout = async () => {
+    setSheetOpen(false)
     const { error } = await supabase.auth.signOut()
     if (error) {
       console.error('Error logging out:', error)
@@ -64,54 +70,102 @@ const Navbar = () => {
   return (
     <header>
       <div className="mx-auto max-w-7xl px-3 sm:px-4">
-        <div className="flex h-14 w-full items-center justify-between border-b">
-          {/* Mobile Navigation + Brand */}
-          <div className="flex items-center gap-2.5">
-            <Sheet>
+        <div className="flex h-14 w-full items-center justify-between gap-2 border-b">
+          {/* Mobile Menu + Brand + Desktop App Nav */}
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger aria-label="Open menu" className="md:hidden">
                 <Menu className="h-5 w-5 text-foreground" />
               </SheetTrigger>
               <SheetContent side="left" className="w-[280px] bg-background sm:w-[360px]">
-                <nav className="mt-6 flex flex-col gap-4">
-                  {routes.map((route, i) => (
-                    <Link
-                      href={route.href}
-                      key={i}
-                      className="text-sm font-medium text-foreground hover:text-primary">
-                      {route.label}
-                    </Link>
-                  ))}
+                <nav className="mt-6 flex flex-col gap-3">
                   {isAuthenticated && (
                     <>
+                      {APP_NAV_ITEMS.map((item) => {
+                        const active = isRouteActive(item.href)
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setSheetOpen(false)}
+                            aria-current={active ? 'page' : undefined}
+                            className={cn(
+                              'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                              active
+                                ? 'bg-[#f4f4f5] text-foreground dark:bg-[#2e3039]'
+                                : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                            )}>
+                            {item.label}
+                          </Link>
+                        )
+                      })}
+                      <div className="my-1 border-t border-border" />
                       <button
                         type="button"
-                        onClick={openTargetsModal}
-                        className="flex items-center gap-2 text-left text-sm font-medium text-foreground hover:text-primary">
+                        onClick={() => {
+                          setSheetOpen(false)
+                          openTargetsModal()
+                        }}
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent/50">
                         <Target className="h-4 w-4 text-muted-foreground" />
                         Macro &amp; BMI Goals
                       </button>
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="text-left text-sm font-medium text-muted-foreground hover:text-foreground">
+                        className="rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
                         Logout
                       </button>
                     </>
                   )}
+                  {guestAuthRoutes.map((route) => (
+                    <Link
+                      href={route.href}
+                      key={route.href}
+                      onClick={() => setSheetOpen(false)}
+                      className="text-sm font-medium text-foreground hover:text-primary">
+                      {route.label}
+                    </Link>
+                  ))}
                 </nav>
               </SheetContent>
             </Sheet>
-            <Link href="/" className="flex items-center gap-2.5">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <BrandMark showLabel={false} />
-              <h1 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+              <h1 className="whitespace-nowrap text-base font-semibold tracking-tight text-foreground sm:text-lg">
                 Nutrition Tracker
               </h1>
             </Link>
+
+            {isAuthenticated && (
+              <nav
+                aria-label="Primary navigation"
+                className="hidden items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-[#19191f] md:flex">
+                {APP_NAV_ITEMS.map((item) => {
+                  const active = isRouteActive(item.href)
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      data-save-target={item.href === '/history' ? 'history-nav-link' : undefined}
+                      className={cn(
+                        'whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                        active
+                          ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}>
+                      {item.label}
+                    </Link>
+                  )
+                })}
+              </nav>
+            )}
           </div>
 
-          {/* Centered Guest Demo Pill (Desktop) */}
+          {/* Centered Guest Demo Pill (Desktop lg+) */}
           {user?.is_anonymous && (
-            <div className="hidden items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-1 text-xs dark:bg-[#2e3039] md:inline-flex">
+            <div className="hidden items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-1 text-xs dark:bg-[#2e3039] lg:inline-flex">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
               <span className="text-muted-foreground">Guest account demo</span>
               <span className="text-muted-foreground/40">·</span>
@@ -123,12 +177,12 @@ const Navbar = () => {
             </div>
           )}
 
-          {/* Desktop Navigation + Account Controls */}
+          {/* Account Controls */}
           <div className="flex items-center justify-end">
-            {routes.length > 0 && (
+            {guestAuthRoutes.length > 0 && (
               <nav className="hidden justify-center space-x-2 md:flex">
-                {routes.map((route, i) => (
-                  <Button asChild variant="ghost" key={i}>
+                {guestAuthRoutes.map((route) => (
+                  <Button asChild variant="ghost" key={route.href}>
                     <Link
                       href={route.href}
                       className={cn(
@@ -204,9 +258,34 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Compact Guest Demo Strip (Mobile) */}
+        {/* Compact Mobile Primary Nav Strip */}
+        {isAuthenticated && (
+          <nav
+            aria-label="Mobile navigation"
+            className="grid grid-cols-3 gap-1 border-b py-1.5 md:hidden">
+            {APP_NAV_ITEMS.map((item) => {
+              const active = isRouteActive(item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'rounded-lg py-1.5 text-center text-xs font-medium transition-colors',
+                    active
+                      ? 'bg-[#f4f4f5] text-foreground shadow-sm dark:bg-[#2e3039]'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}>
+                  {item.label}
+                </Link>
+              )
+            })}
+          </nav>
+        )}
+
+        {/* Compact Guest Demo Strip (below lg) */}
         {user?.is_anonymous && (
-          <div className="flex items-center justify-center gap-2 border-b py-1.5 text-xs md:hidden">
+          <div className="flex items-center justify-center gap-2 border-b py-1.5 text-xs lg:hidden">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
             <span className="text-muted-foreground">Guest account demo</span>
             <span className="text-muted-foreground/40">·</span>

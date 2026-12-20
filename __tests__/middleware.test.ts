@@ -24,7 +24,9 @@ describe('middleware & updateSession', () => {
         options: {
           cookies: {
             getAll: () => Array<{ name: string; value: string }>
-            setAll: (cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>) => void
+            setAll: (
+              cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>
+            ) => void
           }
         }
       ) => ({
@@ -49,10 +51,55 @@ describe('middleware & updateSession', () => {
     }
   })
 
+  it('redirects unauthenticated visitors from /history and /trends to /login while preserving cookies', async () => {
+    getUserMock.mockImplementation(
+      async (cookiesApi: {
+        setAll: (
+          cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>
+        ) => void
+      }) => {
+        cookiesApi.setAll([
+          { name: 'sb-cleared', value: '1', options: { path: '/', httpOnly: true } }
+        ])
+        return { data: { user: null } }
+      }
+    )
+
+    for (const path of ['/history', '/trends']) {
+      const request = new NextRequest(`http://localhost:3000${path}`)
+      const response = await updateSession(request)
+      expect(response.status).toBe(307)
+      expect(response.headers.get('location')).toBe('http://localhost:3000/login')
+      expect(response.cookies.get('sb-cleared')?.value).toBe('1')
+    }
+  })
+
+  it('allows authenticated regular and anonymous guest users through /history and /trends', async () => {
+    for (const isAnonymous of [false, true]) {
+      getUserMock.mockResolvedValue({
+        data: {
+          user: {
+            id: isAnonymous ? 'guest-1' : 'user-1',
+            is_anonymous: isAnonymous
+          }
+        }
+      })
+
+      for (const path of ['/history', '/trends']) {
+        const request = new NextRequest(`http://localhost:3000${path}`)
+        const response = await updateSession(request)
+        expect(response.status).toBe(200)
+        expect(response.headers.get('location')).toBeNull()
+      }
+    }
+  })
+
   it('redirects authenticated non-anonymous users away from /login and /register to / while preserving refreshed cookies', async () => {
     getUserMock.mockImplementation(
       async (cookiesApi: {
-        setAll: (cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>) => void
+        setAll: (
+          cookies: Array<{ name: string; value: string; options?: Record<string, unknown> }>
+        ) => void
       }) => {
         cookiesApi.setAll([
           { name: 'sb-access-token', value: 'refreshed-jwt', options: { path: '/', httpOnly: true } }
@@ -105,4 +152,3 @@ describe('middleware & updateSession', () => {
     expect(response.headers.get('location')).toBeNull()
   })
 })
-

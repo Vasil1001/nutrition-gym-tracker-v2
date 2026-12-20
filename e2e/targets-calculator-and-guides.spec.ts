@@ -43,7 +43,7 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     await expect(page.getByRole('button', { name: /Daily Goals.*BMI 24\.2/i })).toBeVisible()
 
     // Open Everyday Portion Visuals modal from Daily Goals pill and switch tabs
-    await page.getByRole('button', { name: /g protein/i }).click()
+    await page.getByRole('button', { name: /^\d+g protein$/i }).click()
     const guideDialog = page.getByRole('dialog')
     await expect(guideDialog.getByText('Everyday Portion Visuals')).toBeVisible()
     await guideDialog.getByRole('tab', { name: /Carbs/i }).click()
@@ -58,9 +58,27 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     )
   })
 
-  test('switches Nutrition Trends chart metrics on pre-seeded guest history', async ({ page }) => {
+  test('switches Nutrition Trends chart metrics and ranges on pre-seeded guest history', async ({
+    page
+  }) => {
     await page.goto('/')
     await page.getByRole('button', { name: /Try Live Demo/i }).click()
+
+    const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' })
+    await primaryNav.getByRole('link', { name: 'Trends' }).click()
+    await expect(page).toHaveURL(/\/trends$/)
+
+    const rangeGroup = page.getByRole('group', { name: 'Select time range' })
+    await expect(rangeGroup.getByRole('button', { name: '7d' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await rangeGroup.getByRole('button', { name: '30d' }).click()
+    await expect(rangeGroup.getByRole('button', { name: '30d' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await expect(page.getByText(/Last 30 days/i)).toBeVisible()
 
     const metricGroup = page.getByRole('group', { name: 'Select nutrition metric' })
     await expect(metricGroup).toBeVisible()

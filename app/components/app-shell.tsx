@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Navbar from '@/app/components/navbar'
+import { TargetsModalHost } from '@/app/components/right-panel/bmi-graphic/targets-modal-host'
 import { useAuth } from '@/app/context/AuthContext'
 
 const FULL_BLEED_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto max-w-7xl px-3 sm:px-4">
         <main className="h-full">{children}</main>
       </div>
+      {user && pathname !== '/' && <TargetsModalHost />}
     </>
   )
 }

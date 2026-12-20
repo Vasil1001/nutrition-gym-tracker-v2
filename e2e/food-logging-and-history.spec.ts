@@ -64,23 +64,31 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await deleteDialog.getByRole('button', { name: 'Delete' }).click()
     await expect(page.getByRole('heading', { name: 'Skyr' })).toBeHidden()
 
-    // 5. Save Day -> clears selection and adds today's card to Food History
+    // 5. Save Day -> clears selection; navigate to /history to verify today's card
     await page.getByRole('button', { name: 'Save Day' }).click()
     await expect(page.getByText('No foods selected')).toBeVisible()
 
-    const todayLabel = format(new Date(), 'MMM dd, yyyy')
+    const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' })
+    await primaryNav.getByRole('link', { name: 'History' }).click()
+    await expect(page).toHaveURL(/\/history$/)
 
+    const todayLabel = format(new Date(), 'MMM dd, yyyy')
     const todayCard = page.getByText(todayLabel).first()
     await expect(todayCard).toBeVisible()
 
-    // 6. Log Banana x1 and save again on the same day -> merges into today's single summary card
+    // 6. Go back to Today, log Banana x1 and save again on the same day -> merges into today's single summary card
+    await primaryNav.getByRole('link', { name: 'Today' }).click()
+    await expect(page).toHaveURL(/\/$/)
     await page.getByRole('heading', { name: 'Banana' }).click()
     await page.getByRole('button', { name: 'Save Day' }).click()
     await expect(page.getByText('No foods selected')).toBeVisible()
 
+    await primaryNav.getByRole('link', { name: 'History' }).click()
+    await expect(page).toHaveURL(/\/history$/)
+
     // Still exactly 1 history card for today; opening it shows all 3 merged foods
     await expect(page.getByText(todayLabel)).toHaveCount(1)
-    await todayCard.click()
+    await page.getByText(todayLabel).first().click()
 
     const summaryDialog = page.getByRole('dialog')
     await expect(summaryDialog.getByText('Chicken Breast')).toBeVisible()
@@ -94,6 +102,11 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await page.setViewportSize({ width: 375, height: 812 })
     await registerFreshUser(page)
 
+    const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' })
+    await expect(mobileNav.getByRole('link', { name: 'Today' })).toBeVisible()
+    await expect(mobileNav.getByRole('link', { name: 'History' })).toBeVisible()
+    await expect(mobileNav.getByRole('link', { name: 'Trends' })).toBeVisible()
+
     await page.getByRole('heading', { name: 'Chicken Breast' }).click()
     await expect(page.getByText('165').first()).toBeVisible()
 
@@ -101,8 +114,28 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await expect(page.getByText('No foods selected')).toBeVisible()
 
     await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.getByRole('link', { name: 'History' }).last()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Trends' }).last()).toBeVisible()
     await expect(page.getByRole('button', { name: /Macro & BMI Goals/i })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible()
+  })
+
+  test('Remaining Macro Coach suggests foods that fit budget and adds them in 1 tap', async ({
+    page
+  }) => {
+    await registerFreshUser(page)
+
+    const coachToggle = page.getByRole('button', { name: /What fits right now\?/i })
+    await expect(coachToggle).toHaveAttribute('aria-expanded', 'false')
+    await coachToggle.click()
+    await expect(coachToggle).toHaveAttribute('aria-expanded', 'true')
+
+    const coachPanel = page.locator('#remaining-macro-coach-panel')
+    const firstAddButton = coachPanel.getByRole('button', { name: /Add .* from coach/i }).first()
+    await expect(firstAddButton).toBeVisible()
+    await firstAddButton.click()
+
+    await expect(page.getByRole('button', { name: 'Save Day' })).toBeVisible()
   })
 
   test('supports fractional portions, editing foods without losing selection, and saved meals 1-tap logging', async ({
