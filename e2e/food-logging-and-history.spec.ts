@@ -24,12 +24,12 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await page.getByRole('heading', { name: 'Chicken Breast' }).click()
     await page.getByRole('heading', { name: 'White Rice' }).click()
 
-    await expect(page.getByRole('button', { name: "Save Today's Food" })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save Day' })).toBeVisible()
     await expect(page.getByText('459cal')).toBeVisible()
 
     // 2. Reload page -> Zustand persisted foodCounts restores active selection
     await page.reload()
-    await expect(page.getByRole('button', { name: "Save Today's Food" })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save Day' })).toBeVisible()
     await expect(page.getByText('459cal')).toBeVisible()
 
     // 3. Sort (Low Carb), Search, and List/Gallery view toggle
@@ -64,8 +64,8 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await deleteDialog.getByRole('button', { name: 'Delete' }).click()
     await expect(page.getByRole('heading', { name: 'Skyr' })).toBeHidden()
 
-    // 5. Save Today's Food -> clears selection and adds today's card to Food History
-    await page.getByRole('button', { name: "Save Today's Food" }).click()
+    // 5. Save Day -> clears selection and adds today's card to Food History
+    await page.getByRole('button', { name: 'Save Day' }).click()
     await expect(page.getByText('No foods selected')).toBeVisible()
 
     const todayLabel = format(new Date(), 'MMM dd, yyyy')
@@ -75,7 +75,7 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
 
     // 6. Log Banana x1 and save again on the same day -> merges into today's single summary card
     await page.getByRole('heading', { name: 'Banana' }).click()
-    await page.getByRole('button', { name: "Save Today's Food" }).click()
+    await page.getByRole('button', { name: 'Save Day' }).click()
     await expect(page.getByText('No foods selected')).toBeVisible()
 
     // Still exactly 1 history card for today; opening it shows all 3 merged foods
@@ -103,5 +103,113 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await page.getByRole('button', { name: 'Open menu' }).click()
     await expect(page.getByRole('button', { name: /Macro & BMI Goals/i })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible()
+  })
+
+  test('supports fractional portions, editing foods without losing selection, and saved meals 1-tap logging', async ({
+    page
+  }) => {
+    await registerFreshUser(page)
+
+    const totalsRow = page.locator('[data-save-source="selected-food-list"] tr', { hasText: 'Totals' })
+
+    // 1. Open Food Detail sheet for Chicken Breast and set fractional portion 1.5x
+    await page.getByRole('heading', { name: 'Chicken Breast' }).hover()
+    await page.getByRole('button', { name: 'Edit or adjust portion for Chicken Breast' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet.getByText(/palm of your hand/i)).toBeVisible()
+    await sheet.getByRole('button', { name: /1\.5x/i }).click()
+    await sheet.getByRole('button', { name: 'Log 1.5x' }).click()
+    await expect(page.getByRole('button', { name: 'Adjust portion for Chicken Breast', exact: true })).toHaveText('x1.5')
+    await expect(totalsRow).toContainText('248cal')
+
+    // 2. Edit Chicken Breast name & macros while selected -> selection stays intact via food.id key
+    await page.getByRole('button', { name: 'Adjust portion for Chicken Breast', exact: true }).click()
+    const editSheet = page.getByRole('dialog')
+    await editSheet.getByRole('tab', { name: 'Edit Food' }).click()
+    await editSheet.getByLabel('Food Name').fill('Grilled Chicken')
+    await editSheet.getByLabel(/Calories/i).fill('200')
+    await editSheet.getByRole('button', { name: 'Save Changes' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Grilled Chicken' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Adjust portion for Grilled Chicken', exact: true })).toHaveText('x1.5')
+    await expect(totalsRow).toContainText('300cal')
+
+    // 3. Verify Expand selected foods modal shows full food name + carbs
+    await page.getByRole('button', { name: 'Expand selected foods' }).click()
+    const expandDialog = page.getByRole('dialog')
+    await expect(expandDialog.getByText("Today's Selected Foods")).toBeVisible()
+    await expect(expandDialog.getByText('Grilled Chicken')).toBeVisible()
+    await expect(expandDialog.getByText('Carbs')).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    // 4. Add 1 Banana, verify Save Meal & Save Day buttons match height and fit without clipping
+    await page.getByRole('heading', { name: 'Banana' }).click()
+    const saveMealBtn = page.getByRole('button', { name: 'Save Meal' })
+    const saveDayBtn = page.getByRole('button', { name: 'Save Day' })
+    const panelBox = await page.locator('[data-save-source="selected-food-list"]').boundingBox()
+    const mealBox = await saveMealBtn.boundingBox()
+    const dayBox = await saveDayBtn.boundingBox()
+    expect(mealBox).not.toBeNull()
+    expect(dayBox).not.toBeNull()
+    expect(panelBox).not.toBeNull()
+    expect(Math.abs(mealBox!.height - dayBox!.height)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(mealBox!.y - dayBox!.y)).toBeLessThanOrEqual(0.5)
+    expect(dayBox!.x + dayBox!.width).toBeLessThanOrEqual(panelBox!.x + panelBox!.width + 0.5)
+    const mealShadow = await saveMealBtn.evaluate((el) => getComputedStyle(el).boxShadow)
+    const dayShadow = await saveDayBtn.evaluate((el) => getComputedStyle(el).boxShadow)
+    const hasOuterShadow = (shadow: string) =>
+      shadow !== 'none' &&
+      shadow.split(/,(?![^(]*\))/).some((layer) => !layer.includes('inset') && !layer.includes('rgba(0, 0, 0, 0) 0px 0px 0px 0px'))
+    expect(hasOuterShadow(mealShadow)).toBe(false)
+    expect(hasOuterShadow(dayShadow)).toBe(false)
+
+    await saveMealBtn.click()
+    const mealDialog = page.getByRole('dialog')
+    await mealDialog.getByLabel('Meal Name').fill('Post-Workout Combo')
+    await mealDialog.getByRole('button', { name: 'Save Meal' }).click()
+
+    await page.getByRole('button', { name: 'Clear', exact: true }).click()
+    await expect(page.getByText('No foods selected')).toBeVisible()
+
+    await page.getByRole('tab', { name: /Meals \(1\)/i }).click()
+    await expect(page.getByRole('heading', { name: 'Post-Workout Combo' })).toBeVisible()
+
+    // Edit saved meal to add 3 more foods (5 total) -> verify "+1 more item" opens preview modal
+    await page.getByRole('button', { name: 'Edit Post-Workout Combo' }).click()
+    const editMealDialog = page.getByRole('dialog')
+    await editMealDialog.getByPlaceholder('Search your foods to add...').fill('Broccoli')
+    await editMealDialog.getByRole('button', { name: 'Broccoli' }).click()
+    await editMealDialog.getByPlaceholder('Search your foods to add...').fill('White Rice')
+    await editMealDialog.getByRole('button', { name: 'White Rice' }).click()
+    await editMealDialog.getByPlaceholder('Search your foods to add...').fill('Almonds')
+    await editMealDialog.getByRole('button', { name: 'Almonds' }).click()
+    await editMealDialog.getByRole('button', { name: 'Save Changes' }).click()
+    await expect(page.getByText('5 items')).toBeVisible()
+
+    await page.getByRole('button', { name: '+1 more item' }).click()
+    const previewDialog = page.getByRole('dialog')
+    await expect(previewDialog.getByText('Almonds')).toBeVisible()
+    await previewDialog.getByRole('button', { name: 'Log Meal' }).click()
+    await expect(totalsRow).toContainText('713cal')
+
+    // Sort directly via List view column header
+    await page.getByRole('tab', { name: /Foods \(/i }).click()
+    await page.getByRole('button', { name: 'List' }).click()
+    const proteinHeader = page.getByRole('columnheader', { name: 'Protein' }).first()
+    await proteinHeader.getByRole('button').click()
+    await expect(proteinHeader).toHaveAttribute('aria-sort', 'descending')
+    await page.getByRole('button', { name: 'Gallery' }).click()
+
+    await page.getByRole('tab', { name: /Meals \(1\)/i }).click()
+    await page.getByRole('button', { name: 'Delete Post-Workout Combo' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByText('No saved meals yet')).toBeVisible()
+
+    // Verify split-screen layout (900x800): Daily Goals stays single-line, cards aren't crammed 3-across
+    await page.getByRole('tab', { name: /Foods \(/i }).click()
+    await page.setViewportSize({ width: 900, height: 800 })
+    const dailyGoalsBox = await page.getByText('Daily Goals').boundingBox()
+    expect(dailyGoalsBox).not.toBeNull()
+    expect(dailyGoalsBox!.height).toBeLessThanOrEqual(26)
   })
 })

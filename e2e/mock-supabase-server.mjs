@@ -13,7 +13,8 @@ let nextFoodId = 1
 const tables = {
   foods: [],
   food_summaries: [],
-  user_targets: []
+  user_targets: [],
+  meals: []
 }
 
 function resetState() {
@@ -25,6 +26,7 @@ function resetState() {
   tables.foods = []
   tables.food_summaries = []
   tables.user_targets = []
+  tables.meals = []
 }
 
 function makeJwt(user) {

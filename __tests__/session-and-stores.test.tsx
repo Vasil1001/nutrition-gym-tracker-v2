@@ -70,9 +70,10 @@ describe('session isolation, stores, queryKeys & foods helpers', () => {
     queryClient.setQueryData(queryKeys.foods('user-a'), [{ name: 'Eggs' }])
     queryClient.setQueryData(queryKeys.foodSummaries('user-a'), [{ id: 's1' }])
     queryClient.setQueryData(queryKeys.userTargets('user-a'), { hasSavedTargets: true })
+    queryClient.setQueryData(queryKeys.meals('user-a'), { meals: [], tableMissing: false })
 
-    useFoodSelectionStore.getState().setFoodCounts({ 'Chicken Breast': 2, Salmon: 1 })
-    localStorage.setItem('food-selection-storage', JSON.stringify({ state: { foodCounts: { Salmon: 1 } } }))
+    useFoodSelectionStore.getState().setFoodCounts({ '1': 2, '2': 1 })
+    localStorage.setItem('food-selection-storage', JSON.stringify({ state: { foodCounts: { '2': 1 } } }))
     for (const legacyKey of ['foodCounts', 'nutritionTargets', 'bmiData', 'bmiFormData']) {
       localStorage.setItem(legacyKey, 'legacy-value')
     }
@@ -82,6 +83,7 @@ describe('session isolation, stores, queryKeys & foods helpers', () => {
     expect(queryClient.getQueryData(queryKeys.foods('user-a'))).toBeUndefined()
     expect(queryClient.getQueryData(queryKeys.foodSummaries('user-a'))).toBeUndefined()
     expect(queryClient.getQueryData(queryKeys.userTargets('user-a'))).toBeUndefined()
+    expect(queryClient.getQueryData(queryKeys.meals('user-a'))).toBeUndefined()
     expect(useFoodSelectionStore.getState().foodCounts).toEqual({})
     expect(localStorage.getItem('food-selection-storage')).toBeNull()
     for (const legacyKey of ['foodCounts', 'nutritionTargets', 'bmiData', 'bmiFormData']) {
@@ -183,15 +185,16 @@ describe('session isolation, stores, queryKeys & foods helpers', () => {
     expect(useTargetsModalStore.getState().isOpen).toBe(true)
   })
 
-  it('queryKeys and lib/foods helpers return consistent keys, 19 default foods, and accurate calculations', () => {
+  it('queryKeys and lib/foods helpers return consistent keys, 21 default foods, and accurate calculations', () => {
     expect(queryKeys.foods('u1')).toEqual(['foods', 'u1'])
     expect(queryKeys.foodSummaries('u1')).toEqual(['food_summaries', 'u1'])
     expect(queryKeys.userTargets('u1')).toEqual(['user_targets', 'u1'])
+    expect(queryKeys.meals('u1')).toEqual(['meals', 'u1'])
     expect(queryKeys.foods(undefined)).toEqual(['foods', undefined])
 
-    expect(defaultFoods).toHaveLength(19)
+    expect(defaultFoods).toHaveLength(21)
     const names = new Set(defaultFoods.map((f) => f.name))
-    expect(names.size).toBe(19)
+    expect(names.size).toBe(21)
     for (const food of defaultFoods) {
       expect(food.protein).toBeGreaterThanOrEqual(0)
       expect(food.calories).toBeGreaterThanOrEqual(0)

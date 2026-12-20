@@ -3,9 +3,9 @@ import { calculateNutritionTotals } from '@/lib/nutrition-totals'
 import type { Food } from '@/lib/types'
 
 const foods: Food[] = [
-  { name: 'Salmon', serving_size: '113g', protein: 23, calories: 206, carbs: 0 },
-  { name: 'Greek Yogurt', serving_size: '170g', protein: 17.3, calories: 100, carbs: 6.1 },
-  { name: 'Banana', serving_size: '100g', protein: 1.1, calories: 89, carbs: 22.8 }
+  { id: 1, name: 'Salmon', serving_size: '1 fillet (113g)', protein: 23, calories: 206, carbs: 0 },
+  { id: 2, name: 'Greek Yogurt', serving_size: '3/4 cup (170g)', protein: 17.3, calories: 100, carbs: 6.1 },
+  { id: 3, name: 'Banana', serving_size: '1 small banana (100g)', protein: 1.1, calories: 89, carbs: 22.8 }
 ]
 
 describe('calculateNutritionTotals', () => {
@@ -17,26 +17,26 @@ describe('calculateNutritionTotals', () => {
     })
   })
 
-  it('sums macros across multiple foods and servings accurately', () => {
+  it('sums macros accurately using food.id keys and fractional servings', () => {
     expect(
       calculateNutritionTotals(foods, {
-        Salmon: 2,
-        'Greek Yogurt': 1,
-        Banana: 2
+        '1': 1.5,
+        '2': 1,
+        '3': 0.5
       })
     ).toEqual({
-      protein: 65.5,
-      calories: 690,
-      carbs: 51.7
+      protein: 52.35,
+      calories: 453.5,
+      carbs: 17.5
     })
   })
 
-  it('ignores unknown food names and non-positive counts', () => {
+  it('ignores unknown food keys and non-positive counts', () => {
     expect(
       calculateNutritionTotals(foods, {
-        Salmon: 1,
-        'Deleted Food': 3,
-        Banana: 0
+        '1': 1,
+        '999': 3,
+        '3': 0
       })
     ).toEqual({
       protein: 23,

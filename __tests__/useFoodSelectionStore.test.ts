@@ -27,56 +27,82 @@ describe('useFoodSelectionStore', () => {
     useFoodSelectionStore.setState({ foodCounts: {}, hasHydrated: false })
   })
 
-  it('adds foods and increments existing counts', () => {
+  it('adds foods with integer increments and explicit fractional deltas without floating-point drift', () => {
     const store = useFoodSelectionStore.getState()
-    store.addFood('Chicken Breast')
-    store.addFood('Chicken Breast')
-    store.addFood('White Rice')
+    store.addFood('1')
+    store.addFood('1', 0.5)
+    store.addFood('2', 0.1)
+    store.addFood('2', 0.2)
 
     expect(useFoodSelectionStore.getState().foodCounts).toEqual({
-      'Chicken Breast': 2,
-      'White Rice': 1
+      '1': 1.5,
+      '2': 0.3
     })
   })
 
-  it('decrements counts and deletes keys when reaching zero', () => {
+  it('snaps fractional portions to whole numbers on quick + and - taps without an explicit delta', () => {
     useFoodSelectionStore.getState().setFoodCounts({
-      'Chicken Breast': 2,
-      'White Rice': 1
+      '1': 0.5,
+      '2': 1.25,
+      '3': 1.5,
+      '4': 0.5
     })
 
-    useFoodSelectionStore.getState().removeFood('Chicken Breast')
-    expect(useFoodSelectionStore.getState().foodCounts).toEqual({
-      'Chicken Breast': 1,
-      'White Rice': 1
-    })
+    // Quick + snaps up to next whole serving
+    useFoodSelectionStore.getState().addFood('1')
+    useFoodSelectionStore.getState().addFood('2')
+    expect(useFoodSelectionStore.getState().foodCounts['1']).toBe(1)
+    expect(useFoodSelectionStore.getState().foodCounts['2']).toBe(2)
 
-    useFoodSelectionStore.getState().removeFood('Chicken Breast')
-    expect(useFoodSelectionStore.getState().foodCounts).toEqual({
-      'White Rice': 1
-    })
-    expect('Chicken Breast' in useFoodSelectionStore.getState().foodCounts).toBe(false)
+    // Next quick + on a whole number adds 1 normally
+    useFoodSelectionStore.getState().addFood('2')
+    expect(useFoodSelectionStore.getState().foodCounts['2']).toBe(3)
+
+    // Quick - snaps down to previous whole serving (deleting when reaching 0)
+    useFoodSelectionStore.getState().removeFood('3')
+    useFoodSelectionStore.getState().removeFood('4')
+    expect(useFoodSelectionStore.getState().foodCounts['3']).toBe(1)
+    expect('4' in useFoodSelectionStore.getState().foodCounts).toBe(false)
+
+    // Next quick - on integer 1 deletes the entry
+    useFoodSelectionStore.getState().removeFood('3')
+    expect('3' in useFoodSelectionStore.getState().foodCounts).toBe(false)
   })
 
-  it('handles removing missing foods and clearing all selections', () => {
-    useFoodSelectionStore.getState().setFoodCounts({ Salmon: 2 })
-    useFoodSelectionStore.getState().removeFood('Nonexistent')
-    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ Salmon: 2 })
+  it('preserves exact arithmetic when explicit delta is passed to removeFood', () => {
+    useFoodSelectionStore.getState().setFoodCounts({ '2': 0.5 })
+    useFoodSelectionStore.getState().removeFood('2', 0.25)
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ '2': 0.25 })
+  })
+
+  it('sets exact counts, deletes on zero/negative, and adds multiple foods atomically', () => {
+    const store = useFoodSelectionStore.getState()
+    store.setFoodCount('1', 1.25)
+    store.addMultipleFoods([
+      { foodKey: '1', count: 0.75 },
+      { foodKey: '3', count: 1.5 },
+      { foodKey: '4', count: 0 }
+    ])
+
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({
+      '1': 2,
+      '3': 1.5
+    })
+
+    store.setFoodCount('3', 0)
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ '1': 2 })
+  })
+
+  it('handles removing missing foods, removing full entries, and clearing all selections', () => {
+    useFoodSelectionStore.getState().setFoodCounts({ '5': 2, '6': 1.5 })
+    useFoodSelectionStore.getState().removeFood('999')
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ '5': 2, '6': 1.5 })
+
+    useFoodSelectionStore.getState().removeFoodEntry('5')
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ '6': 1.5 })
+    expect('5' in useFoodSelectionStore.getState().foodCounts).toBe(false)
 
     useFoodSelectionStore.getState().clearFoods()
     expect(useFoodSelectionStore.getState().foodCounts).toEqual({})
-  })
-
-  it('removes an entire food entry regardless of count without affecting other foods', () => {
-    useFoodSelectionStore.getState().setFoodCounts({
-      'Chicken Breast': 4,
-      'White Rice': 2
-    })
-
-    useFoodSelectionStore.getState().removeFoodEntry('Chicken Breast')
-    expect(useFoodSelectionStore.getState().foodCounts).toEqual({
-      'White Rice': 2
-    })
-    expect('Chicken Breast' in useFoodSelectionStore.getState().foodCounts).toBe(false)
   })
 })

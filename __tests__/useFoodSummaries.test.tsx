@@ -91,7 +91,7 @@ describe('useFoodSummaries', () => {
     const { result } = renderHook(() => useFoodSummaries(null), { wrapper: Wrapper })
 
     act(() => {
-      result.current.saveFoodSummary(sampleFoods, { 'Chicken Breast': 1 })
+      result.current.saveFoodSummary(sampleFoods, { '1': 1 })
     })
     expect(toastErrorMock).toHaveBeenCalledWith('No user session found.')
 
@@ -138,7 +138,7 @@ describe('useFoodSummaries', () => {
       insert: insertMock
     }))
 
-    useFoodSelectionStore.getState().setFoodCounts({ 'Chicken Breast': 2, 'White Rice': 1 })
+    useFoodSelectionStore.getState().setFoodCounts({ '1': 1.5, '2': 1 })
     const { Wrapper } = createQueryWrapper()
     const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
       wrapper: Wrapper
@@ -157,8 +157,8 @@ describe('useFoodSummaries', () => {
     expect(insertMock).toHaveBeenCalledTimes(1)
     expect(useFoodSelectionStore.getState().foodCounts).toEqual({})
     expect(result.current.summaries).toHaveLength(1)
-    expect(result.current.summaries[0].totalCalories).toBe(459)
-    expect(result.current.summaries[0].totalProtein).toBeCloseTo(64.66, 2)
+    expect(result.current.summaries[0].totalCalories).toBe(376.5)
+    expect(result.current.summaries[0].totalProtein).toBeCloseTo(49.16, 2)
   })
 
   it('merges overlapping and new foods into today’s existing summary using update', async () => {
@@ -199,7 +199,7 @@ describe('useFoodSummaries', () => {
       insert: insertMock
     }))
 
-    useFoodSelectionStore.getState().setFoodCounts({ 'Chicken Breast': 2, Banana: 1 })
+    useFoodSelectionStore.getState().setFoodCounts({ '1': 2, '3': 0.5 })
     const { Wrapper } = createQueryWrapper()
     const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
       wrapper: Wrapper
@@ -220,10 +220,10 @@ describe('useFoodSummaries', () => {
     expect(result.current.summaries).toHaveLength(1)
     expect(result.current.summaries[0].id).toBe('today-summary-1')
     expect(result.current.summaries[0].foods).toEqual([
-      { name: 'Chicken Breast', count: 3, protein: 93, calories: 495, carbs: 0 },
-      { name: 'Banana', count: 1, protein: 1.1, calories: 89, carbs: 22.8 }
+      { food_id: 1, name: 'Chicken Breast', count: 3, protein: 93, calories: 495, carbs: 0 },
+      { food_id: 3, name: 'Banana', count: 0.5, protein: 0.55, calories: 44.5, carbs: 11.4 }
     ])
-    expect(result.current.summaries[0].totalCalories).toBe(584)
+    expect(result.current.summaries[0].totalCalories).toBe(539.5)
   })
 
   it('atomically rolls back both summaries cache and Zustand foodCounts when save fails, and rolls back delete on error', async () => {
@@ -259,7 +259,7 @@ describe('useFoodSummaries', () => {
       })
     }))
 
-    useFoodSelectionStore.getState().setFoodCounts({ 'Chicken Breast': 2 })
+    useFoodSelectionStore.getState().setFoodCounts({ '1': 2 })
 
     const { Wrapper } = createQueryWrapper()
     const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
@@ -269,7 +269,7 @@ describe('useFoodSummaries', () => {
     await waitFor(() => expect(result.current.summaries).toEqual([existingPast]))
 
     act(() => {
-      result.current.saveFoodSummary(sampleFoods, { 'Chicken Breast': 2 })
+      result.current.saveFoodSummary(sampleFoods, { '1': 2 })
     })
 
     // Optimistic state cleared foodCounts and added new item
@@ -286,7 +286,7 @@ describe('useFoodSummaries', () => {
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledWith('Failed to save food summary.')
     })
-    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ 'Chicken Breast': 2 })
+    expect(useFoodSelectionStore.getState().foodCounts).toEqual({ '1': 2 })
     expect(result.current.summaries).toEqual([existingPast])
 
     // Delete failure also rolls back
