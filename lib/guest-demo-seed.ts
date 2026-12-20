@@ -1,8 +1,10 @@
 import { subDays } from 'date-fns'
 import { defaultFoods } from '@/lib/foods'
 import { buildSelectedItems, summarizeItems } from '@/lib/food-summary-utils'
+import { buildMealFromSelection } from '@/lib/meal-utils'
+import { getFoodKey } from '@/lib/portion-utils'
 import { calculateNutritionTargets, toSavedTargets } from '@/lib/nutrition-targets'
-import type { FoodSummary, SavedTargets } from '@/lib/types'
+import type { Food, FoodSummary, SavedMeal, SavedTargets } from '@/lib/types'
 
 /**
  * Default Mifflin-St Jeor calibrated targets for first-time guest demos:
@@ -120,5 +122,65 @@ export function buildGuestDemoSummaries(userId: string, referenceDate: Date = ne
       ...totals,
       foods: items
     }
+  })
+}
+
+const GUEST_DEMO_MEAL_PLANS: { name: string; countsByName: Record<string, number> }[] = [
+  {
+    name: 'Post-Workout Chicken & Rice',
+    countsByName: {
+      'Chicken Breast': 1.5,
+      'White Rice': 1.5,
+      Broccoli: 1
+    }
+  },
+  {
+    name: 'Greek Yogurt & Fruit Bowl',
+    countsByName: {
+      'Greek Yogurt': 1,
+      Banana: 1,
+      Almonds: 0.5
+    }
+  },
+  {
+    name: 'High-Protein Breakfast Bowl',
+    countsByName: {
+      Eggs: 2,
+      Oats: 1,
+      Milk: 1,
+      Banana: 1,
+      Almonds: 0.5
+    }
+  }
+]
+
+export function buildGuestDemoMeals(userId: string, foods: Food[]): SavedMeal[] {
+  const byName = new Map<string, Food>()
+  for (const food of foods) {
+    if (!byName.has(food.name)) byName.set(food.name, food)
+  }
+
+  const now = new Date().toISOString()
+  return GUEST_DEMO_MEAL_PLANS.flatMap((plan) => {
+    const countsByKey: Record<string, number> = {}
+    for (const [name, count] of Object.entries(plan.countsByName)) {
+      const food = byName.get(name)
+      if (food) {
+        countsByKey[getFoodKey(food)] = count
+      }
+    }
+
+    const payload = buildMealFromSelection(plan.name, foods, countsByKey)
+    if (payload.items.length === 0) return []
+
+    return [
+      {
+        id: crypto.randomUUID(),
+        user_id: userId,
+        ...payload,
+        created_at: now,
+        updated_at: now
+      }
+    ]
   })
 }
