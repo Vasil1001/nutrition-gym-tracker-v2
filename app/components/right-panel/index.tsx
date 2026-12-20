@@ -13,6 +13,8 @@ interface RightPanelProps {
   foodCounts: { [key: string]: number }
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
+  onOpenFoodDetail?: (food: Food) => void
+  onSaveMeal?: (name: string) => Promise<void>
   onSaveDay: () => void
   isSaving?: boolean
   proteinPercentageChange?: number
@@ -23,6 +25,8 @@ export default function RightPanel({
   foodCounts,
   onAdd,
   onRemove,
+  onOpenFoodDetail,
+  onSaveMeal,
   onSaveDay,
   isSaving = false,
   proteinPercentageChange
@@ -42,19 +46,19 @@ export default function RightPanel({
           onAddFood={onAdd}
         />
         <ProgressMetricsCard totals={totals} targets={targets} />
-        <div className="mt-4">
-          <SelectedFoodList
-            selectedFoods={selectedFoods}
-            foodCounts={foodCounts}
-            onAdd={onAdd}
-            onRemove={onRemove}
-            onSaveDay={onSaveDay}
-            isSaving={isSaving}
-            proteinTarget={targets.protein.target}
-            totals={totals}
-            proteinPercentageChange={proteinPercentageChange}
-          />
-        </div>
+        <SelectedFoodList
+          selectedFoods={selectedFoods}
+          foodCounts={foodCounts}
+          onAdd={onAdd}
+          onRemove={onRemove}
+          onOpenFoodDetail={onOpenFoodDetail}
+          onSaveMeal={onSaveMeal}
+          onSaveDay={onSaveDay}
+          isSaving={isSaving}
+          proteinTarget={targets.protein.target}
+          totals={totals}
+          proteinPercentageChange={proteinPercentageChange}
+        />
       </div>
     </div>
   )

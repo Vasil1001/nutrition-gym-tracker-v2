@@ -14,15 +14,39 @@ export type FoodCardProps = {
   onAdd: () => void
   onRemove: () => void
   onRemoveFoodCard: () => void
+  onOpenDetail?: () => void
   activeSortMetric?: 'protein' | 'calories' | 'carbs' | null
 }
 
 export type FoodItem = {
+  food_id?: number
   name: string
   count: number
   protein: number
   calories: number
   carbs: number
+}
+
+export type MealItem = {
+  food_id?: number
+  name: string
+  serving_size?: string
+  count: number
+  protein: number
+  calories: number
+  carbs: number
+}
+
+export interface SavedMeal {
+  id: string
+  user_id: string
+  name: string
+  items: MealItem[]
+  totalProtein: number
+  totalCalories: number
+  totalCarbs: number
+  created_at?: string
+  updated_at?: string
 }
 
 export interface FoodSummary {

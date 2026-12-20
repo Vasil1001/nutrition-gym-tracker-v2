@@ -1,13 +1,21 @@
+import { getFoodKey, roundPortionCount } from '@/lib/portion-utils'
 import type { Food, FoodItem } from '@/lib/types'
 
 export function buildSelectedItems(foods: Food[], foodCounts: Record<string, number>): FoodItem[] {
+  const foodByKey = new Map<string, Food>()
+  for (const food of foods) {
+    foodByKey.set(getFoodKey(food), food)
+  }
+
   return Object.entries(foodCounts)
-    .map(([name, count]): FoodItem | null => {
+    .map(([key, rawCount]): FoodItem | null => {
+      const count = roundPortionCount(rawCount)
       if (count <= 0) return null
-      const food = foods.find((f) => f.name === name)
+      const food = foodByKey.get(key)
       if (!food) return null
       return {
-        name,
+        ...(food.id !== undefined ? { food_id: food.id } : {}),
+        name: food.name,
         count,
         protein: Number((food.protein * count).toFixed(2)),
         calories: Number((food.calories * count).toFixed(2)),
@@ -18,28 +26,36 @@ export function buildSelectedItems(foods: Food[], foodCounts: Record<string, num
 }
 
 export function mergeFoodItems(existing: FoodItem[], incoming: FoodItem[]): FoodItem[] {
-  const merged = new Map<string, FoodItem>()
-
-  for (const item of existing) {
-    merged.set(item.name, { ...item })
-  }
+  const merged = existing.map((item) => ({ ...item }))
 
   for (const item of incoming) {
-    const prev = merged.get(item.name)
-    if (prev) {
-      merged.set(item.name, {
+    const incomingCount = roundPortionCount(item.count)
+    if (incomingCount <= 0) continue
+
+    const matchIndex = merged.findIndex((prev) => {
+      if (prev.food_id !== undefined && item.food_id !== undefined) {
+        return prev.food_id === item.food_id
+      }
+      return prev.name === item.name
+    })
+
+    if (matchIndex >= 0) {
+      const prev = merged[matchIndex]
+      merged[matchIndex] = {
+        ...prev,
+        food_id: item.food_id ?? prev.food_id,
         name: item.name,
-        count: prev.count + item.count,
+        count: roundPortionCount(prev.count + incomingCount),
         protein: Number((prev.protein + item.protein).toFixed(2)),
         calories: Number((prev.calories + item.calories).toFixed(2)),
         carbs: Number((prev.carbs + item.carbs).toFixed(2))
-      })
+      }
     } else {
-      merged.set(item.name, { ...item })
+      merged.push({ ...item, count: incomingCount })
     }
   }
 
-  return Array.from(merged.values())
+  return merged
 }
 
 export function summarizeItems(items: FoodItem[]) {

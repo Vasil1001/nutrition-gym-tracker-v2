@@ -147,9 +147,9 @@ export default function StickyTotalsBar({
               return (
                 <div
                   key={meter.key}
-                  className="h-1 w-full overflow-hidden rounded-full bg-black/10 dark:bg-[#19191f]">
+                  className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                   <div
-                    className="h-full rounded-full transition-all duration-300"
+                    className="h-full rounded-[2px] transition-all duration-300"
                     style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
                   />
                 </div>
@@ -184,9 +184,9 @@ export default function StickyTotalsBar({
                       </span>
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-[#19191f]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
                     <div
-                      className="h-full rounded-full transition-all duration-300"
+                      className="h-full rounded-[2px] transition-all duration-300"
                       style={{ width: `${pct.toFixed(1)}%`, backgroundColor: meter.color }}
                     />
                   </div>

@@ -96,7 +96,7 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
       <button
         type="button"
         onClick={() => setTargetsModalOpen(true)}
-        className="group inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-black/25 hover:bg-white dark:border-white/10 dark:bg-[#19191f] dark:hover:border-white/30 dark:hover:bg-[#111116]">
+        className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/10 bg-white/80 px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-black/25 hover:bg-white dark:border-white/10 dark:bg-[#19191f] dark:hover:border-white/30 dark:hover:bg-[#111116] sm:px-2.5 sm:py-1.5">
         <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-foreground" />
         {savedTargets.bmi ? 'Edit' : 'Set Targets'}
       </button>

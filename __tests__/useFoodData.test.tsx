@@ -76,11 +76,11 @@ describe('useFoodData', () => {
     const { result } = renderHook(() => useFoodData(session), { wrapper: Wrapper })
 
     await waitFor(() => {
-      expect(result.current.foodsArray).toHaveLength(19)
+      expect(result.current.foodsArray).toHaveLength(defaultFoods.length)
     })
 
     expect(insertMock).toHaveBeenCalledTimes(1)
-    expect(insertMock.mock.calls[0][0]).toHaveLength(19)
+    expect(insertMock.mock.calls[0][0]).toHaveLength(defaultFoods.length)
     expect(insertMock.mock.calls[0][0][0]).toMatchObject({ user_id: userId })
     expect(localStorage.getItem(`foods_seeded_${userId}`)).toBe('true')
 
@@ -265,5 +265,108 @@ describe('useFoodData', () => {
       expect(toastErrorMock).toHaveBeenCalledWith('Failed to delete food')
     })
     expect(result.current.foodsArray).toEqual([foodA, foodB])
+  })
+
+  it('optimistically updates a food and rolls back + toasts error if Supabase update fails', async () => {
+    const userId = 'user-update-rollback'
+    localStorage.setItem(`foods_seeded_${userId}`, 'true')
+
+    const initialFood: Food = {
+      id: 7,
+      user_id: userId,
+      name: 'Chicken Breast',
+      serving_size: '1 small fillet (100g)',
+      protein: 31,
+      calories: 165,
+      carbs: 0
+    }
+    const updatedRow: Food = {
+      ...initialFood,
+      name: 'Grilled Chicken',
+      serving_size: '1 large fillet (150g)',
+      protein: 46.5,
+      calories: 247.5
+    }
+
+    let shouldFail = false
+    let resolveUpdate!: (val: { data: Food | null; error: Error | null }) => void
+
+    fromMock.mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockResolvedValue({ data: [initialFood], error: null })
+      }),
+      update: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({
+              single: vi.fn().mockImplementation(
+                () =>
+                  new Promise((resolve) => {
+                    if (shouldFail) {
+                      resolveUpdate = resolve
+                    } else {
+                      resolve({ data: updatedRow, error: null })
+                    }
+                  })
+              )
+            })
+          })
+        })
+      })
+    }))
+
+    const { Wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useFoodData(makeMockSession(userId)), { wrapper: Wrapper })
+
+    await waitFor(() => expect(result.current.foodsArray).toEqual([initialFood]))
+
+    await act(async () => {
+      const updated = await result.current.updateFood({
+        id: 7,
+        name: updatedRow.name,
+        serving_size: updatedRow.serving_size,
+        protein: updatedRow.protein,
+        calories: updatedRow.calories,
+        carbs: updatedRow.carbs
+      })
+      expect(updated).toEqual(updatedRow)
+    })
+
+    expect(toastSuccessMock).toHaveBeenCalledWith('Food updated')
+
+    // Now simulate failed update -> optimistic update rolls back
+    shouldFail = true
+    let caughtError: unknown
+    let updatePromise!: Promise<Food>
+    act(() => {
+      updatePromise = result.current
+        .updateFood({
+          id: 7,
+          name: 'Broken Edit',
+          serving_size: '100g',
+          protein: 99,
+          calories: 999,
+          carbs: 0
+        })
+        .catch((err) => {
+          caughtError = err
+          return initialFood
+        })
+    })
+
+    await waitFor(() => {
+      expect(result.current.foodsArray[0].name).toBe('Broken Edit')
+    })
+
+    await act(async () => {
+      resolveUpdate({ data: null, error: new Error('RLS update failure') })
+      await updatePromise
+    })
+
+    expect(caughtError).toBeInstanceOf(Error)
+    expect(toastErrorMock).toHaveBeenCalledWith('Failed to update food')
+    await waitFor(() => {
+      expect(result.current.foodsArray[0].name).toBe('Chicken Breast')
+    })
   })
 })

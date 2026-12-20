@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Minus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { TableBody, TableCell, TableRow } from '@/components/ui/table'
 import {
   Dialog,
@@ -12,14 +12,13 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { TruncatedText } from '@/components/ui/truncated-text'
+import type { SortOption } from '@/lib/food-sort-utils'
+import { formatPortionCount, getFoodKey } from '@/lib/portion-utils'
 import { cn } from '@/lib/utils'
 import { Food } from '@/lib/types'
 
-const MACRO_COLORS = {
-  calories: '#FF9800',
-  protein: '#2196F3',
-  carbs: '#4CAF50'
-} as const
+const MACRO_COLORS = { calories: '#FF9800', protein: '#2196F3', carbs: '#4CAF50' } as const
 
 interface FoodAsListTableProps {
   foods: Food[]
@@ -27,7 +26,10 @@ interface FoodAsListTableProps {
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
   onDeleteFood: (food: Food) => void
+  onOpenDetail?: (food: Food) => void
   activeSortMetric?: 'protein' | 'calories' | 'carbs' | null
+  sortBy?: SortOption
+  onSortChange?: (next: SortOption) => void
 }
 
 function formatMacro(value: number) {
@@ -39,25 +41,16 @@ function getEnergySplit(food: Food) {
   const carbsCal = food.carbs * 4
   const otherCal = Math.max(0, food.calories - proteinCal - carbsCal)
   const total = Math.max(1, proteinCal + carbsCal + otherCal)
-  return {
-    proteinPct: (proteinCal / total) * 100,
-    carbsPct: (carbsCal / total) * 100,
-    otherPct: (otherCal / total) * 100
-  }
+  return { proteinPct: (proteinCal / total) * 100, carbsPct: (carbsCal / total) * 100, otherPct: (otherCal / total) * 100 }
 }
 
-function ListColGroup() {
-  return (
-    <colgroup>
-      <col className="w-[30%]" />
-      <col className="w-[12%]" />
-      <col className="w-[13%]" />
-      <col className="w-[11%]" />
-      <col className="w-[11%]" />
-      <col className="w-[140px]" />
-    </colgroup>
-  )
-}
+const COLUMNS = [
+  { key: 'name', label: 'Food', align: 'left', pad: 'px-2.5' },
+  { key: null, label: 'Serving', align: 'left', pad: 'px-2' },
+  { key: 'calories', label: 'Calories', align: 'left', pad: 'px-2.5' },
+  { key: 'protein', label: 'Protein', align: 'left', pad: 'px-2.5' },
+  { key: 'carbs', label: 'Carbs', align: 'left', pad: 'px-2.5' }
+] as const
 
 export default function FoodAsListTable({
   foods,
@@ -65,9 +58,36 @@ export default function FoodAsListTable({
   onAdd,
   onRemove,
   onDeleteFood,
-  activeSortMetric = null
+  onOpenDetail,
+  activeSortMetric = null,
+  sortBy = 'default',
+  onSortChange
 }: FoodAsListTableProps) {
   const [foodToDelete, setFoodToDelete] = useState<Food | null>(null)
+
+  const handleHeaderSort = (col: 'name' | 'calories' | 'protein' | 'carbs') => {
+    if (!onSortChange) return
+    const nextMap: Record<typeof col, SortOption> = {
+      name: sortBy === 'name-asc' ? 'name-desc' : 'name-asc',
+      calories: sortBy === 'cal-desc' ? 'cal-asc' : 'cal-desc',
+      protein: sortBy === 'protein-desc' ? 'protein-asc' : 'protein-desc',
+      carbs: sortBy === 'carbs-desc' ? 'carbs-asc' : 'carbs-desc'
+    }
+    onSortChange(nextMap[col])
+  }
+
+  const getAriaSort = (col: 'name' | 'calories' | 'protein' | 'carbs'): 'ascending' | 'descending' | 'none' => {
+    if (col === 'name') return sortBy === 'name-asc' ? 'ascending' : sortBy === 'name-desc' ? 'descending' : 'none'
+    const prefix = col === 'calories' ? 'cal-' : `${col}-`
+    return sortBy === `${prefix}asc` ? 'ascending' : sortBy === `${prefix}desc` ? 'descending' : 'none'
+  }
+
+  const renderSortIcon = (col: 'name' | 'calories' | 'protein' | 'carbs') => {
+    const dir = getAriaSort(col)
+    if (dir === 'ascending') return <ArrowUp className="h-3 w-3 text-primary" />
+    if (dir === 'descending') return <ArrowDown className="h-3 w-3 text-primary" />
+    return <ArrowUpDown className="h-3 w-3 opacity-45" />
+  }
 
   const handleConfirmDelete = () => {
     if (foodToDelete) {
@@ -78,42 +98,40 @@ export default function FoodAsListTable({
 
   return (
     <>
-      {/* Thick rounded bezel frame matching SelectedFoodList */}
-      <div className="rounded-xl bg-[#f4f4f5] p-2 shadow-sm dark:bg-[#2e3039]">
-        {/* Concentric rounded-lg wrapper with sticky header and horizontal/vertical scroll */}
+      <div className="rounded-xl border border-black/5 bg-[#f4f4f5] p-2 dark:border-transparent dark:bg-[#2e3039]">
         <div className="overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
           <div className="max-h-[64vh] overflow-auto [scrollbar-gutter:stable] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
             <table className="w-full min-w-[600px] table-fixed caption-bottom text-sm">
-              <ListColGroup />
+              <colgroup>
+                <col className="w-[26%]" />
+                <col className="w-[15%]" />
+                <col className="w-[12%]" />
+                <col className="w-[11%]" />
+                <col className="w-[11%]" />
+                <col className="w-[168px]" />
+              </colgroup>
               <thead className="sticky top-0 z-10 bg-[#f4f4f5] text-xs dark:bg-[#2e3039]">
                 <tr>
-                  <th className="px-2.5 pb-2 pt-1 text-left text-xs font-medium text-muted-foreground">
-                    Food
-                  </th>
-                  <th className="px-2 pb-2 pt-1 text-left text-xs font-medium text-muted-foreground">
-                    Serving
-                  </th>
-                  <th
-                    className={cn(
-                      'px-2 pb-2 pt-1 text-right text-xs font-medium',
-                      activeSortMetric === 'calories' ? 'text-foreground' : 'text-muted-foreground'
-                    )}>
-                    Calories
-                  </th>
-                  <th
-                    className={cn(
-                      'px-2 pb-2 pt-1 text-right text-xs font-medium',
-                      activeSortMetric === 'protein' ? 'text-foreground' : 'text-muted-foreground'
-                    )}>
-                    Protein
-                  </th>
-                  <th
-                    className={cn(
-                      'px-2 pb-2 pt-1 text-right text-xs font-medium',
-                      activeSortMetric === 'carbs' ? 'text-foreground' : 'text-muted-foreground'
-                    )}>
-                    Carbs
-                  </th>
+                  {COLUMNS.map((col) => {
+                    const isActive = col.key && col.key !== 'name' && activeSortMetric === col.key
+                    return (
+                      <th
+                        key={col.label}
+                        aria-sort={col.key ? getAriaSort(col.key) : undefined}
+                        className={cn(col.pad, 'pb-2 pt-1 text-left text-xs font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                        {col.key && onSortChange ? (
+                          <button
+                            type="button"
+                            onClick={() => handleHeaderSort(col.key)}
+                            className={cn('inline-flex items-center gap-1 transition-colors hover:text-foreground', getAriaSort(col.key) !== 'none' && 'text-foreground')}>
+                            {col.label} {renderSortIcon(col.key)}
+                          </button>
+                        ) : (
+                          col.label
+                        )}
+                      </th>
+                    )
+                  })}
                   <th className="px-2.5 pb-2 pt-1 text-right text-xs font-medium text-muted-foreground">
                     <span className="sr-only">Actions</span>
                   </th>
@@ -121,7 +139,7 @@ export default function FoodAsListTable({
               </thead>
               <TableBody>
                 {foods.map((food) => {
-                  const count = foodCounts[food.name] || 0
+                  const count = foodCounts[getFoodKey(food)] || 0
                   const isSelected = count > 0
                   const { proteinPct, carbsPct, otherPct } = getEnergySplit(food)
 
@@ -134,75 +152,46 @@ export default function FoodAsListTable({
                           ? 'bg-[#e4e4e7] hover:bg-[#dcdce0] dark:bg-[#2e3039] dark:hover:bg-[#353844]'
                           : 'bg-white hover:bg-black/[0.03] dark:bg-[#19191f] dark:hover:bg-[#252730]'
                       )}>
-                      <TableCell className="px-2.5 py-3">
+                      <TableCell className="px-2.5 py-3 align-middle">
                         <div className="space-y-1.5">
-                          <span
-                            className="block truncate text-sm font-semibold text-foreground"
-                            title={food.name}>
-                            {food.name}
-                          </span>
+                          <TruncatedText text={food.name} subtitle={food.serving_size} className="text-sm font-semibold text-foreground" />
                           <div
                             className="flex h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#2e3039]"
-                            title={`Energy split: ${Math.round(proteinPct)}% protein, ${Math.round(carbsPct)}% carbs, ${Math.round(otherPct)}% other`}>
-                            {proteinPct > 0 && (
-                              <div
-                                style={{
-                                  width: `${proteinPct.toFixed(1)}%`,
-                                  backgroundColor: MACRO_COLORS.protein
-                                }}
-                              />
-                            )}
-                            {carbsPct > 0 && (
-                              <div
-                                style={{
-                                  width: `${carbsPct.toFixed(1)}%`,
-                                  backgroundColor: MACRO_COLORS.carbs
-                                }}
-                              />
-                            )}
-                            {otherPct > 0 && (
-                              <div
-                                style={{
-                                  width: `${otherPct.toFixed(1)}%`,
-                                  backgroundColor: MACRO_COLORS.calories
-                                }}
-                              />
-                            )}
+                            title={`Energy split: ${Math.round(otherPct)}% other, ${Math.round(proteinPct)}% protein, ${Math.round(carbsPct)}% carbs`}>
+                            {[
+                              { pct: otherPct, color: MACRO_COLORS.calories },
+                              { pct: proteinPct, color: MACRO_COLORS.protein },
+                              { pct: carbsPct, color: MACRO_COLORS.carbs }
+                            ].map((seg, idx) => seg.pct > 0 && <div key={idx} style={{ width: `${seg.pct.toFixed(1)}%`, backgroundColor: seg.color }} />)}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="truncate whitespace-nowrap px-2 py-3 text-xs text-muted-foreground">
-                        {food.serving_size}
+                      <TableCell className="whitespace-nowrap px-2 py-3 align-middle text-xs text-muted-foreground">
+                        <TruncatedText text={food.serving_size} />
                       </TableCell>
-                      <TableCell className="whitespace-nowrap px-2 py-3 text-right text-xs tabular-nums">
-                        <span className="inline-flex items-center justify-end gap-1.5 font-medium">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: MACRO_COLORS.calories }}
-                          />
-                          {Math.round(food.calories)} cal
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-2 py-3 text-right text-xs tabular-nums">
-                        <span className="inline-flex items-center justify-end gap-1.5 font-medium">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: MACRO_COLORS.protein }}
-                          />
-                          {formatMacro(food.protein)}g
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-2 py-3 text-right text-xs tabular-nums">
-                        <span className="inline-flex items-center justify-end gap-1.5 font-medium">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: MACRO_COLORS.carbs }}
-                          />
-                          {formatMacro(food.carbs)}g
-                        </span>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap px-2.5 py-3 text-right">
-                        <div className="inline-flex items-center justify-end gap-1.5">
+                      {[
+                        { color: MACRO_COLORS.calories, text: `${Math.round(food.calories)} cal` },
+                        { color: MACRO_COLORS.protein, text: `${formatMacro(food.protein)}g` },
+                        { color: MACRO_COLORS.carbs, text: `${formatMacro(food.carbs)}g` }
+                      ].map((macro, idx) => (
+                        <TableCell key={idx} className="whitespace-nowrap px-2.5 py-3 text-left align-middle text-xs tabular-nums">
+                          <span className="inline-flex items-center gap-2 font-medium">
+                            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: macro.color }} />
+                            {macro.text}
+                          </span>
+                        </TableCell>
+                      ))}
+                      <TableCell className="whitespace-nowrap px-2.5 py-3 text-right align-middle">
+                        <div className="inline-flex items-center justify-end gap-1">
+                          {onOpenDetail && (
+                            <button
+                              type="button"
+                              aria-label={`Edit or adjust portion for ${food.name}`}
+                              onClick={() => onOpenDetail(food)}
+                              className="rounded-md p-1.5 text-muted-foreground opacity-100 transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                              <SlidersHorizontal className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             aria-label={`Delete ${food.name}`}
@@ -219,8 +208,8 @@ export default function FoodAsListTable({
                                 className="flex h-7 w-7 items-center justify-center rounded-md border-2 border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-red-500 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-red-400">
                                 <Minus className="h-3.5 w-3.5" />
                               </button>
-                              <span className="w-6 text-center text-xs font-semibold tabular-nums">
-                                {count}
+                              <span className="min-w-[28px] px-0.5 text-center text-xs font-semibold tabular-nums">
+                                {formatPortionCount(count)}
                               </span>
                               <button
                                 type="button"
@@ -260,12 +249,8 @@ export default function FoodAsListTable({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFoodToDelete(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>
-              Delete
-            </Button>
+            <Button variant="outline" onClick={() => setFoodToDelete(null)}>Cancel</Button>
+            <Button variant="destructive" onClick={handleConfirmDelete}>Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
