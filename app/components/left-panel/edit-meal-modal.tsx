@@ -205,8 +205,8 @@ export function EditMealModal({
               <span className="font-medium text-muted-foreground">Ingredients ({items.length})</span>
               <span className="flex items-center gap-2.5 font-semibold tabular-nums">
                 <span className="text-[#FF9800]">{Math.round(totals.totalCalories)} cal</span>
-                <span className="text-[#2196F3]">{formatMacro(totals.totalProtein)}g P</span>
-                <span className="text-[#4CAF50]">{formatMacro(totals.totalCarbs)}g C</span>
+                <span className="text-[#2196F3]">{formatMacro(totals.totalProtein)}g protein</span>
+                <span className="text-[#4CAF50]">{formatMacro(totals.totalCarbs)}g carbs</span>
               </span>
             </div>
 

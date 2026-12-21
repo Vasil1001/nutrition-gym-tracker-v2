@@ -66,9 +66,9 @@ export function ArchitecturalKpiRow({
   onSaveDay
 }: ArchitecturalKpiRowProps) {
   return (
-    <div className="hidden grid-cols-2 tabular-nums sm:grid lg:grid-cols-4">
+    <div className="hidden grid-cols-2 tabular-nums sm:grid xl:grid-cols-4">
       {/* 01 / CALORIES */}
-      <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:border-b-0">
+      <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="calories">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -100,7 +100,7 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 02 / PROTEIN */}
-      <div className="border-b border-black/10 p-4 dark:border-white/[0.09] sm:px-5 lg:border-b-0 lg:border-r">
+      <div className="border-b border-black/10 p-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="protein">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -125,7 +125,7 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 03 / CARBS */}
-      <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:px-5">
+      <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="carbs">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -158,11 +158,11 @@ export function ArchitecturalKpiRow({
           </span>
           <span>KCAL DELTA</span>
         </div>
-        <div className="mt-2 flex items-end justify-between gap-2">
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
           <div className="min-w-0">
             <div
               className={cn(
-                'truncate text-2xl font-bold leading-none tracking-tight',
+                'whitespace-nowrap text-2xl font-bold leading-none tracking-tight',
                 overCalories
                   ? 'text-orange-500 dark:text-[#FA4B21]'
                   : 'text-emerald-600 dark:text-[#84E83B]'

@@ -77,15 +77,15 @@ export function HistoryKpiRow({
       <div
         aria-hidden="true"
         className="border-b border-black/10 bg-background dark:border-white/[0.09]">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
               className={cn(
                 'py-4',
-                idx === 0 && 'border-b border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 lg:border-b-0',
-                idx === 1 && 'border-b border-black/10 pl-4 dark:border-white/[0.09] sm:px-5 lg:border-b-0 lg:border-r',
-                idx === 2 && 'border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 lg:px-5',
+                idx === 0 && 'border-b border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0',
+                idx === 1 && 'border-b border-black/10 pl-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r',
+                idx === 2 && 'border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5',
                 idx === 3 && 'pl-4 sm:pl-5'
               )}>
               <div className="h-3 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
@@ -101,9 +101,9 @@ export function HistoryKpiRow({
   return (
     <div className="border-b border-black/10 bg-background dark:border-white/[0.09]">
       <h1 className="sr-only">Food History</h1>
-      <div className="grid grid-cols-2 tabular-nums lg:grid-cols-4">
+      <div className="grid grid-cols-2 tabular-nums xl:grid-cols-4">
         {/* 01 / AVG KCAL */}
-        <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:border-b-0">
+        <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
@@ -136,7 +136,7 @@ export function HistoryKpiRow({
         </div>
 
         {/* 02 / AVG PROTEIN */}
-        <div className="border-b border-black/10 p-4 pr-0 dark:border-white/[0.09] sm:px-5 lg:border-b-0 lg:border-r">
+        <div className="border-b border-black/10 p-4 pr-0 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
@@ -164,7 +164,7 @@ export function HistoryKpiRow({
         </div>
 
         {/* 03 / HIT RATE */}
-        <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:px-5">
+        <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
@@ -200,9 +200,9 @@ export function HistoryKpiRow({
             </span>
             <span>{stats.count} LOGGED</span>
           </div>
-          <div className="mt-2 flex items-end justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
             <div className="min-w-0">
-              <div className="truncate text-2xl font-bold leading-none tracking-tight text-emerald-600 dark:text-[#84E83B]">
+              <div className="whitespace-nowrap text-2xl font-bold leading-none tracking-tight text-emerald-600 dark:text-[#84E83B]">
                 {stats.streak.currentStreak >= 1
                   ? `${stats.streak.currentStreak}D STREAK`
                   : `${stats.count} ${stats.count === 1 ? 'DAY' : 'DAYS'}`}

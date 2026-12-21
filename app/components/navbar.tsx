@@ -192,7 +192,7 @@ const Navbar = () => {
           <div
             className={cn(
               'flex items-stretch justify-end',
-              isAuthenticated && 'lg:min-w-[calc(25%+0.5px)] lg:justify-start'
+              isAuthenticated && 'xl:min-w-[calc(25%+0.5px)] xl:justify-start'
             )}>
             {guestAuthRoutes.length > 0 && (
               <nav className="hidden items-stretch md:flex">

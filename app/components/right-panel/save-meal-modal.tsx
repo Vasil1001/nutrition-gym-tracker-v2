@@ -124,8 +124,8 @@ export function SaveMealModal({ selectedEntries, totals, onSaveMeal }: SaveMealM
             </ul>
             <div className="flex items-center gap-3 border-t border-black/5 pt-2 text-xs font-semibold tabular-nums dark:border-white/10">
               <span className="text-[#FF9800]">{Math.round(totals.calories)} cal</span>
-              <span className="text-[#2196F3]">{Number(totals.protein.toFixed(1))}g P</span>
-              <span className="text-[#4CAF50]">{Number(totals.carbs.toFixed(1))}g C</span>
+              <span className="text-[#2196F3]">{Number(totals.protein.toFixed(1))}g protein</span>
+              <span className="text-[#4CAF50]">{Number(totals.carbs.toFixed(1))}g carbs</span>
             </div>
           </div>
 

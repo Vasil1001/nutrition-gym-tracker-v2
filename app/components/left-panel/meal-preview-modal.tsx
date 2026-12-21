@@ -91,7 +91,7 @@ export function MealPreviewModal({
                         {Math.round(item.calories)} cal
                       </span>
                       <div>
-                        {formatMacro(item.protein)}g P · {formatMacro(item.carbs)}g C
+                        {formatMacro(item.protein)}g protein · {formatMacro(item.carbs)}g carbs
                       </div>
                     </div>
                   </div>

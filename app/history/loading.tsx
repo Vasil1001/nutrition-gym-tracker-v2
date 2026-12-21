@@ -5,18 +5,18 @@ export default function HistoryLoading() {
       <div
         aria-hidden="true"
         className="border-b border-black/10 bg-background dark:border-white/[0.09]">
-        <div className="grid grid-cols-2 lg:grid-cols-4">
-          <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:border-b-0">
+        <div className="grid grid-cols-2 xl:grid-cols-4">
+          <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
             <div className="h-3 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-2.5 h-8 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-3 h-1 w-full animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
           </div>
-          <div className="border-b border-black/10 py-4 pl-4 dark:border-white/[0.09] sm:px-5 lg:border-b-0 lg:border-r">
+          <div className="border-b border-black/10 py-4 pl-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
             <div className="h-3 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-2.5 h-8 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-3 h-1 w-full animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
           </div>
-          <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:px-5">
+          <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
             <div className="h-3 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-2.5 h-8 w-20 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
             <div className="mt-3 h-1 w-full animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
