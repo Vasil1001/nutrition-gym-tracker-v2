@@ -43,6 +43,65 @@ export interface SampleMealSlot {
   example: string
 }
 
+export interface SmartSwapTip {
+  title: string
+  detail: string
+}
+
+export const SMART_SWAPS: Record<CueMacroTab, SmartSwapTip[]> = {
+  calories: [
+    {
+      title: '2 burgers > 1 burger + fries',
+      detail:
+        'A second burger adds real protein and keeps you full for roughly the same calories as medium fries (~380–450 kcal).'
+    },
+    {
+      title: 'Watch invisible add-ons',
+      detail:
+        '1 tbsp oil (120 kcal) + 1 handful almonds (164 kcal) = 284 kcal — almost a breakfast sandwich before you feel full.'
+    },
+    {
+      title: 'Easy liquid win',
+      detail:
+        'Swapping one regular soda or sweet coffee (~150–250 kcal) for diet or water frees up a whole snack.'
+    }
+  ],
+  protein: [
+    {
+      title: 'Palm / deck of cards rule',
+      detail:
+        '100g cooked chicken breast ≈ your palm ≈ 31g protein (165 kcal). A typical 150g breast is just 1.5× that.'
+    },
+    {
+      title: 'Chicken vs. almonds',
+      detail:
+        'Both are ~165 kcal: almonds give 6g protein, while 100g chicken breast gives 31g — over 5× more for the same calories.'
+    },
+    {
+      title: 'Order double meat, skip the extra side',
+      detail:
+        'Extra meat or Greek yogurt adds 15–25g protein for far fewer calories than sauces, cheese, or fried sides.'
+    }
+  ],
+  carbs: [
+    {
+      title: 'Closed fist rule',
+      detail:
+        '1 cup cooked rice or pasta ≈ a closed fist ≈ 45g carbs (~210 kcal). Restaurant bowls are often 2–3× that.'
+    },
+    {
+      title: '1 bun ≈ 2 slices of bread',
+      detail:
+        'A burger bun is ~26g carbs. Eat it open-faced or bunless when you would rather spend carbs on rice or potatoes.'
+    },
+    {
+      title: 'Whole fruit > juice',
+      detail:
+        'A medium banana (27g carbs) actually fills you up with fiber; a glass of juice has similar carbs in seconds.'
+    }
+  ]
+}
+
 export const CALORIE_CUES: FoodCueItem[] = [
   {
     id: 'bread-slice',
