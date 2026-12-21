@@ -49,7 +49,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to your Nutrition Tracker account"
+      subtitle="Sign in to your Gram account"
       topRightLink={{ href: '/register', label: 'Create account' }}
       footer={
         <p className="text-center text-sm text-zinc-400">

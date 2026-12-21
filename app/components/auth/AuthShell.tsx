@@ -20,7 +20,7 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
       {/* Minimal top bar */}
       <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="focus:outline-none">
-          <BrandMark />
+          <BrandMark labelClassName="text-white" />
         </Link>
         {topRightLink && (
           <Link

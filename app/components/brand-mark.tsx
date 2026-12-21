@@ -4,44 +4,53 @@ interface BrandMarkProps {
   className?: string
   showLabel?: boolean
   label?: string
+  iconClassName?: string
+  labelClassName?: string
+}
+
+export function PixelBoltIcon({
+  className,
+  width = 14,
+  height = 18
+}: {
+  className?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 9 12"
+      aria-hidden="true"
+      style={{ shapeRendering: 'crispEdges' }}
+      className={cn('shrink-0', className)}>
+      <rect x="4" y="0" width="4" height="2" fill="#FFB000" />
+      <rect x="3" y="2" width="3" height="2" fill="#FFB000" />
+      <rect x="2" y="4" width="6" height="2" fill="#84E83B" />
+      <rect x="4" y="6" width="3" height="2" fill="#FF7A00" />
+      <rect x="3" y="8" width="2" height="2" fill="#FA4B21" />
+      <rect x="2" y="10" width="2" height="2" fill="#FA4B21" />
+    </svg>
+  )
 }
 
 export function BrandMark({
   className,
   showLabel = true,
-  label = 'Nutrition Tracker'
+  label = 'Gram',
+  iconClassName,
+  labelClassName
 }: BrandMarkProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/10 bg-zinc-950 shadow-inner dark:border-white/15 dark:bg-white/[0.06]">
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-          className="text-white">
-          {/* Outer semi-circle track */}
-          <path
-            d="M4 16.5A8 8 0 0 1 20 16.5"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          {/* Active progress arc */}
-          <path
-            d="M4 16.5A8 8 0 0 1 17.5 10.6"
-            stroke="#22c55e"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          {/* Inner protein accent dot */}
-          <circle cx="12" cy="16.5" r="2" fill="#38bdf8" />
-        </svg>
-      </span>
+    <span className={cn('inline-flex items-center gap-2', className)}>
+      <PixelBoltIcon className={iconClassName} />
       {showLabel && (
-        <span className="text-sm font-semibold tracking-tight text-white sm:text-base">
+        <span
+          className={cn(
+            'text-sm font-semibold tracking-tight text-foreground sm:text-base',
+            labelClassName
+          )}>
           {label}
         </span>
       )}
