@@ -18,6 +18,7 @@ import { AdherenceHeatmapCard } from './adherence-heatmap-card'
 import { WeeklyComparisonCard } from './weekly-comparison-card'
 import { TopFoodsBreakdownCard } from './top-foods-breakdown-card'
 import { MacroEqualizerCard } from './macro-equalizer-card'
+import { WeeklyCalorieBalanceCard } from './weekly-calorie-balance-card'
 
 const ProteinChart = dynamic(
   () => import('@/app/components/charts/protein-chart').then((mod) => mod.ProteinChart),
@@ -139,6 +140,12 @@ export function TrendsDashboard() {
           ))}
         </div>
       </div>
+
+      <WeeklyCalorieBalanceCard
+        summaries={summaries}
+        calorieTarget={targets.calories.target}
+        isLoading={isLoading}
+      />
 
       <section className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039] sm:p-5">
         <ProteinChart data={summaries} range={range} isLoading={isLoading} />

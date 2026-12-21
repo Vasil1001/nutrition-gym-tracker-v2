@@ -94,6 +94,32 @@ export interface WeeklyComparisonResult {
   hitRateDeltaPct: number | null
 }
 
+export type WeeklyBalanceStatus =
+  | 'no_data'
+  | 'no_target'
+  | 'on_track'
+  | 'slightly_over'
+  | 'slightly_under'
+  | 'over'
+  | 'under'
+
+export interface WeeklyCalorieBalanceResult {
+  loggedDays: number
+  remainingDays: number
+  totalCalories: number
+  dailyTarget: number
+  loggedBudget: number
+  weeklyTarget: number
+  avgCalories: number
+  balance: number
+  avgDailyDelta: number
+  pctOfBudget: number
+  status: WeeklyBalanceStatus
+  verdictLabel: string
+  adjustmentPerRemainingDay: number | null
+  guidance: string
+}
+
 export interface TopFoodEntry {
   key: string
   name: string
@@ -566,6 +592,134 @@ export function buildWeeklyComparison(
       : null,
     carbsDeltaPct: canCompare ? calcDeltaPct(currentWeek.avgCarbs, previousWeek.avgCarbs) : null,
     hitRateDeltaPct: canCompare ? currentWeek.hitRatePct - previousWeek.hitRatePct : null
+  }
+}
+
+export function buildWeeklyCalorieBalance(
+  summaries: FoodSummary[],
+  calorieTarget: number,
+  referenceDate: Date = new Date()
+): WeeklyCalorieBalanceResult {
+  const dailyTarget = Math.max(0, Math.round(Number(calorieTarget || 0)))
+  const weeklyTarget = dailyTarget * 7
+  const byDay = aggregateByDay(summaries)
+  const todayStart = startOfDay(referenceDate)
+
+  let loggedDays = 0
+  let totalCalories = 0
+
+  byDay.forEach((entry, dayKey) => {
+    const diff = differenceInCalendarDays(todayStart, parseDayKey(dayKey))
+    if (diff >= 0 && diff <= 6) {
+      loggedDays += 1
+      totalCalories += entry.calories
+    }
+  })
+
+  const roundedTotal = Math.round(totalCalories)
+  const remainingDays = Math.max(0, 7 - loggedDays)
+  const avgCalories = loggedDays > 0 ? Math.round(roundedTotal / loggedDays) : 0
+
+  if (loggedDays === 0) {
+    return {
+      loggedDays: 0,
+      remainingDays: 7,
+      totalCalories: 0,
+      dailyTarget,
+      loggedBudget: 0,
+      weeklyTarget,
+      avgCalories: 0,
+      balance: 0,
+      avgDailyDelta: 0,
+      pctOfBudget: 0,
+      status: 'no_data',
+      verdictLabel: 'No logs',
+      adjustmentPerRemainingDay: null,
+      guidance: 'Log your meals for this week to track your 7-day calorie balance.'
+    }
+  }
+
+  if (dailyTarget <= 0) {
+    return {
+      loggedDays,
+      remainingDays,
+      totalCalories: roundedTotal,
+      dailyTarget: 0,
+      loggedBudget: 0,
+      weeklyTarget: 0,
+      avgCalories,
+      balance: 0,
+      avgDailyDelta: 0,
+      pctOfBudget: 0,
+      status: 'no_target',
+      verdictLabel: 'Set target',
+      adjustmentPerRemainingDay: null,
+      guidance: 'Set a daily calorie target on Today to see if this week is on track.'
+    }
+  }
+
+  const loggedBudget = dailyTarget * loggedDays
+  const balance = roundedTotal - loggedBudget
+  const avgDailyDelta = Math.round(balance / loggedDays)
+  const deltaPct = (balance / loggedBudget) * 100
+  const pctOfBudget = Math.round((roundedTotal / loggedBudget) * 100)
+  const adjustmentPerRemainingDay =
+    remainingDays > 0 ? Math.round(-balance / remainingDays) : null
+
+  let status: WeeklyBalanceStatus
+  let verdictLabel: string
+  if (Math.abs(deltaPct) <= 5) {
+    status = 'on_track'
+    verdictLabel = 'On track'
+  } else if (deltaPct > 5 && deltaPct <= 10) {
+    status = 'slightly_over'
+    verdictLabel = 'Slightly over'
+  } else if (deltaPct < -5 && deltaPct >= -10) {
+    status = 'slightly_under'
+    verdictLabel = 'Slightly under'
+  } else if (deltaPct > 10) {
+    status = 'over'
+    verdictLabel = 'Over target'
+  } else {
+    status = 'under'
+    verdictLabel = 'Under target'
+  }
+
+  let guidance: string
+  if (status === 'on_track') {
+    guidance =
+      remainingDays > 0
+        ? `Right on pace across ${loggedDays} logged ${loggedDays === 1 ? 'day' : 'days'} — keep aiming near ${dailyTarget.toLocaleString()} cal/day.`
+        : `Great week — finished within ${Math.abs(balance).toLocaleString()} cal of your weekly target. No changes needed.`
+  } else if (remainingDays > 0 && adjustmentPerRemainingDay !== null) {
+    const absAdj = Math.abs(adjustmentPerRemainingDay).toLocaleString()
+    const dayWord = remainingDays === 1 ? 'day' : 'days'
+    if (balance > 0) {
+      guidance = `Ease back ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+    } else {
+      guidance = `Add ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+    }
+  } else if (balance > 0) {
+    guidance = `Finished ${balance.toLocaleString()} cal over (${Math.abs(avgDailyDelta).toLocaleString()} cal/day avg). Trim portions slightly next week if cutting.`
+  } else {
+    guidance = `Finished ${Math.abs(balance).toLocaleString()} cal under (${Math.abs(avgDailyDelta).toLocaleString()} cal/day avg). Add a small snack or larger meal next week to hit fuel needs.`
+  }
+
+  return {
+    loggedDays,
+    remainingDays,
+    totalCalories: roundedTotal,
+    dailyTarget,
+    loggedBudget,
+    weeklyTarget,
+    avgCalories,
+    balance,
+    avgDailyDelta,
+    pctOfBudget,
+    status,
+    verdictLabel,
+    adjustmentPerRemainingDay,
+    guidance
   }
 }
 

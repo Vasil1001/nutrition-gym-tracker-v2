@@ -6,6 +6,7 @@ import {
   buildMacroEqualizerDays,
   buildRemainingMacroCoach,
   buildTopFoodsBreakdown,
+  buildWeeklyCalorieBalance,
   buildWeeklyComparison,
   calculateProteinStreak,
   filterSummariesByRange
@@ -169,6 +170,85 @@ describe('nutrition-analytics', () => {
       expect(compared.caloriesDeltaPct).toBe(0)
       expect(compared.carbsDeltaPct).toBe(10)
       expect(compared.hitRateDeltaPct).toBe(100)
+    })
+  })
+
+  describe('buildWeeklyCalorieBalance', () => {
+    it('handles empty week and missing target states', () => {
+      const empty = buildWeeklyCalorieBalance([], 2000, REF_DATE)
+      expect(empty.status).toBe('no_data')
+      expect(empty.verdictLabel).toBe('No logs')
+      expect(empty.loggedDays).toBe(0)
+      expect(empty.remainingDays).toBe(7)
+      expect(empty.adjustmentPerRemainingDay).toBeNull()
+
+      const noTarget = buildWeeklyCalorieBalance([makeSummary('1', 0, 150, 2100)], 0, REF_DATE)
+      expect(noTarget.status).toBe('no_target')
+      expect(noTarget.verdictLabel).toBe('Set target')
+      expect(noTarget.totalCalories).toBe(2100)
+      expect(noTarget.avgCalories).toBe(2100)
+    })
+
+    it('scores partial weeks against logged-day pace and computes daily adjustment hint', () => {
+      // 4 logged days totaling 9,400 vs 8,800 pace (2,200 * 4) -> +600 (+6.8%, slightly_over)
+      const slightlyOver = [
+        makeSummary('1', 0, 150, 2400),
+        makeSummary('2', 1, 150, 2300),
+        makeSummary('3', 2, 150, 2400),
+        makeSummary('4', 3, 150, 2300)
+      ]
+      const resOver = buildWeeklyCalorieBalance(slightlyOver, 2200, REF_DATE)
+      expect(resOver.loggedDays).toBe(4)
+      expect(resOver.remainingDays).toBe(3)
+      expect(resOver.loggedBudget).toBe(8800)
+      expect(resOver.totalCalories).toBe(9400)
+      expect(resOver.balance).toBe(600)
+      expect(resOver.avgDailyDelta).toBe(150)
+      expect(resOver.status).toBe('slightly_over')
+      expect(resOver.verdictLabel).toBe('Slightly over')
+      expect(resOver.adjustmentPerRemainingDay).toBe(-200)
+      expect(resOver.guidance).toContain('Ease back ~200 cal/day over the remaining 3 days')
+
+      // 4 logged days totaling 7,600 vs 8,800 pace -> -1,200 (-13.6%, under)
+      const under = [
+        makeSummary('1', 0, 150, 1900),
+        makeSummary('2', 1, 150, 1900),
+        makeSummary('3', 2, 150, 1900),
+        makeSummary('4', 3, 150, 1900)
+      ]
+      const resUnder = buildWeeklyCalorieBalance(under, 2200, REF_DATE)
+      expect(resUnder.status).toBe('under')
+      expect(resUnder.adjustmentPerRemainingDay).toBe(400)
+      expect(resUnder.guidance).toContain('Add ~400 cal/day over the remaining 3 days')
+    })
+
+    it('classifies complete 7-day weeks accurately including on_track and over', () => {
+      const onTrackWeek = Array.from({ length: 7 }, (_, i) =>
+        makeSummary(`ot-${i}`, i, 150, i % 2 === 0 ? 2050 : 1980)
+      )
+      const ot = buildWeeklyCalorieBalance(onTrackWeek, 2000, REF_DATE)
+      expect(ot.loggedDays).toBe(7)
+      expect(ot.remainingDays).toBe(0)
+      expect(ot.status).toBe('on_track')
+      expect(ot.adjustmentPerRemainingDay).toBeNull()
+      expect(ot.guidance).toContain('No changes needed')
+
+      const overWeek = Array.from({ length: 7 }, (_, i) => makeSummary(`ov-${i}`, i, 150, 2350))
+      const ov = buildWeeklyCalorieBalance(overWeek, 2000, REF_DATE)
+      expect(ov.status).toBe('over')
+      expect(ov.balance).toBe(2450)
+      expect(ov.guidance).toContain('Finished 2,450 cal over')
+    })
+
+    it('sums multiple entries on the same calendar day', () => {
+      const summaries = [
+        makeSummary('a', 0, 80, 1000),
+        makeSummary('b', 0, 80, 1050)
+      ]
+      const res = buildWeeklyCalorieBalance(summaries, 2000, REF_DATE)
+      expect(res.loggedDays).toBe(1)
+      expect(res.totalCalories).toBe(2050)
+      expect(res.status).toBe('on_track')
     })
   })
 

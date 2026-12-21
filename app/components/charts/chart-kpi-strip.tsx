@@ -104,7 +104,7 @@ export function ChartKpiStrip({
 
       <div className="rounded-xl bg-black/5 p-3 dark:bg-[#19191f]">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>{displayData.length}-Day Average</span>
+          <span>{displayData.length}-Day Logged Avg</span>
           <span className="tabular-nums">
             {activeTarget > 0
               ? `Target ${formatMetricValue(activeTarget, activeMetric)}`

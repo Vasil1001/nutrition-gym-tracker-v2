@@ -40,6 +40,7 @@ import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-mom
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import { AdherenceHeatmapCard } from '@/app/components/trends/adherence-heatmap-card'
 import { WeeklyComparisonCard } from '@/app/components/trends/weekly-comparison-card'
+import { WeeklyCalorieBalanceCard } from '@/app/components/trends/weekly-calorie-balance-card'
 import { TopFoodsBreakdownCard } from '@/app/components/trends/top-foods-breakdown-card'
 import { ConsistencyMatrixCard } from '@/app/components/food-history/consistency-matrix-card'
 import { MacroEqualizerCard } from '@/app/components/trends/macro-equalizer-card'
@@ -289,5 +290,30 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getByText('7-DAY MACRO CADENCE')).toBeInTheDocument()
     expect(screen.getByText('2/7 HIT')).toBeInTheDocument()
     expect(screen.getByText('3/7 days logged')).toBeInTheDocument()
+  })
+
+  it('renders WeeklyCalorieBalanceCard with pace verdict and navigates to prior week', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <WeeklyCalorieBalanceCard
+        summaries={sampleSummaries}
+        calorieTarget={2000}
+        referenceDate={REF_DATE}
+      />
+    )
+
+    // Current week: s1 (2050) + s2 (1980) + s3 (1800) = 5,830 vs 6,000 pace (-170, on track)
+    expect(screen.getByText('7-Day Calorie Balance')).toBeInTheDocument()
+    expect(screen.getByText('On track')).toBeInTheDocument()
+    expect(screen.getByText('5,830 cal')).toBeInTheDocument()
+    expect(screen.getByText('of 6,000 cal pace')).toBeInTheDocument()
+    expect(screen.getByText('-170 cal')).toBeInTheDocument()
+
+    // Navigate to prior week: s4 (1900 vs 2000 pace, -100, -5% = on track)
+    await user.click(screen.getByRole('button', { name: 'Previous week calorie balance' }))
+    expect(screen.getAllByText('1,900 cal')).toHaveLength(2)
+    expect(screen.getByText('of 2,000 cal pace')).toBeInTheDocument()
+    expect(screen.getByText('-100 cal')).toBeInTheDocument()
   })
 })
