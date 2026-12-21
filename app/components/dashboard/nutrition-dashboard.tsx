@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { isSameDay } from 'date-fns'
+import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import { toast } from 'react-hot-toast'
 import FoodList from '@/app/components/left-panel/food-list'
 import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
 import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
-import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
 import { SaveFlightOverlay, SaveFlightPayload } from '@/app/components/dashboard/save-flight-overlay'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useFoodSummaries } from '@/hooks/useFoodSummaries'
@@ -56,11 +55,10 @@ export function NutritionDashboard() {
     isAddingDefaultFoods,
     deleteFood
   } = useFoodData(session)
-  const { summaries, isLoadingSummaries, isSavingSummary, saveFoodSummary } =
-    useFoodSummaries(session)
+  const { summaries, isSavingSummary, saveFoodSummary } = useFoodSummaries(session)
   const { meals, isLoadingMeals, isMealsTableMissing, createMeal, updateMeal, deleteMeal } =
     useMeals(session, foodsArray, isLoading)
-  const { targets, hasSavedTargets, isLoading: isLoadingTargets } = useUserTargets(session)
+  const { hasSavedTargets, isLoading: isLoadingTargets } = useUserTargets(session)
 
   const activeFoodCounts = useMemo(() => {
     const validKeys = new Set(foodsArray.map(getFoodKey))
@@ -178,7 +176,7 @@ export function NutritionDashboard() {
   }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals])
 
   const today = new Date()
-  const previousDaySummary = summaries.find((s) => !isSameDay(new Date(s.date), today))
+  const previousDaySummary = summaries.find((s) => !isSameSummaryDay(s.date, today))
   let proteinPercentageChange: number | undefined
   if (previousDaySummary && previousDaySummary.totalProtein > 0) {
     proteinPercentageChange =
@@ -190,15 +188,10 @@ export function NutritionDashboard() {
   }
 
   return (
-    <div className="pb-8 pt-3">
+    <div className="pb-8 pt-0">
       <TargetsOnboardingBanner
         userId={user?.id}
         visible={!isGuestUser && !authLoading && !isLoadingTargets && !hasSavedTargets}
-      />
-      <DashboardMomentumStrip
-        summaries={summaries}
-        proteinTarget={targets.protein.target}
-        isLoading={authLoading || isLoadingSummaries || isLoadingTargets}
       />
       <StickyTotalsBar
         totals={liveTotals}
@@ -207,8 +200,8 @@ export function NutritionDashboard() {
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
       />
-      <div className="grid h-full gap-3 md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
-        <div className="relative order-2 md:order-1">
+      <div className="grid h-full gap-3 md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] md:gap-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
+        <div className="relative order-2 pt-3.5 md:order-1 md:pr-4">
           <FoodList
             foods={foodsArray}
             foodCounts={activeFoodCounts}

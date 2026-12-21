@@ -1,7 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import { CheckCircle2, Plus, Sparkles } from 'lucide-react'
+import { CheckCircle2, Plus } from 'lucide-react'
+import {
+  PixelCarbIcon,
+  PixelFlameIcon,
+  PixelProteinIcon,
+  PixelSparkleIcon
+} from '@/app/components/pixel-icons'
 import {
   Dialog,
   DialogContent,
@@ -165,10 +171,13 @@ export default function MacroVisualGuideModal({
                         ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
                         : 'text-muted-foreground hover:text-foreground'
                     )}>
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: tab.color }}
-                    />
+                    {tabKey === 'calories' ? (
+                      <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
+                    ) : tabKey === 'protein' ? (
+                      <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
+                    ) : (
+                      <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
+                    )}
                     <span>{tab.label}</span>
                     <span className="hidden text-[11px] font-medium tabular-nums text-muted-foreground sm:inline">
                       {valueLabel}
@@ -201,7 +210,7 @@ export default function MacroVisualGuideModal({
             <div className="rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/15 dark:bg-[#19191f]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <PixelSparkleIcon width={13} height={13} className="animate-gram-sparkle" />
                   <span>Complete Your Day</span>
                 </div>
                 {remaining[activeTab] === 0 ? (

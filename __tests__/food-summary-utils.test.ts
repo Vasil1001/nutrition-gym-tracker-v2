@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildSelectedItems, mergeFoodItems, summarizeItems } from '@/lib/food-summary-utils'
-import type { Food, FoodItem } from '@/lib/types'
+import {
+  buildSelectedItems,
+  consolidateSameDaySummaries,
+  isSameSummaryDay,
+  mergeFoodItems,
+  parseSummaryDate,
+  summarizeItems
+} from '@/lib/food-summary-utils'
+import type { Food, FoodItem, FoodSummary } from '@/lib/types'
 
 const sampleFoods: Food[] = [
   { id: 1, name: 'Chicken Breast', serving_size: '1 small fillet (100g)', protein: 31, calories: 165, carbs: 0 },
@@ -59,5 +66,67 @@ describe('food-summary-utils', () => {
       totalCalories: 531,
       totalCarbs: 28.26
     })
+  })
+
+  it('parses naive UTC timestamps and date-only strings without shifting the calendar day', () => {
+    const withZ = parseSummaryDate('2026-12-21T02:50:49.000Z')
+    const naiveIso = parseSummaryDate('2026-12-21T02:50:49.000')
+    const naivePg = parseSummaryDate('2026-12-21 02:50:49')
+    const dateOnly = parseSummaryDate('2026-12-21')
+
+    expect(naiveIso.getTime()).toBe(withZ.getTime())
+    expect(naivePg.getTime()).toBe(withZ.getTime())
+    expect(isSameSummaryDay('2026-12-21T02:50:49', '2026-12-21T02:50:49.000Z')).toBe(true)
+    expect(dateOnly.getFullYear()).toBe(2026)
+    expect(dateOnly.getMonth()).toBe(11)
+    expect(dateOnly.getDate()).toBe(21)
+  })
+
+  it('consolidates multiple same-day summaries into one canonical card with merged foods and totals', () => {
+    const rows: FoodSummary[] = [
+      {
+        id: 'dec21-newest',
+        user_id: 'u1',
+        date: '2026-12-21T18:00:00.000Z',
+        totalProtein: 31,
+        totalCalories: 165,
+        totalCarbs: 0,
+        foods: [{ food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 }]
+      },
+      {
+        id: 'dec21-older',
+        user_id: 'u1',
+        date: '2026-12-21T12:00:00.000Z',
+        totalProtein: 33.66,
+        totalCalories: 294,
+        totalCarbs: 27.9,
+        foods: [
+          { food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 },
+          { food_id: 3, name: 'White Rice', count: 1, protein: 2.66, calories: 129, carbs: 27.9 }
+        ]
+      },
+      {
+        id: 'dec20-only',
+        user_id: 'u1',
+        date: '2026-12-20T18:00:00.000Z',
+        totalProtein: 6.3,
+        totalCalories: 72,
+        totalCarbs: 0.36,
+        foods: [{ food_id: 4, name: 'Eggs', count: 1, protein: 6.3, calories: 72, carbs: 0.36 }]
+      }
+    ]
+
+    const { consolidated, merges } = consolidateSameDaySummaries(rows)
+
+    expect(consolidated).toHaveLength(2)
+    expect(consolidated[0].id).toBe('dec21-newest')
+    expect(consolidated[0].totalCalories).toBe(459)
+    expect(consolidated[0].totalProtein).toBe(64.66)
+    expect(consolidated[0].foods).toEqual([
+      { food_id: 1, name: 'Chicken Breast', count: 2, protein: 62, calories: 330, carbs: 0 },
+      { food_id: 3, name: 'White Rice', count: 1, protein: 2.66, calories: 129, carbs: 27.9 }
+    ])
+    expect(merges).toHaveLength(1)
+    expect(merges[0].duplicateIds).toEqual(['dec21-older'])
   })
 })

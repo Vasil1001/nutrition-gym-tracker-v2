@@ -1,16 +1,57 @@
 import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
-import { isSameDay } from 'date-fns'
 import { toast } from 'react-hot-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
-import { Food, FoodSummary } from '@/lib/types'
-import { buildSelectedItems, mergeFoodItems, summarizeItems } from '@/lib/food-summary-utils'
+import { Food, FoodItem, FoodSummary } from '@/lib/types'
+import {
+  buildSelectedItems,
+  consolidateSameDaySummaries,
+  isSameSummaryDay,
+  mergeFoodItems,
+  parseSummaryDate,
+  summarizeItems
+} from '@/lib/food-summary-utils'
 import { buildGuestDemoSummaries } from '@/lib/guest-demo-seed'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 
 const seedingSummaryUsers = new Set<string>()
+const consolidatingSummaryUsers = new Set<string>()
+
+async function persistSummaryConsolidation(
+  userId: string,
+  merged: FoodSummary,
+  duplicateIds: string[]
+) {
+  const { error: updateError } = await supabase
+    .from('food_summaries')
+    .update({
+      date: merged.date,
+      totalProtein: merged.totalProtein,
+      totalCalories: merged.totalCalories,
+      totalCarbs: merged.totalCarbs,
+      foods: merged.foods
+    })
+    .eq('id', merged.id)
+    .eq('user_id', userId)
+    .select('id')
+    .single()
+
+  if (updateError) throw updateError
+
+  for (const duplicateId of duplicateIds) {
+    const { error: deleteError } = await supabase
+      .from('food_summaries')
+      .delete()
+      .eq('id', duplicateId)
+      .eq('user_id', userId)
+
+    if (deleteError) {
+      console.error('Error removing duplicate same-day summary:', deleteError)
+    }
+  }
+}
 
 async function fetchFoodSummaries(userId: string, isAnonymous: boolean): Promise<FoodSummary[]> {
   const { data, error } = await supabase
@@ -50,7 +91,7 @@ async function fetchFoodSummaries(userId: string, isAnonymous: boolean): Promise
       }
 
       return ((seededData || demoSummaries) as FoodSummary[]).sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        (a, b) => parseSummaryDate(b.date).getTime() - parseSummaryDate(a.date).getTime()
       )
     } finally {
       seedingSummaryUsers.delete(userId)
@@ -61,12 +102,32 @@ async function fetchFoodSummaries(userId: string, isAnonymous: boolean): Promise
     localStorage.setItem(seedKey, 'true')
   }
 
-  return existingSummaries
+  // Collapse any legacy/race duplicate rows on the same calendar day into 1 card
+  const { consolidated, merges } = consolidateSameDaySummaries(existingSummaries)
+  if (merges.length > 0 && !consolidatingSummaryUsers.has(userId)) {
+    consolidatingSummaryUsers.add(userId)
+    try {
+      for (const { merged, duplicateIds } of merges) {
+        try {
+          await persistSummaryConsolidation(userId, merged, duplicateIds)
+        } catch (consolidateError) {
+          console.error('Error consolidating duplicate same-day summaries:', consolidateError)
+        }
+      }
+    } finally {
+      consolidatingSummaryUsers.delete(userId)
+    }
+  }
+
+  return consolidated
 }
 
 interface SaveSummaryPayload {
   summary: FoodSummary
+  incomingItems: FoodItem[]
   isMerge: boolean
+  duplicateIds: string[]
+  hadCachedSummaries: boolean
 }
 
 export function useFoodSummaries(session: Session | null) {
@@ -81,42 +142,76 @@ export function useFoodSummaries(session: Session | null) {
   })
 
   const saveSummaryMutation = useMutation({
-    mutationFn: async ({ summary, isMerge }: SaveSummaryPayload) => {
+    mutationFn: async ({
+      summary,
+      incomingItems,
+      isMerge,
+      duplicateIds,
+      hadCachedSummaries
+    }: SaveSummaryPayload) => {
       if (isMerge) {
-        const { error } = await supabase
-          .from('food_summaries')
-          .update({
-            date: summary.date,
-            totalProtein: summary.totalProtein,
-            totalCalories: summary.totalCalories,
-            totalCarbs: summary.totalCarbs,
-            foods: summary.foods
-          })
-          .eq('id', summary.id)
-          .eq('user_id', summary.user_id)
-          .select('id')
-          .single()
-
-        if (error) throw error
-      } else {
-        const { error } = await supabase.from('food_summaries').insert(summary)
-        if (error) throw error
+        await persistSummaryConsolidation(summary.user_id, summary, duplicateIds)
+        return { summary, isMerge: true }
       }
-      return { summary, isMerge }
+
+      // If the cache wasn't hydrated yet, verify against Supabase before inserting
+      // so we never create a duplicate card for today.
+      if (!hadCachedSummaries) {
+        const { data: latestRows } = await supabase
+          .from('food_summaries')
+          .select('*')
+          .eq('user_id', summary.user_id)
+          .order('date', { ascending: false })
+
+        const remoteSameDay = ((latestRows || []) as FoodSummary[]).filter((row) =>
+          isSameSummaryDay(row.date, summary.date)
+        )
+
+        if (remoteSameDay.length > 0) {
+          const [primary, ...extraRows] = remoteSameDay
+          let combinedFoods: FoodItem[] = []
+          for (let i = remoteSameDay.length - 1; i >= 0; i -= 1) {
+            combinedFoods = mergeFoodItems(combinedFoods, remoteSameDay[i].foods || [])
+          }
+          combinedFoods = mergeFoodItems(combinedFoods, incomingItems)
+          const totals = summarizeItems(combinedFoods)
+          const mergedSummary: FoodSummary = {
+            ...primary,
+            date: summary.date,
+            ...totals,
+            foods: combinedFoods
+          }
+
+          await persistSummaryConsolidation(
+            summary.user_id,
+            mergedSummary,
+            extraRows.map((row) => row.id)
+          )
+          return { summary: mergedSummary, isMerge: true }
+        }
+      }
+
+      const { error } = await supabase.from('food_summaries').insert(summary)
+      if (error) throw error
+      return { summary, isMerge: false }
     },
-    onMutate: async ({ summary, isMerge }) => {
+    onMutate: async ({ summary, isMerge, duplicateIds }) => {
       const key = queryKeys.foodSummaries(userId)
       await queryClient.cancelQueries({ queryKey: key })
 
       const previousSummaries = queryClient.getQueryData<FoodSummary[]>(key)
       const previousFoodCounts = { ...useFoodSelectionStore.getState().foodCounts }
+      const duplicateIdSet = new Set(duplicateIds)
 
       // Update summary cache and clear daily selection atomically in the same tick
-      queryClient.setQueryData<FoodSummary[]>(key, (prev = []) =>
-        isMerge
-          ? prev.map((item) => (item.id === summary.id ? summary : item))
-          : [summary, ...prev]
-      )
+      queryClient.setQueryData<FoodSummary[]>(key, (prev = []) => {
+        if (isMerge) {
+          return prev
+            .filter((item) => !duplicateIdSet.has(item.id))
+            .map((item) => (item.id === summary.id ? summary : item))
+        }
+        return [summary, ...prev]
+      })
       useFoodSelectionStore.getState().clearFoods()
 
       return { previousSummaries, previousFoodCounts }
@@ -189,6 +284,7 @@ export function useFoodSummaries(session: Session | null) {
         toast.error('No user session found.')
         return
       }
+      if (isSavingSummary) return
 
       const incomingItems = buildSelectedItems(foods, foodCounts)
       if (incomingItems.length === 0) {
@@ -197,17 +293,27 @@ export function useFoodSummaries(session: Session | null) {
       }
 
       const now = new Date()
-      const currentSummaries =
-        queryClient.getQueryData<FoodSummary[]>(queryKeys.foodSummaries(userId)) ?? []
-      const existingToday = currentSummaries.find((s) => isSameDay(new Date(s.date), now))
+      const cachedSummaries = queryClient.getQueryData<FoodSummary[]>(
+        queryKeys.foodSummaries(userId)
+      )
+      const currentSummaries = cachedSummaries ?? []
+      const sameDayRows = currentSummaries.filter((s) => isSameSummaryDay(s.date, now))
 
-      if (existingToday) {
-        const mergedFoods = mergeFoodItems(existingToday.foods || [], incomingItems)
+      if (sameDayRows.length > 0) {
+        const [primary, ...extraRows] = sameDayRows
+        let mergedFoods: FoodItem[] = []
+        for (let i = sameDayRows.length - 1; i >= 0; i -= 1) {
+          mergedFoods = mergeFoodItems(mergedFoods, sameDayRows[i].foods || [])
+        }
+        mergedFoods = mergeFoodItems(mergedFoods, incomingItems)
         const totals = summarizeItems(mergedFoods)
         saveSummary({
           isMerge: true,
+          incomingItems,
+          duplicateIds: extraRows.map((row) => row.id),
+          hadCachedSummaries: cachedSummaries !== undefined,
           summary: {
-            ...existingToday,
+            ...primary,
             date: now.toISOString(),
             ...totals,
             foods: mergedFoods
@@ -217,6 +323,9 @@ export function useFoodSummaries(session: Session | null) {
         const totals = summarizeItems(incomingItems)
         saveSummary({
           isMerge: false,
+          incomingItems,
+          duplicateIds: [],
+          hadCachedSummaries: cachedSummaries !== undefined,
           summary: {
             id: crypto.randomUUID(),
             date: now.toISOString(),
@@ -227,7 +336,7 @@ export function useFoodSummaries(session: Session | null) {
         })
       }
     },
-    [userId, queryClient, saveSummary]
+    [userId, isSavingSummary, queryClient, saveSummary]
   )
 
   const deleteFoodSummary = useCallback(

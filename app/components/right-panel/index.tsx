@@ -39,16 +39,16 @@ export default function RightPanel({
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
   return (
-    <div className="relative order-1 max-h-[calc(100vh-11rem)] overflow-y-auto scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:order-2 lg:border-l">
-      <div className="space-y-4 lg:pl-3">
+    <div className="relative order-1 pt-3.5 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:order-2 md:max-h-[calc(100vh-11rem)] md:overflow-y-auto md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+      <div className="space-y-3.5 pb-2">
         <BMIDailyGoals
           savedTargets={targets}
           onGoalsUpdate={updateTargets}
           totals={totals}
           foods={selectedFoods}
-          onAddFood={onAdd}
-        />
-        <ProgressMetricsCard totals={totals} targets={targets} />
+          onAddFood={onAdd}>
+          <ProgressMetricsCard totals={totals} targets={targets} embedded />
+        </BMIDailyGoals>
         <RemainingMacroCoach
           foods={selectedFoods}
           foodCounts={foodCounts}

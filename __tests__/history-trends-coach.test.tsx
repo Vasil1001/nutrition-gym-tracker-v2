@@ -41,6 +41,8 @@ import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import { AdherenceHeatmapCard } from '@/app/components/trends/adherence-heatmap-card'
 import { WeeklyComparisonCard } from '@/app/components/trends/weekly-comparison-card'
 import { TopFoodsBreakdownCard } from '@/app/components/trends/top-foods-breakdown-card'
+import { ConsistencyMatrixCard } from '@/app/components/food-history/consistency-matrix-card'
+import { MacroEqualizerCard } from '@/app/components/trends/macro-equalizer-card'
 
 const REF_DATE = new Date(2026, 11, 20, 14, 0, 0)
 
@@ -138,7 +140,7 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.queryByRole('button', { name: /from coach/i })).not.toBeInTheDocument()
   })
 
-  it('StickyTotalsBar renders inline Goal hit / +over status with macro colors while keeping Clear and Save', () => {
+  it('StickyTotalsBar renders seamless 4-block architectural stats with +OVER / HIT status while keeping Clear and Save', () => {
     render(
       <StickyTotalsBar
         totals={{ calories: 2150, protein: 180, carbs: 260 }}
@@ -148,11 +150,16 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
       />
     )
 
-    expect(screen.getByText('+150 over')).toHaveClass('text-[#FF9800]')
-    expect(screen.getByText('2150')).toHaveClass('text-[#FF9800]')
-    expect(screen.getByText('180g')).toHaveClass('text-[#2196F3]')
-    expect(screen.getByText('260g')).toHaveClass('text-[#4CAF50]')
-    expect(screen.getAllByText('Goal hit')).toHaveLength(2)
+    expect(screen.getByText('01 / CALORIES')).toBeInTheDocument()
+    expect(screen.getByText('02 / PROTEIN')).toBeInTheDocument()
+    expect(screen.getByText('03 / CARBS')).toBeInTheDocument()
+    expect(screen.getByText('04 / BUDGET')).toBeInTheDocument()
+    expect(screen.getByText('2,150')).toBeInTheDocument()
+    expect(screen.getByText('180g')).toBeInTheDocument()
+    expect(screen.getByText('260g')).toBeInTheDocument()
+    expect(screen.getByText('+150 OVER')).toBeInTheDocument()
+    expect(screen.getByText('120% · HIT')).toBeInTheDocument()
+    expect(screen.getByText('118% · HIT')).toBeInTheDocument()
     expect(screen.getByText('Protein hit · +150 cal over')).toHaveClass('text-[#FF9800]')
     expect(screen.getAllByRole('button', { name: 'Clear' }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBeGreaterThan(0)
@@ -256,5 +263,31 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getByText('Chicken Breast')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Most Logged' }))
     expect(screen.getByText('White Rice')).toBeInTheDocument()
+  })
+
+  it('renders ConsistencyMatrixCard and MacroEqualizerCard with real summaries', () => {
+    render(
+      <div>
+        <ConsistencyMatrixCard
+          summaries={sampleSummaries}
+          proteinTarget={150}
+          referenceDate={REF_DATE}
+        />
+        <MacroEqualizerCard
+          summaries={sampleSummaries}
+          targets={{ calories: 2000, protein: 150 }}
+          referenceDate={REF_DATE}
+        />
+      </div>
+    )
+
+    expect(screen.getByText('CONSISTENCY STREAK')).toBeInTheDocument()
+    expect(screen.getByText('LAST 88 DAYS')).toBeInTheDocument()
+    expect(screen.getByText('2D STREAK')).toBeInTheDocument()
+    expect(screen.getByText('50% HIT RATE')).toBeInTheDocument()
+
+    expect(screen.getByText('7-DAY MACRO CADENCE')).toBeInTheDocument()
+    expect(screen.getByText('2/7 HIT')).toBeInTheDocument()
+    expect(screen.getByText('3/7 days logged')).toBeInTheDocument()
   })
 })

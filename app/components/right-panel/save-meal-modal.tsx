@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { BookmarkPlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PixelBowlIcon } from '@/app/components/pixel-icons'
 import { Input } from '@/components/ui/input'
 import {
   Dialog,
@@ -68,14 +68,17 @@ export function SaveMealModal({ selectedEntries, totals, onSaveMeal }: SaveMealM
         <Button
           type="button"
           variant="ghost"
-          className="h-10 w-full min-w-0 gap-1.5 whitespace-nowrap rounded-lg border-0 bg-white px-3 py-0 text-[13px] font-semibold leading-none text-foreground shadow-none ring-1 ring-inset ring-black/10 hover:bg-black/5 dark:bg-[#19191f] dark:ring-white/[0.08] dark:hover:bg-[#111116]">
-          <BookmarkPlus className="h-3.5 w-3.5 shrink-0" />
+          className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border border-black/10 bg-white px-3 py-0 text-[13px] font-semibold leading-none text-foreground shadow-none hover:bg-black/5 dark:border-white/[0.12] dark:bg-[#19191f] dark:hover:bg-[#111116]">
+          <PixelBowlIcon width={17} height={16} animated />
           Save Meal
         </Button>
       </DialogTrigger>
       <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Save as Meal</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <PixelBowlIcon width={18} height={17} animated />
+            Save as Meal
+          </DialogTitle>
           <DialogDescription>
             Save this combo so you can log all {selectedEntries.length}{' '}
             {selectedEntries.length === 1 ? 'item' : 'items'} in 1 tap later.

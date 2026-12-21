@@ -11,8 +11,8 @@ import { createClient } from '@/lib/supabase/server'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Nutrition Tracker',
-  description: 'Track daily calories, protein, carbs, and personalized nutrition goals.'
+  title: 'Gram — Nutrition & Macro Tracker',
+  description: 'Log calories, protein, and carbs in seconds.'
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

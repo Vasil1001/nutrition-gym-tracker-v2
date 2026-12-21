@@ -39,7 +39,7 @@ describe('useFoodSummaries', () => {
     useFoodSelectionStore.setState({ foodCounts: {}, hasHydrated: false })
   })
 
-  it('auto-seeds 6 demo summaries sorted newest-first for first-time anonymous guests only', async () => {
+  it('auto-seeds 77 demo summaries sorted newest-first for first-time anonymous guests only', async () => {
     const guestId = 'guest-summary-seed'
     const insertMock = vi.fn((rows: FoodSummary[]) => ({
       select: vi.fn().mockResolvedValue({ data: rows, error: null })
@@ -60,7 +60,7 @@ describe('useFoodSummaries', () => {
     })
 
     await waitFor(() => {
-      expect(result.current.summaries).toHaveLength(6)
+      expect(result.current.summaries).toHaveLength(77)
     })
 
     expect(insertMock).toHaveBeenCalledTimes(1)
@@ -299,5 +299,78 @@ describe('useFoodSummaries', () => {
       expect(toastErrorMock).toHaveBeenCalledWith('Failed to delete food summary')
     })
     expect(result.current.summaries).toEqual([existingPast])
+  })
+
+  it('auto-consolidates pre-existing duplicate same-day rows on fetch and persists cleanup', async () => {
+    const userId = 'user-consolidate-dupes'
+    localStorage.setItem(`summaries_seeded_${userId}`, 'true')
+
+    const now = new Date()
+    const earlier = new Date(now.getTime() - 60_000)
+    // Simulate Postgres timestamp without time zone (stripped Z)
+    const stripZ = (iso: string) => iso.replace(/Z$/, '')
+
+    let dbRows: FoodSummary[] = [
+      {
+        id: 'dupe-newest',
+        user_id: userId,
+        date: stripZ(now.toISOString()),
+        totalProtein: 31,
+        totalCalories: 165,
+        totalCarbs: 0,
+        foods: [{ food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 }]
+      },
+      {
+        id: 'dupe-older',
+        user_id: userId,
+        date: stripZ(earlier.toISOString()),
+        totalProtein: 1.1,
+        totalCalories: 89,
+        totalCarbs: 22.8,
+        foods: [{ food_id: 3, name: 'Banana', count: 1, protein: 1.1, calories: 89, carbs: 22.8 }]
+      }
+    ]
+
+    const updateSingleMock = vi.fn().mockResolvedValue({ data: { id: 'dupe-newest' }, error: null })
+    const updateMock = vi.fn((patch: Partial<FoodSummary>) => {
+      dbRows = dbRows.map((row) => (row.id === 'dupe-newest' ? { ...row, ...patch } : row))
+      return {
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({ single: updateSingleMock })
+          })
+        })
+      }
+    })
+    const deleteMock = vi.fn(() => ({
+      eq: vi.fn((_col: string, id: string) => ({
+        eq: vi.fn(async () => {
+          dbRows = dbRows.filter((row) => row.id !== id)
+          return { error: null }
+        })
+      }))
+    }))
+
+    fromMock.mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockImplementation(async () => ({ data: dbRows, error: null }))
+        })
+      }),
+      update: updateMock,
+      delete: deleteMock
+    }))
+
+    const { Wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
+      wrapper: Wrapper
+    })
+
+    await waitFor(() => expect(result.current.summaries).toHaveLength(1))
+    expect(result.current.summaries[0].id).toBe('dupe-newest')
+    expect(result.current.summaries[0].totalCalories).toBe(254)
+    expect(result.current.summaries[0].foods).toHaveLength(2)
+    expect(updateMock).toHaveBeenCalledTimes(1)
+    expect(deleteMock).toHaveBeenCalledTimes(1)
   })
 })

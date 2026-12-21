@@ -15,9 +15,10 @@ interface ProgressMetricsCardProps {
     protein: { current: number; target: number }
     carbs: { current: number; target: number }
   }
+  embedded?: boolean
 }
 
-interface DashboardSemiGaugeProps {
+export interface DashboardSemiGaugeProps {
   macroKey: MacroKey
   label: string
   current: number
@@ -25,16 +26,20 @@ interface DashboardSemiGaugeProps {
   unit: 'cal' | 'g'
   color: string
   accentColor: string
+  maxWidthClass?: string
+  hideLabel?: boolean
 }
 
-function DashboardSemiGauge({
+export function DashboardSemiGauge({
   macroKey,
   label,
   current,
   target,
   unit,
   color,
-  accentColor
+  accentColor,
+  maxWidthClass = 'max-w-[120px]',
+  hideLabel = false
 }: DashboardSemiGaugeProps) {
   const gradientId = useId()
   const percentage = target > 0 ? Math.min(100, Math.max(0, (current / target) * 100)) : 0
@@ -54,13 +59,15 @@ function DashboardSemiGauge({
 
   return (
     <div className="flex flex-col items-center">
-      <div className="mb-0.5">
-        <MacroTooltip macro={macroKey} showIcon>
-          <span className="text-xs font-semibold text-foreground xl:text-sm">{label}</span>
-        </MacroTooltip>
-      </div>
+      {!hideLabel && (
+        <div className="mb-0.5">
+          <MacroTooltip macro={macroKey} showIcon>
+            <span className="text-xs font-semibold text-foreground xl:text-sm">{label}</span>
+          </MacroTooltip>
+        </div>
+      )}
 
-      <div className="relative w-full max-w-[120px]">
+      <div className={`relative w-full ${maxWidthClass}`}>
         <svg viewBox="0 0 120 64" className="w-full overflow-visible">
           <defs>
             <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -137,7 +144,11 @@ function DashboardSemiGauge({
   )
 }
 
-export default function ProgressMetricsCard({ totals, targets }: ProgressMetricsCardProps) {
+export default function ProgressMetricsCard({
+  totals,
+  targets,
+  embedded = false
+}: ProgressMetricsCardProps) {
   const nutrients: {
     key: MacroKey
     label: string
@@ -150,24 +161,31 @@ export default function ProgressMetricsCard({ totals, targets }: ProgressMetrics
     { key: 'carbs', label: 'Carbs', unit: 'g', color: '#4CAF50', accentColor: '#34D399' }
   ]
 
+  const gauges = (
+    <div className="grid grid-cols-3 gap-2">
+      {nutrients.map(({ key, label, unit, color, accentColor }) => (
+        <DashboardSemiGauge
+          key={key}
+          macroKey={key}
+          label={label}
+          current={totals[key]}
+          target={targets[key].target}
+          unit={unit}
+          color={color}
+          accentColor={accentColor}
+          hideLabel={embedded}
+        />
+      ))}
+    </div>
+  )
+
+  if (embedded) {
+    return <div className="px-3 pb-3.5 pt-1">{gauges}</div>
+  }
+
   return (
     <Card>
-      <CardContent className="px-3 py-4">
-        <div className="grid grid-cols-3 gap-2">
-          {nutrients.map(({ key, label, unit, color, accentColor }) => (
-            <DashboardSemiGauge
-              key={key}
-              macroKey={key}
-              label={label}
-              current={totals[key]}
-              target={targets[key].target}
-              unit={unit}
-              color={color}
-              accentColor={accentColor}
-            />
-          ))}
-        </div>
-      </CardContent>
+      <CardContent className="px-3 py-4">{gauges}</CardContent>
     </Card>
   )
 }

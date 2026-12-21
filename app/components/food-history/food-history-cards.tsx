@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { ArrowRight, LayoutGrid, List, Search, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, List, Search, Trash2 } from 'lucide-react'
 import { FoodSummary } from '@/lib/types'
+import { parseSummaryDate } from '@/lib/food-summary-utils'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { cn } from '@/lib/utils'
@@ -28,6 +29,7 @@ import {
 } from '@/components/ui/table'
 import FoodSummaryCard from './food-summary-card'
 import SummaryModal from './summary-modal'
+import { ConsistencyMatrixCard } from './consistency-matrix-card'
 
 type HistoryFilter = 'all' | 'hit' | 'under'
 type HistoryView = 'cards' | 'list'
@@ -37,6 +39,8 @@ interface FoodHistoryCardsProps {
   onDeleteSummary: (summaryId: string) => void
   isLoading?: boolean
 }
+
+const PAGE_SIZE = 15
 
 export default function FoodHistoryCards({
   summaries,
@@ -49,6 +53,8 @@ export default function FoodHistoryCards({
   const [filter, setFilter] = useState<HistoryFilter>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [viewMode, setViewMode] = useState<HistoryView>('cards')
+  const [page, setPage] = useState(1)
+  const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null)
   const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null)
 
   const userTargets = {
@@ -67,13 +73,21 @@ export default function FoodHistoryCards({
       if (filter === 'under' && hit) return false
       if (!query) return true
 
-      const dateText = format(new Date(summary.date), 'MMMM dd, yyyy MMM dd yyyy').toLowerCase()
+      const dateText = format(
+        parseSummaryDate(summary.date),
+        'MMMM dd, yyyy MMM dd yyyy'
+      ).toLowerCase()
       if (dateText.includes(query)) return true
       return (summary.foods || []).some((food) => food.name.toLowerCase().includes(query))
     })
   }, [summaries, filter, searchTerm, userTargets.protein])
 
   const hasActiveFilters = filter !== 'all' || searchTerm.trim().length > 0
+  const totalPages = Math.max(1, Math.ceil(filteredSummaries.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const startIndex = (currentPage - 1) * PAGE_SIZE
+  const endIndex = Math.min(startIndex + PAGE_SIZE, filteredSummaries.length)
+  const paginatedSummaries = filteredSummaries.slice(startIndex, endIndex)
 
   const handleConfirmDelete = () => {
     if (deleteConfirmation) {
@@ -118,6 +132,17 @@ export default function FoodHistoryCards({
         </div>
       </div>
 
+      {/* 88-Day Consistency Streak Matrix (GitHub-style) */}
+      {(isLoading || summaries.length > 0) && (
+        <ConsistencyMatrixCard
+          summaries={summaries}
+          proteinTarget={userTargets.protein}
+          isLoading={isLoading}
+          highlightedDateKey={hoveredDateKey}
+          onSelectSummary={(summary) => setSelectedSummary(summary)}
+        />
+      )}
+
       {/* Filter, Search & View Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl bg-[#f4f4f5] p-2 dark:bg-[#2e3039]">
         <div className="flex flex-wrap items-center gap-2">
@@ -136,7 +161,10 @@ export default function FoodHistoryCards({
                 key={option.value}
                 type="button"
                 aria-pressed={filter === option.value}
-                onClick={() => setFilter(option.value)}
+                onClick={() => {
+                  setFilter(option.value)
+                  setPage(1)
+                }}
                 className={cn(
                   'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
                   filter === option.value
@@ -152,7 +180,10 @@ export default function FoodHistoryCards({
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value)
+                setPage(1)
+              }}
               placeholder="Search by food or date..."
               aria-label="Search food history"
               className="h-8 rounded-lg border-0 bg-white pl-8 text-xs shadow-none dark:bg-[#19191f]"
@@ -195,18 +226,33 @@ export default function FoodHistoryCards({
 
       {isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {Array.from({ length: 6 }).map((_, index) => (
+          {Array.from({ length: 10 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col items-center gap-3 rounded-xl bg-[#f4f4f5] p-4 dark:bg-[#2e3039]">
-              <div className="flex w-full items-center justify-between">
-                <div className="h-3.5 w-14 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              className="flex flex-col gap-3 rounded-xl bg-[#f4f4f5] p-3.5 dark:bg-[#2e3039]">
+              <div className="flex items-center justify-between">
+                <div className="h-3.5 w-20 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
                 <div className="h-4 w-4 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
               </div>
-              <div className="h-20 w-20 animate-pulse rounded-full border-[5px] border-black/10 dark:border-white/[0.08]" />
-              <div className="flex flex-col items-center gap-1.5">
-                <div className="h-3.5 w-16 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              <div className="space-y-2.5 rounded-lg bg-white p-2.5 dark:bg-[#19191f]">
+                {[78, 92, 65].map((pct, barIdx) => (
+                  <div key={barIdx} className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <div className="h-2.5 w-10 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
+                      <div className="h-2.5 w-12 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                    </div>
+                    <div className="h-1 w-full overflow-hidden rounded-[2px] bg-black/[0.06] dark:bg-white/[0.06]">
+                      <div
+                        className="h-full animate-pulse rounded-[2px] bg-black/10 dark:bg-white/10"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between">
                 <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+                <div className="h-3 w-16 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
               </div>
             </div>
           ))}
@@ -236,6 +282,7 @@ export default function FoodHistoryCards({
               onClick={() => {
                 setFilter('all')
                 setSearchTerm('')
+                setPage(1)
               }}>
               Clear filters
             </Button>
@@ -245,79 +292,189 @@ export default function FoodHistoryCards({
         <div
           data-save-target="history-grid"
           className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filteredSummaries.map((summary) => (
-            <FoodSummaryCard
-              key={summary.id}
-              summary={summary}
-              userTargets={userTargets}
-              isSelected={summary.id === selectedSummary?.id}
-              onClick={() => setSelectedSummary(summary)}
-              onDelete={onDeleteSummary}
-            />
-          ))}
+          {paginatedSummaries.map((summary) => {
+            const summaryDateKey = format(parseSummaryDate(summary.date), 'yyyy-MM-dd')
+            return (
+              <FoodSummaryCard
+                key={summary.id}
+                summary={summary}
+                userTargets={userTargets}
+                isSelected={summary.id === selectedSummary?.id}
+                onClick={() => setSelectedSummary(summary)}
+                onDelete={onDeleteSummary}
+                onHoverChange={(hovering) =>
+                  setHoveredDateKey(hovering ? summaryDateKey : null)
+                }
+              />
+            )
+          })}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-black/10 bg-white dark:border-white/10 dark:bg-[#19191f]">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead className="hidden sm:table-cell">Items</TableHead>
-                <TableHead className="text-right">Calories</TableHead>
-                <TableHead className="text-right">Protein</TableHead>
-                <TableHead className="text-right">Carbs</TableHead>
-                <TableHead className="w-12" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredSummaries.map((summary) => {
-                const hit = isProteinTargetHit(summary.totalProtein)
-                return (
-                  <TableRow
-                    key={summary.id}
-                    onClick={() => setSelectedSummary(summary)}
-                    className={cn(
-                      'cursor-pointer transition-colors hover:bg-black/[0.03] dark:hover:bg-[#2e3039]/70',
-                      hit && 'bg-blue-500/5'
-                    )}>
-                    <TableCell className="font-medium">
-                      {format(new Date(summary.date), 'MMM dd, yyyy')}
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {summary.foods?.length || 0} items
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {Math.round(summary.totalCalories)} cal
-                    </TableCell>
-                    <TableCell
+        <div className="overflow-hidden rounded-xl border border-black/5 bg-[#f4f4f5] p-2 dark:border-transparent dark:bg-[#2e3039]">
+          <div className="overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-black/10 hover:bg-transparent dark:border-white/10">
+                  <TableHead className="h-9 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Date
+                  </TableHead>
+                  <TableHead className="hidden h-9 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground sm:table-cell">
+                    Items
+                  </TableHead>
+                  <TableHead className="h-9 text-right font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Calories
+                  </TableHead>
+                  <TableHead className="h-9 text-right font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Protein
+                  </TableHead>
+                  <TableHead className="h-9 text-right font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                    Carbs
+                  </TableHead>
+                  <TableHead className="h-9 w-12" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedSummaries.map((summary) => {
+                  const hit = isProteinTargetHit(summary.totalProtein)
+                  const summaryDateKey = format(parseSummaryDate(summary.date), 'yyyy-MM-dd')
+                  const calPct =
+                    userTargets.calories > 0
+                      ? Math.min(100, Math.round((summary.totalCalories / userTargets.calories) * 100))
+                      : 0
+                  const proPct =
+                    userTargets.protein > 0
+                      ? Math.min(100, Math.round((summary.totalProtein / userTargets.protein) * 100))
+                      : 0
+                  const carbPct =
+                    userTargets.carbs > 0
+                      ? Math.min(100, Math.round(((summary.totalCarbs || 0) / userTargets.carbs) * 100))
+                      : 0
+                  return (
+                    <TableRow
+                      key={summary.id}
+                      onClick={() => setSelectedSummary(summary)}
+                      onMouseEnter={() => setHoveredDateKey(summaryDateKey)}
+                      onMouseLeave={() => setHoveredDateKey(null)}
                       className={cn(
-                        'text-right tabular-nums',
-                        hit ? 'font-semibold text-blue-500' : ''
+                        'group cursor-pointer border-b border-black/[0.06] transition-colors last:border-b-0 hover:bg-[#f4f4f5] dark:border-white/[0.06] dark:hover:bg-[#2e3039]/80',
+                        hit && 'bg-emerald-500/[0.03] dark:bg-[#84E83B]/[0.03]'
                       )}>
-                      {Number(summary.totalProtein).toFixed(0)}g
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {Math.round(summary.totalCarbs || 0)}g
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label={`Delete ${format(new Date(summary.date), 'MMM dd, yyyy')}`}
-                        className="h-7 w-7 p-0 hover:bg-destructive/10 hover:text-destructive"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setDeleteConfirmation(summary.id)
-                        }}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+                      <TableCell className="py-2.5 font-mono text-xs font-semibold text-foreground">
+                        <div className="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              'h-4 w-0.5 shrink-0 rounded-full',
+                              hit ? 'bg-emerald-500 dark:bg-[#84E83B]' : 'bg-transparent'
+                            )}
+                          />
+                          <span>{format(parseSummaryDate(summary.date), 'MMM dd, yyyy')}</span>
+                          {hit && (
+                            <span className="hidden rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-emerald-600 dark:text-[#84E83B] sm:inline-block">
+                              HIT
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden py-2.5 font-mono text-xs tabular-nums text-muted-foreground sm:table-cell">
+                        {summary.foods?.length || 0} items
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right font-mono text-xs tabular-nums">
+                        <div className="ml-auto flex w-24 flex-col items-end gap-1">
+                          <span className="font-semibold text-foreground">
+                            {Math.round(summary.totalCalories)} cal
+                          </span>
+                          <span className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-white/10">
+                            <span
+                              className="block h-full rounded-[2px] bg-[#FF9800]"
+                              style={{ width: `${calPct}%` }}
+                            />
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right font-mono text-xs tabular-nums">
+                        <div className="ml-auto flex w-20 flex-col items-end gap-1">
+                          <span
+                            className={cn(
+                              'font-semibold',
+                              hit ? 'text-sky-600 dark:text-[#38BDF8]' : 'text-foreground'
+                            )}>
+                            {Number(summary.totalProtein).toFixed(0)}g
+                          </span>
+                          <span className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-white/10">
+                            <span
+                              className="block h-full rounded-[2px] bg-[#38BDF8]"
+                              style={{ width: `${proPct}%` }}
+                            />
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right font-mono text-xs tabular-nums">
+                        <div className="ml-auto flex w-20 flex-col items-end gap-1">
+                          <span className="text-foreground">
+                            {Math.round(summary.totalCarbs || 0)}g
+                          </span>
+                          <span className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-white/10">
+                            <span
+                              className="block h-full rounded-[2px] bg-emerald-500 dark:bg-[#84E83B]"
+                              style={{ width: `${carbPct}%` }}
+                            />
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-2.5 text-right">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Delete ${format(parseSummaryDate(summary.date), 'MMM dd, yyyy')}`}
+                          className="h-7 w-7 p-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setDeleteConfirmation(summary.id)
+                          }}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      {!isLoading && filteredSummaries.length > PAGE_SIZE && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f4f4f5] px-3 py-2 text-xs text-muted-foreground dark:bg-[#2e3039]">
+          <span className="tabular-nums">
+            Showing {startIndex + 1}–{endIndex} of {filteredSummaries.length} days
+          </span>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="h-7 gap-1 border-0 bg-white px-2.5 text-xs hover:bg-black/5 dark:bg-[#19191f] dark:hover:bg-[#343742]">
+              <ChevronLeft className="h-3.5 w-3.5" />
+              Prev
+            </Button>
+            <span className="min-w-[78px] text-center font-mono text-[11px] tabular-nums text-foreground">
+              Page {currentPage} / {totalPages}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="h-7 gap-1 border-0 bg-white px-2.5 text-xs hover:bg-black/5 dark:bg-[#19191f] dark:hover:bg-[#343742]">
+              Next
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
         </div>
       )}
 

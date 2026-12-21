@@ -1,5 +1,99 @@
+import { format, isSameDay } from 'date-fns'
 import { getFoodKey, roundPortionCount } from '@/lib/portion-utils'
-import type { Food, FoodItem } from '@/lib/types'
+import type { Food, FoodItem, FoodSummary } from '@/lib/types'
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const NAIVE_TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/
+
+/**
+ * Safely parses a FoodSummary date string across PostgreSQL `timestamptz`,
+ * `timestamp without time zone` (which strips trailing `Z`), and `date` columns.
+ */
+export function parseSummaryDate(value: string | Date): Date {
+  if (value instanceof Date) return value
+  const trimmed = value.trim()
+
+  if (DATE_ONLY_PATTERN.test(trimmed)) {
+    const [year, month, day] = trimmed.split('-').map(Number)
+    return new Date(year, month - 1, day, 12, 0, 0, 0)
+  }
+
+  if (NAIVE_TIMESTAMP_PATTERN.test(trimmed)) {
+    return new Date(`${trimmed.replace(' ', 'T')}Z`)
+  }
+
+  return new Date(trimmed)
+}
+
+export function isSameSummaryDay(dateA: string | Date, dateB: string | Date): boolean {
+  return isSameDay(parseSummaryDate(dateA), parseSummaryDate(dateB))
+}
+
+export function getSummaryDayKey(value: string | Date): string {
+  const parsed = parseSummaryDate(value)
+  return Number.isNaN(parsed.getTime()) ? String(value) : format(parsed, 'yyyy-MM-dd')
+}
+
+export interface SameDayConsolidation {
+  merged: FoodSummary
+  duplicateIds: string[]
+}
+
+/**
+ * Collapses any duplicate summaries that fall on the same local calendar day
+ * into a single canonical summary (newest row ID) with merged foods and totals.
+ */
+export function consolidateSameDaySummaries(summaries: FoodSummary[]): {
+  consolidated: FoodSummary[]
+  merges: SameDayConsolidation[]
+} {
+  const sorted = [...summaries].sort(
+    (a, b) => parseSummaryDate(b.date).getTime() - parseSummaryDate(a.date).getTime()
+  )
+
+  const groups = new Map<string, FoodSummary[]>()
+  for (const summary of sorted) {
+    const dayKey = getSummaryDayKey(summary.date)
+    const bucket = groups.get(dayKey)
+    if (bucket) {
+      bucket.push(summary)
+    } else {
+      groups.set(dayKey, [summary])
+    }
+  }
+
+  const consolidated: FoodSummary[] = []
+  const merges: SameDayConsolidation[] = []
+
+  for (const bucket of Array.from(groups.values())) {
+    if (bucket.length === 1) {
+      consolidated.push(bucket[0])
+      continue
+    }
+
+    // bucket[0] is newest; merge oldest -> newest so latest food naming wins
+    const [primary, ...duplicates] = bucket
+    let combinedFoods: FoodItem[] = []
+    for (let i = bucket.length - 1; i >= 0; i -= 1) {
+      combinedFoods = mergeFoodItems(combinedFoods, bucket[i].foods || [])
+    }
+
+    const totals = summarizeItems(combinedFoods)
+    const merged: FoodSummary = {
+      ...primary,
+      ...totals,
+      foods: combinedFoods
+    }
+
+    consolidated.push(merged)
+    merges.push({
+      merged,
+      duplicateIds: duplicates.map((item) => item.id)
+    })
+  }
+
+  return { consolidated, merges }
+}
 
 export function buildSelectedItems(foods: Food[], foodCounts: Record<string, number>): FoodItem[] {
   const foodByKey = new Map<string, Food>()

@@ -28,6 +28,47 @@ export interface HeatmapCell {
   status: AdherenceStatus
 }
 
+export interface ConsistencyMatrixCell {
+  dateKey: string
+  date: Date
+  shortDate: string
+  weekdayLabel: string
+  summary: FoodSummary | null
+  protein: number
+  calories: number
+  carbs: number
+  proteinPct: number
+  level: 0 | 1 | 2 | 3 | 4
+}
+
+export interface ConsistencyMatrixResult {
+  cells: ConsistencyMatrixCell[]
+  hitCount: number
+  loggedCount: number
+  totalDays: number
+  hitRatePct: number
+}
+
+export interface MacroEqualizerDay {
+  dateKey: string
+  dayLabel: string
+  shortDate: string
+  isToday: boolean
+  logged: boolean
+  protein: number
+  calories: number
+  carbs: number
+  segments: number
+  hit: boolean
+  summary: FoodSummary | null
+}
+
+export interface MacroEqualizerResult {
+  days: MacroEqualizerDay[]
+  hitCount: number
+  loggedCount: number
+}
+
 export interface AdherenceHeatmapResult {
   cells: HeatmapCell[]
   hitCount: number
@@ -315,6 +356,143 @@ export function buildAdherenceHeatmap(
     loggedCount,
     totalDays: days
   }
+}
+
+export function buildConsistencyMatrix(
+  summaries: FoodSummary[],
+  proteinTarget: number,
+  days = 88,
+  referenceDate: Date = new Date()
+): ConsistencyMatrixResult {
+  const target = Math.max(0, Number(proteinTarget || 0))
+  const byDay = aggregateByDay(summaries)
+  const todayStart = startOfDay(referenceDate)
+
+  const cells: ConsistencyMatrixCell[] = []
+  let hitCount = 0
+  let loggedCount = 0
+
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const date = subDays(todayStart, offset)
+    const dateKey = toDayKey(date)
+    const entry = byDay.get(dateKey)
+
+    if (!entry) {
+      cells.push({
+        dateKey,
+        date,
+        shortDate: format(date, 'MMM d'),
+        weekdayLabel: format(date, 'EEE'),
+        summary: null,
+        protein: 0,
+        calories: 0,
+        carbs: 0,
+        proteinPct: 0,
+        level: 0
+      })
+      continue
+    }
+
+    loggedCount += 1
+    const proteinPct = target > 0 ? Math.round((entry.protein / target) * 100) : 100
+    let level: 0 | 1 | 2 | 3 | 4 = 1
+    if (target <= 0 || entry.protein >= target) {
+      level = 4
+      hitCount += 1
+    } else if (proteinPct >= 80) {
+      level = 3
+    } else if (proteinPct >= 50) {
+      level = 2
+    } else {
+      level = 1
+    }
+
+    cells.push({
+      dateKey,
+      date,
+      shortDate: format(date, 'MMM d'),
+      weekdayLabel: format(date, 'EEE'),
+      summary: entry.summary,
+      protein: Number(entry.protein.toFixed(1)),
+      calories: Math.round(entry.calories),
+      carbs: Number(entry.carbs.toFixed(1)),
+      proteinPct,
+      level
+    })
+  }
+
+  return {
+    cells,
+    hitCount,
+    loggedCount,
+    totalDays: days,
+    hitRatePct: loggedCount > 0 ? Math.round((hitCount / loggedCount) * 100) : 0
+  }
+}
+
+export function buildMacroEqualizerDays(
+  summaries: FoodSummary[],
+  targets: { calories: number; protein: number },
+  daysCount = 7,
+  referenceDate: Date = new Date()
+): MacroEqualizerResult {
+  const proteinTarget = Math.max(0, Number(targets.protein || 0))
+  const calorieTarget = Math.max(0, Number(targets.calories || 0))
+  const byDay = aggregateByDay(summaries)
+  const todayStart = startOfDay(referenceDate)
+
+  const days: MacroEqualizerDay[] = []
+  let hitCount = 0
+  let loggedCount = 0
+
+  for (let offset = daysCount - 1; offset >= 0; offset -= 1) {
+    const date = subDays(todayStart, offset)
+    const dateKey = toDayKey(date)
+    const entry = byDay.get(dateKey)
+    const isToday = offset === 0
+
+    if (!entry) {
+      days.push({
+        dateKey,
+        dayLabel: isToday ? 'TDY' : format(date, 'EEE').toUpperCase(),
+        shortDate: format(date, 'MMM d'),
+        isToday,
+        logged: false,
+        protein: 0,
+        calories: 0,
+        carbs: 0,
+        segments: 0,
+        hit: false,
+        summary: null
+      })
+      continue
+    }
+
+    loggedCount += 1
+    const hit = proteinTarget > 0 && entry.protein >= proteinTarget
+    if (hit) hitCount += 1
+
+    const proRatio = proteinTarget > 0 ? entry.protein / proteinTarget : 0
+    const calRatio = calorieTarget > 0 ? entry.calories / calorieTarget : proRatio
+    const blended = Math.min(1, Math.max(0, proteinTarget > 0 ? proRatio * 0.7 + Math.min(calRatio, 1) * 0.3 : calRatio))
+    const segments = Math.max(1, Math.min(6, Math.round(blended * 6)))
+
+    days.push({
+      dateKey,
+      dayLabel: isToday ? 'TDY' : format(date, 'EEE').toUpperCase(),
+      shortDate: format(date, 'MMM d'),
+      isToday,
+      logged: true,
+      protein: Number(entry.protein.toFixed(1)),
+      calories: Math.round(entry.calories),
+      carbs: Number(entry.carbs.toFixed(1)),
+      segments,
+      hit,
+      summary: entry.summary
+    })
+  }
+
+  return { days, hitCount, loggedCount }
 }
 
 function summarizeWindow(

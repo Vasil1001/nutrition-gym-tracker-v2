@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { CheckCircle2, ChevronDown, Plus, Utensils } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Plus } from 'lucide-react'
+import { PixelSparkleIcon } from '@/app/components/pixel-icons'
 import { buildRemainingMacroCoach } from '@/lib/nutrition-analytics'
 import { formatHumanPortion, getFoodKey } from '@/lib/portion-utils'
 import type { Food } from '@/lib/types'
@@ -74,7 +75,7 @@ export function RemainingMacroCoach({
         aria-controls="remaining-macro-coach-panel"
         className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-black/[0.03] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-white/[0.03]">
         <div className="flex min-w-0 items-center gap-1.5">
-          <Utensils className="h-3.5 w-3.5 shrink-0 text-primary" />
+          <PixelSparkleIcon width={13} height={13} className="animate-gram-sparkle" />
           <span className="truncate text-xs font-semibold text-foreground">
             What fits right now?
           </span>
@@ -90,7 +91,7 @@ export function RemainingMacroCoach({
                   ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
                   : coach.status === 'over_calories'
                     ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
-                    : 'bg-white text-muted-foreground dark:bg-[#19191f]'
+                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
             )}>
             {summaryBadge}
           </span>

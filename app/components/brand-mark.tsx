@@ -1,47 +1,50 @@
 import { cn } from '@/lib/utils'
+import { PixelBoltIcon, PixelFlameIcon } from './pixel-icons'
+
+export { PixelBoltIcon, PixelFlameIcon }
 
 interface BrandMarkProps {
   className?: string
   showLabel?: boolean
   label?: string
+  iconClassName?: string
+  labelClassName?: string
 }
 
 export function BrandMark({
   className,
   showLabel = true,
-  label = 'Nutrition Tracker'
+  label = 'Gram',
+  iconClassName,
+  labelClassName
 }: BrandMarkProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-black/10 bg-zinc-950 shadow-inner dark:border-white/15 dark:bg-white/[0.06]">
+    <span className={cn('group/brand inline-flex items-center gap-2', className)}>
+      <span className="relative inline-flex items-center justify-center">
+        <PixelBoltIcon
+          className={cn(
+            'transition-all duration-200 group-hover/brand:-translate-y-0.5 group-hover/brand:scale-110 group-hover/brand:drop-shadow-[0_0_8px_rgba(132,232,59,0.55)]',
+            iconClassName
+          )}
+        />
         <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
+          width={8}
+          height={8}
+          viewBox="0 0 5 5"
           aria-hidden="true"
-          className="text-white">
-          {/* Outer semi-circle track */}
-          <path
-            d="M4 16.5A8 8 0 0 1 20 16.5"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          {/* Active progress arc */}
-          <path
-            d="M4 16.5A8 8 0 0 1 17.5 10.6"
-            stroke="#22c55e"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-          {/* Inner protein accent dot */}
-          <circle cx="12" cy="16.5" r="2" fill="#38bdf8" />
+          style={{ shapeRendering: 'crispEdges' }}
+          className="pointer-events-none absolute -right-1.5 -top-1 scale-50 opacity-0 transition-all duration-200 group-hover/brand:scale-100 group-hover/brand:opacity-100">
+          <rect x="2" y="0" width="1" height="5" fill="#84E83B" />
+          <rect x="0" y="2" width="5" height="1" fill="#FFB000" />
+          <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
         </svg>
       </span>
       {showLabel && (
-        <span className="text-sm font-semibold tracking-tight text-white sm:text-base">
+        <span
+          className={cn(
+            'text-sm font-semibold tracking-tight text-foreground transition-colors duration-200 group-hover/brand:text-emerald-600 dark:group-hover/brand:text-[#84E83B] sm:text-base',
+            labelClassName
+          )}>
           {label}
         </span>
       )}
