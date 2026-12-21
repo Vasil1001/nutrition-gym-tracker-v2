@@ -14,20 +14,25 @@ describe('guest-demo-seed', () => {
     expect(Number.isInteger(targets.weightKg)).toBe(true)
   })
 
-  it('builds 6 realistic past days with a mix of days hitting and missing the protein target', () => {
+  it('seeds ~88 days of realistic history with gaps plus under-, on-target, and over-eating days', () => {
     const targets = buildGuestDemoTargets()
     const now = new Date('2026-12-16T12:00:00Z')
     const summaries = buildGuestDemoSummaries('guest-user-123', now)
 
-    expect(summaries).toHaveLength(6)
+    expect(summaries.length).toBeGreaterThanOrEqual(65)
+    expect(summaries.length).toBeLessThan(88)
     expect(summaries.every((s) => s.user_id === 'guest-user-123')).toBe(true)
     expect(summaries.every((s) => s.foods.length >= 5)).toBe(true)
     expect(summaries.every((s) => new Date(s.date).getTime() < now.getTime())).toBe(true)
 
     const hitDays = summaries.filter((s) => s.totalProtein >= targets.protein.target)
     const missDays = summaries.filter((s) => s.totalProtein < targets.protein.target)
+    const overCalDays = summaries.filter((s) => s.totalCalories > targets.calories.target)
+    const underCalDays = summaries.filter((s) => s.totalCalories < targets.calories.target - 300)
 
-    expect(hitDays.length).toBeGreaterThanOrEqual(3)
-    expect(missDays.length).toBeGreaterThanOrEqual(1)
+    expect(hitDays.length).toBeGreaterThanOrEqual(25)
+    expect(missDays.length).toBeGreaterThanOrEqual(15)
+    expect(overCalDays.length).toBeGreaterThanOrEqual(10)
+    expect(underCalDays.length).toBeGreaterThanOrEqual(10)
   })
 })

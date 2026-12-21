@@ -41,6 +41,8 @@ import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import { AdherenceHeatmapCard } from '@/app/components/trends/adherence-heatmap-card'
 import { WeeklyComparisonCard } from '@/app/components/trends/weekly-comparison-card'
 import { TopFoodsBreakdownCard } from '@/app/components/trends/top-foods-breakdown-card'
+import { ConsistencyMatrixCard } from '@/app/components/food-history/consistency-matrix-card'
+import { MacroEqualizerCard } from '@/app/components/trends/macro-equalizer-card'
 
 const REF_DATE = new Date(2026, 11, 20, 14, 0, 0)
 
@@ -261,5 +263,31 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getByText('Chicken Breast')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Most Logged' }))
     expect(screen.getByText('White Rice')).toBeInTheDocument()
+  })
+
+  it('renders ConsistencyMatrixCard and MacroEqualizerCard with real summaries', () => {
+    render(
+      <div>
+        <ConsistencyMatrixCard
+          summaries={sampleSummaries}
+          proteinTarget={150}
+          referenceDate={REF_DATE}
+        />
+        <MacroEqualizerCard
+          summaries={sampleSummaries}
+          targets={{ calories: 2000, protein: 150 }}
+          referenceDate={REF_DATE}
+        />
+      </div>
+    )
+
+    expect(screen.getByText('CONSISTENCY STREAK')).toBeInTheDocument()
+    expect(screen.getByText('LAST 88 DAYS')).toBeInTheDocument()
+    expect(screen.getByText('2D STREAK')).toBeInTheDocument()
+    expect(screen.getByText('50% HIT RATE')).toBeInTheDocument()
+
+    expect(screen.getByText('7-DAY MACRO CADENCE')).toBeInTheDocument()
+    expect(screen.getByText('2/7 HIT')).toBeInTheDocument()
+    expect(screen.getByText('3/7 days logged')).toBeInTheDocument()
   })
 })

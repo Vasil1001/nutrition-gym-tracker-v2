@@ -2,6 +2,8 @@ import { subDays } from 'date-fns'
 import { describe, expect, it } from 'vitest'
 import {
   buildAdherenceHeatmap,
+  buildConsistencyMatrix,
+  buildMacroEqualizerDays,
   buildRemainingMacroCoach,
   buildTopFoodsBreakdown,
   buildWeeklyComparison,
@@ -301,6 +303,100 @@ describe('nutrition-analytics', () => {
         new Set(['3'])
       )
       expect(resultWithShakeLogged.suggestions[0].food.name).toBe('Chicken Breast')
+    })
+  })
+
+  describe('buildConsistencyMatrix', () => {
+    it('returns 88 cells with green intensity levels and hit rate over logged days', () => {
+      const ref = new Date(2026, 11, 20, 12, 0, 0)
+      const summaries: FoodSummary[] = [
+        {
+          id: '1',
+          user_id: 'u1',
+          date: ref.toISOString(),
+          totalProtein: 160,
+          totalCalories: 2100,
+          totalCarbs: 220,
+          foods: []
+        },
+        {
+          id: '2',
+          user_id: 'u1',
+          date: new Date(2026, 11, 19, 12, 0, 0).toISOString(),
+          totalProtein: 125,
+          totalCalories: 1900,
+          totalCarbs: 200,
+          foods: []
+        },
+        {
+          id: '3',
+          user_id: 'u1',
+          date: new Date(2026, 11, 18, 12, 0, 0).toISOString(),
+          totalProtein: 80,
+          totalCalories: 1500,
+          totalCarbs: 150,
+          foods: []
+        },
+        {
+          id: '4',
+          user_id: 'u1',
+          date: new Date(2026, 11, 17, 12, 0, 0).toISOString(),
+          totalProtein: 40,
+          totalCalories: 900,
+          totalCarbs: 100,
+          foods: []
+        }
+      ]
+
+      const result = buildConsistencyMatrix(summaries, 150, 88, ref)
+      expect(result.cells).toHaveLength(88)
+      expect(result.loggedCount).toBe(4)
+      expect(result.hitCount).toBe(1)
+      expect(result.hitRatePct).toBe(25)
+      expect(result.cells[87].level).toBe(4)
+      expect(result.cells[86].level).toBe(3)
+      expect(result.cells[85].level).toBe(2)
+      expect(result.cells[84].level).toBe(1)
+      expect(result.cells[0].level).toBe(0)
+    })
+  })
+
+  describe('buildMacroEqualizerDays', () => {
+    it('returns 7 days ending with TDY, scaling segments and marking hit days', () => {
+      const ref = new Date(2026, 11, 20, 12, 0, 0)
+      const summaries: FoodSummary[] = [
+        {
+          id: '1',
+          user_id: 'u1',
+          date: ref.toISOString(),
+          totalProtein: 160,
+          totalCalories: 2000,
+          totalCarbs: 210,
+          foods: []
+        },
+        {
+          id: '2',
+          user_id: 'u1',
+          date: new Date(2026, 11, 18, 12, 0, 0).toISOString(),
+          totalProtein: 75,
+          totalCalories: 1000,
+          totalCarbs: 120,
+          foods: []
+        }
+      ]
+
+      const result = buildMacroEqualizerDays(summaries, { calories: 2000, protein: 150 }, 7, ref)
+      expect(result.days).toHaveLength(7)
+      expect(result.days[6].dayLabel).toBe('TDY')
+      expect(result.days[6].hit).toBe(true)
+      expect(result.days[6].segments).toBe(6)
+      expect(result.days[5].logged).toBe(false)
+      expect(result.days[5].segments).toBe(0)
+      expect(result.days[4].logged).toBe(true)
+      expect(result.days[4].hit).toBe(false)
+      expect(result.days[4].segments).toBe(3)
+      expect(result.hitCount).toBe(1)
+      expect(result.loggedCount).toBe(2)
     })
   })
 })
