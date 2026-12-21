@@ -12,7 +12,7 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(page.getByRole('link', { name: /Sign up/i })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Product preview' })).toBeVisible()
 
-    // Click Try Live Demo -> anonymous Supabase sign-in + auto-seeded foods, targets, and 6-day history
+    // Click Try Live Demo -> anonymous Supabase sign-in + auto-seeded foods, targets, and 77-day history
     await page.getByRole('button', { name: /Try Live Demo/i }).click()
 
     await expect(page.getByText('DEMO MODE').first()).toBeVisible()
@@ -29,7 +29,7 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(page.getByText('24.1 · Normal weight')).toBeVisible()
 
     // Today route stays focused on daily logging with inline navbar HIT stat + 4-block KPI row
-    await expect(page.getByText(/\d+\/6 HIT/i)).toBeVisible()
+    await expect(page.getByText(/\d+\/7 HIT/i)).toBeVisible()
     await expect(page.getByText('01 / CALORIES')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Food History' })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Nutrition Trends' })).toHaveCount(0)
@@ -39,19 +39,19 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await primaryNav.getByRole('link', { name: 'History' }).click()
     await expect(page).toHaveURL(/\/history$/)
     await expect(page.getByRole('heading', { name: 'Food History' })).toBeVisible()
-    await expect(page.getByText('6 days')).toBeVisible()
+    await expect(page.getByText('77 days', { exact: true })).toBeVisible()
 
-    // Navigate to dedicated /trends route via navbar (now hosts the 6d avg protein pill!)
+    // Navigate to dedicated /trends route via navbar (now hosts the 7d avg protein pill!)
     await primaryNav.getByRole('link', { name: 'Trends' }).click()
     await expect(page).toHaveURL(/\/trends$/)
     await expect(page.getByRole('heading', { name: 'Nutrition Trends' })).toBeVisible()
-    await expect(page.getByText(/6d avg/i)).toBeVisible()
+    await expect(page.getByText(/7d avg/i)).toBeVisible()
     await expect(page.getByText('Protein Consistency (28d)')).toBeVisible()
     await expect(page.getByText('This Week vs Prior Week')).toBeVisible()
     await expect(page.getByText('Top Foods & Protein Sources')).toBeVisible()
 
     // Anonymous guests are allowed to navigate to /register to upgrade their account
-    await page.getByRole('link', { name: 'Create account →' }).first().click()
+    await page.getByRole('link', { name: /Create account/i }).first().click()
     await expect(page).toHaveURL(/\/register$/)
     await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible()
   })
