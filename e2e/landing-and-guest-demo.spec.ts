@@ -6,7 +6,7 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: /Every gram, dialed in\./i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Every gram, locked in\./i })).toBeVisible()
     await expect(page.getByRole('button', { name: /Try Live Demo/i })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
     await expect(page.getByRole('link', { name: /Sign up/i })).toBeVisible()

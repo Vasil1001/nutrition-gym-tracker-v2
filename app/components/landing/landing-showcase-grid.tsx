@@ -1,5 +1,7 @@
 'use client'
 
+import { PixelFlameIcon } from '@/app/components/brand-mark'
+
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'TDY'] as const
 const PROTEIN_SERIES = [162, 144, 158, 166, 151, 170, 148] as const
 const EQUALIZER_ROWS = [5, 3, 5, 6, 4, 6, 5] as const
@@ -312,9 +314,12 @@ export function LandingShowcaseGrid() {
             <div className="flex items-center justify-between font-mono text-xs">
               <span className="text-zinc-400">02 / CONSISTENCY STREAK</span>
               <div className="flex items-center gap-2">
-                <span className="text-[#84E83B]">12D STREAK</span>
+                <span className="inline-flex items-center gap-1.5 text-[#FFB000]">
+                  <PixelFlameIcon className="animate-gram-flame" width={11} height={13} />
+                  <span>12D STREAK</span>
+                </span>
                 <span className="text-zinc-600">·</span>
-                <span className="text-zinc-400">89% HIT RATE</span>
+                <span className="text-[#84E83B]">89% HIT RATE</span>
               </div>
             </div>
 

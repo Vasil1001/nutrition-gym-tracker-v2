@@ -94,7 +94,7 @@ test.describe('Authentication, Middleware Routing & Cross-User Isolation', () =>
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('menuitem', { name: 'Logout' }).click()
 
-    await expect(page.getByRole('heading', { name: /Every gram, dialed in\./i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Every gram, locked in\./i })).toBeVisible()
 
     // Register User B -> must start completely clean with no leaked food selection from User A
     await page.getByRole('link', { name: /Sign up/i }).click()

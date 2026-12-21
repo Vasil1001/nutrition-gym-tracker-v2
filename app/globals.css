@@ -152,8 +152,26 @@
     }
   }
 
+  @keyframes gram-flame-flicker {
+    0%,
+    100% {
+      transform: scaleY(1) scaleX(1) translateY(0);
+    }
+    33% {
+      transform: scaleY(1.07) scaleX(0.95) translateY(-1px);
+    }
+    66% {
+      transform: scaleY(0.95) scaleX(1.04) translateY(0.5px);
+    }
+  }
+
   .animate-gram-bolt {
     animation: gram-bolt-pulse 1.9s ease-in-out infinite;
+  }
+
+  .animate-gram-flame {
+    animation: gram-flame-flicker 1.15s steps(2, end) infinite;
+    transform-origin: bottom center;
   }
 
   .animate-gram-eq {
@@ -167,6 +185,7 @@
   @media (prefers-reduced-motion: reduce) {
     .animate-history-card-arrive,
     .animate-gram-bolt,
+    .animate-gram-flame,
     .animate-gram-eq,
     .animate-gram-badge {
       animation: none;

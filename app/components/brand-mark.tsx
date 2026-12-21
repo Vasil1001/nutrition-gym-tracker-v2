@@ -35,6 +35,35 @@ export function PixelBoltIcon({
   )
 }
 
+export function PixelFlameIcon({
+  className,
+  width = 13,
+  height = 14
+}: {
+  className?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox="0 0 10 11"
+      aria-hidden="true"
+      style={{ shapeRendering: 'crispEdges' }}
+      className={cn('shrink-0', className)}>
+      <rect x="4" y="0" width="2" height="2" fill="#FFB000" />
+      <rect x="3" y="2" width="4" height="2" fill="#FF7A00" />
+      <rect x="2" y="4" width="6" height="4" fill="#FA4B21" />
+      <rect x="3" y="8" width="4" height="2" fill="#FA4B21" />
+      <rect x="4" y="5" width="2" height="4" fill="#FFB000" />
+      <rect x="4" y="8" width="2" height="2" fill="#FFF3B0" />
+      <rect x="1" y="5" width="1" height="2" fill="#FF7A00" />
+      <rect x="8" y="6" width="1" height="2" fill="#FF7A00" />
+    </svg>
+  )
+}
+
 export function BrandMark({
   className,
   showLabel = true,

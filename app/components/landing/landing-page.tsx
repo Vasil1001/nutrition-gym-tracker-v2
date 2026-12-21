@@ -76,7 +76,8 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section (Vertical rails align to navbar dividers & stop cleanly at 1-Click Log hairline) */}
-      <div className="relative mx-auto flex min-h-[470px] max-w-[1360px] flex-col items-center justify-between overflow-hidden px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
+      <div className="relative overflow-hidden">
+        <div className="relative mx-auto flex min-h-[470px] max-w-[1360px] flex-col items-center justify-between px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-[152px] z-10 hidden w-px bg-white/[0.09] md:block"
@@ -86,20 +87,43 @@ export function LandingPage() {
             className="pointer-events-none absolute inset-y-0 right-[144px] z-10 hidden w-px bg-white/[0.09] md:block"
           />
 
-          <svg
+          {/* Top-left orange curve aligned to 20% column divider, extending full-bleed left */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 h-[200px] w-[260px]"
-            viewBox="0 0 260 200"
-            fill="none">
-            <path d="M 190 0 Q 140 150 0 175" stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
-          </svg>
-          <svg
+            className="pointer-events-none absolute left-0 top-0 hidden h-[186px] w-[20%] md:block">
+            <svg
+              className="h-full w-full"
+              viewBox="0 0 272 186"
+              preserveAspectRatio="none"
+              fill="none">
+              <path
+                d="M 271.5 0 Q 271.5 185.5 0 185.5"
+                stroke="rgba(255,138,0,0.28)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <div className="absolute right-full top-[185px] h-px w-[50vw] bg-[#FF8A00]/[0.28]" />
+          </div>
+
+          {/* Bottom-right green curve aligned to Guest Mode's left divider (80%), extending full-bleed right */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-0 h-[200px] w-[260px]"
-            viewBox="0 0 260 200"
-            fill="none">
-            <path d="M 50 200 Q 105 50 260 25" stroke="rgba(132,232,59,0.18)" strokeWidth="1" />
-          </svg>
+            className="pointer-events-none absolute bottom-0 right-0 hidden h-[186px] w-[20%] md:block">
+            <svg
+              className="h-full w-full"
+              viewBox="0 0 272 186"
+              preserveAspectRatio="none"
+              fill="none">
+              <path
+                d="M 0.5 186 Q 0.5 0.5 272 0.5"
+                stroke="rgba(132,232,59,0.26)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <div className="absolute bottom-[185px] left-full h-px w-[50vw] bg-[#84E83B]/[0.26]" />
+          </div>
 
           <div className="relative z-20 mx-auto max-w-3xl text-center">
             <h1 className="text-4xl font-bold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl md:text-[72px]">
@@ -113,7 +137,7 @@ export function LandingPage() {
                 <span>gram,</span>
               </span>
               <br />
-              <span>dialed in.</span>
+              <span>locked in.</span>
             </h1>
 
             <p className="mx-auto mt-4 max-w-md text-sm text-zinc-400 sm:text-base">
@@ -172,6 +196,7 @@ export function LandingPage() {
 
           <HeroMacroEqualizer />
         </div>
+      </div>
 
       {/* 5-Cell Capability Strip + 2x2 Architectural Showcase (Full-bleed horizontal hairlines) */}
       <LandingShowcaseGrid />
