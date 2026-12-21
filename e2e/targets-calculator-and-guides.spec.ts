@@ -16,7 +16,7 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     // Open calculator via onboarding banner Set Targets CTA
     await page.getByRole('button', { name: 'Set Targets' }).first().click()
     const calcDialog = page.getByRole('dialog')
-    await expect(calcDialog.getByText('Calculate Daily Targets')).toBeVisible()
+    await expect(calcDialog.getByText('Set macro targets')).toBeVisible()
 
     await calcDialog.getByText('Male', { exact: true }).click()
     await calcDialog.getByLabel(/Weight \(kg\)/i).fill('80')
@@ -24,7 +24,7 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     await calcDialog.getByLabel(/Age/i).fill('28')
     await calcDialog.getByText('Moderately Active').click()
     await calcDialog.getByText('Build Muscle').click()
-    await calcDialog.getByRole('button', { name: 'Calculate Your Targets' }).click()
+    await calcDialog.getByRole('button', { name: 'Calculate targets' }).click()
 
     await expect(page.getByText('Your Calculated Targets')).toBeVisible()
     await expect(page.getByText('24.2 · Normal weight')).toBeVisible()

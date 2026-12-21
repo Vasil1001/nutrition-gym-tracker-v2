@@ -191,15 +191,15 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="overflow-hidden rounded-2xl border-0 bg-[#f4f4f5] p-0 shadow-2xl dark:bg-[#2e3039] sm:max-w-[500px] sm:rounded-2xl">
+      <DialogContent className="overflow-hidden rounded-lg border border-black/10 bg-[#f4f4f5] p-0 shadow-2xl dark:border-white/[0.09] dark:bg-[#19191f] sm:max-w-[500px] sm:rounded-lg">
         <div className="max-h-[90vh] space-y-4 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-center gap-2 text-center text-xl font-bold">
+            <DialogTitle className="flex items-center justify-center gap-2 text-center font-mono text-base font-semibold uppercase tracking-wider">
               <PixelScaleIcon width={18} height={18} />
-              Calculate Daily Targets
+              Set macro targets
             </DialogTitle>
             <DialogDescription className="text-center text-sm text-muted-foreground">
-              Calculate personalized daily calorie, protein, and carb targets
+              Personalized calorie, protein and carb goals · takes 20s
             </DialogDescription>
           </DialogHeader>
 
@@ -207,14 +207,14 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
             {formError && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
+                className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
                 {formError}
               </div>
             )}
 
             {/* Unit System Toggle */}
             <div className="space-y-2.5">
-              <Label className="text-xs font-medium text-muted-foreground">Unit System</Label>
+              <Label className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Unit System</Label>
               <RadioGroup
                 value={unitSystem}
                 onValueChange={(value) => handleUnitSystemChange(value as UnitSystem)}
@@ -226,10 +226,10 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   <label
                     key={option.value}
                     htmlFor={`unit-${option.value}`}
-                    className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-primary/50 ${
+                    className={`flex cursor-pointer items-center justify-center rounded-lg border px-3 py-2.5 text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-emerald-500/30 dark:focus-within:ring-[#84E83B]/30 ${
                       unitSystem === option.value
-                        ? 'border-primary/70 bg-primary/10 text-foreground dark:border-primary/70 dark:bg-primary/15'
-                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#19191f] dark:hover:bg-[#24262f]'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 text-foreground dark:border-[#84E83B]/60 dark:bg-[#84E83B]/10'
+                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/[0.11] dark:bg-[#0f0f12] dark:hover:bg-[#16161b]'
                     }`}>
                     <RadioGroupItem
                       value={option.value}
@@ -244,7 +244,7 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
 
             {/* Biological Sex selection */}
             <div className="space-y-2.5">
-              <Label className="text-xs font-medium text-muted-foreground">Biological Sex</Label>
+              <Label className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Biological Sex</Label>
               <RadioGroup
                 value={sex}
                 onValueChange={(value) => setSex(value as BiologicalSex)}
@@ -253,10 +253,10 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   <label
                     key={option}
                     htmlFor={`sex-${option.toLowerCase()}`}
-                    className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-primary/50 ${
+                    className={`flex cursor-pointer items-center justify-center rounded-lg border px-3 py-2.5 text-center text-sm transition-colors focus-within:ring-2 focus-within:ring-emerald-500/30 dark:focus-within:ring-[#84E83B]/30 ${
                       sex === option
-                        ? 'border-primary/70 bg-primary/10 text-foreground dark:border-primary/70 dark:bg-primary/15'
-                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#19191f] dark:hover:bg-[#24262f]'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 text-foreground dark:border-[#84E83B]/60 dark:bg-[#84E83B]/10'
+                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/[0.11] dark:bg-[#0f0f12] dark:hover:bg-[#16161b]'
                     }`}>
                     <RadioGroupItem
                       value={option}
@@ -274,7 +274,7 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
               <div className="grid gap-1.5">
                 <Label
                   htmlFor="target-weight"
-                  className="text-xs font-medium text-muted-foreground">
+                  className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Weight ({unitSystem === 'metric' ? 'kg' : 'lbs'})
                 </Label>
                 <Input
@@ -286,13 +286,13 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   step="0.1"
                   required
                   placeholder={unitSystem === 'metric' ? '75' : '165'}
-                  className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
+                  className="h-10 rounded-lg border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-emerald-500/60 focus-visible:ring-1 focus-visible:ring-emerald-500/30 dark:border-white/[0.11] dark:bg-[#0f0f12] dark:focus-visible:border-[#84E83B]/60 dark:focus-visible:ring-[#84E83B]/20"
                 />
               </div>
               <div className="grid gap-1.5">
                 <Label
                   htmlFor="target-height"
-                  className="text-xs font-medium text-muted-foreground">
+                  className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Height ({unitSystem === 'metric' ? 'cm' : 'in'})
                 </Label>
                 <Input
@@ -304,11 +304,11 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   step="0.1"
                   required
                   placeholder={unitSystem === 'metric' ? '180' : '70'}
-                  className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
+                  className="h-10 rounded-lg border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-emerald-500/60 focus-visible:ring-1 focus-visible:ring-emerald-500/30 dark:border-white/[0.11] dark:bg-[#0f0f12] dark:focus-visible:border-[#84E83B]/60 dark:focus-visible:ring-[#84E83B]/20"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="target-age" className="text-xs font-medium text-muted-foreground">
+                <Label htmlFor="target-age" className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Age <span className="font-normal text-muted-foreground">(opt.)</span>
                 </Label>
                 <Input
@@ -319,14 +319,14 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   min="13"
                   max="100"
                   placeholder="28"
-                  className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
+                  className="h-10 rounded-lg border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-emerald-500/60 focus-visible:ring-1 focus-visible:ring-emerald-500/30 dark:border-white/[0.11] dark:bg-[#0f0f12] dark:focus-visible:border-[#84E83B]/60 dark:focus-visible:ring-[#84E83B]/20"
                 />
               </div>
             </div>
 
             {/* Activity level selection */}
             <div className="space-y-2.5">
-              <Label className="block text-xs font-medium text-muted-foreground">
+              <Label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Activity Level
               </Label>
               <RadioGroup
@@ -337,10 +337,10 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   <label
                     key={level.value}
                     htmlFor={`activity-${level.value}`}
-                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-primary/50 ${
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-500/30 dark:focus-within:ring-[#84E83B]/30 ${
                       activityLevel === level.value
-                        ? 'border-primary/70 bg-primary/10 text-foreground dark:border-primary/70 dark:bg-primary/15'
-                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#19191f] dark:hover:bg-[#24262f]'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 text-foreground dark:border-[#84E83B]/60 dark:bg-[#84E83B]/10'
+                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/[0.11] dark:bg-[#0f0f12] dark:hover:bg-[#16161b]'
                     }`}>
                     <RadioGroupItem
                       value={level.value}
@@ -352,7 +352,7 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                       <div className="text-xs text-muted-foreground">{level.desc}</div>
                     </div>
                     {activityLevel === level.value && (
-                      <Check className="h-4 w-4 shrink-0 text-primary" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-500 dark:text-[#84E83B]" />
                     )}
                   </label>
                 ))}
@@ -361,7 +361,7 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
 
             {/* Fitness goal selection */}
             <div className="space-y-2.5">
-              <Label className="block text-xs font-medium text-muted-foreground">
+              <Label className="block font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Fitness Goal
               </Label>
               <RadioGroup
@@ -372,10 +372,10 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
                   <label
                     key={goal}
                     htmlFor={`goal-${goal}`}
-                    className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border p-3 text-center text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-primary/50 sm:text-sm ${
+                    className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border p-3 text-center text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-emerald-500/30 dark:focus-within:ring-[#84E83B]/30 sm:text-sm ${
                       fitnessGoal === goal
-                        ? 'border-primary/70 bg-primary/10 text-foreground dark:border-primary/70 dark:bg-primary/15'
-                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/15 dark:bg-[#19191f] dark:hover:bg-[#24262f]'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 text-foreground dark:border-[#84E83B]/60 dark:bg-[#84E83B]/10'
+                        : 'border-black/10 bg-white text-foreground hover:bg-black/[0.03] dark:border-white/[0.11] dark:bg-[#0f0f12] dark:hover:bg-[#16161b]'
                     }`}>
                     <RadioGroupItem value={goal} id={`goal-${goal}`} className="sr-only" />
                     <span>{goal}</span>
@@ -384,8 +384,10 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
               </RadioGroup>
             </div>
 
-            <Button type="submit" className="mt-2 h-10 w-full rounded-xl font-semibold">
-              Calculate Your Targets
+            <Button
+              type="submit"
+              className="mt-2 h-11 w-full rounded-lg border border-[#84E83B]/40 bg-[#84E83B]/15 font-mono text-sm font-semibold uppercase tracking-wider text-emerald-700 shadow-none hover:border-[#84E83B]/70 hover:bg-[#84E83B]/25 dark:text-white">
+              Calculate targets
             </Button>
           </form>
         </div>

@@ -6,7 +6,6 @@ import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import { toast } from 'react-hot-toast'
 import FoodList from '@/app/components/left-panel/food-list'
 import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
-import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
 import { SaveFlightOverlay, SaveFlightPayload } from '@/app/components/dashboard/save-flight-overlay'
 import { useFoodData } from '@/hooks/useFoodData'
 import { useFoodSummaries } from '@/hooks/useFoodSummaries'
@@ -15,6 +14,7 @@ import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
+import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { buildMealFromSelection, resolveMealToFoodEntries } from '@/lib/meal-utils'
 import { getFoodKey } from '@/lib/portion-utils'
 import { Food, SavedMeal } from '@/lib/types'
@@ -133,6 +133,44 @@ export function NutritionDashboard() {
   )
 
   const isGuestUser = Boolean(user?.is_anonymous)
+  const openTargetsModal = useTargetsModalStore((state) => state.openModal)
+  const dismissFlight = useTargetsModalStore((state) => state.dismissFlight)
+  const clearDismissFlight = useTargetsModalStore((state) => state.clearDismissFlight)
+  const [targetsFlight, setTargetsFlight] = useState<SaveFlightPayload | null>(null)
+
+  // First-ever visit: open the targets onboarding once per user.
+  useEffect(() => {
+    if (!user?.id || isGuestUser || authLoading || isLoadingTargets || hasSavedTargets) return
+    const key = `targets_onboarding_opened_${user.id}`
+    if (localStorage.getItem(key) === 'true') return
+    localStorage.setItem(key, 'true')
+    openTargetsModal()
+  }, [user?.id, isGuestUser, authLoading, isLoadingTargets, hasSavedTargets, openTargetsModal])
+
+  // Abandoned onboarding: fly a chip to the navbar CTA.
+  useEffect(() => {
+    if (!dismissFlight) return
+    const targetEl = document.querySelector<HTMLElement>('[data-save-target="targets-cta"]')
+    const toRect = targetEl?.getBoundingClientRect()
+    if (toRect && toRect.width > 0) {
+      setTargetsFlight({
+        id: dismissFlight.id,
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        itemCount: 0,
+        label: 'Set macro targets',
+        fromRect: dismissFlight.fromRect,
+        toRect: {
+          left: toRect.left,
+          top: toRect.top,
+          width: toRect.width,
+          height: toRect.height
+        }
+      })
+    }
+    clearDismissFlight()
+  }, [dismissFlight, clearDismissFlight])
   const liveTotals = useNutritionTotals(foodsArray, activeFoodCounts)
 
   const handleSaveDay = useCallback(() => {
@@ -189,10 +227,6 @@ export function NutritionDashboard() {
 
   return (
     <div className="pb-8 pt-0">
-      <TargetsOnboardingBanner
-        userId={user?.id}
-        visible={!isGuestUser && !authLoading && !isLoadingTargets && !hasSavedTargets}
-      />
       <StickyTotalsBar
         totals={liveTotals}
         foodCounts={activeFoodCounts}
@@ -247,6 +281,7 @@ export function NutritionDashboard() {
         onDeleteFood={handleDeleteFood}
       />
       <SaveFlightOverlay payload={flightPayload} onComplete={() => setFlightPayload(null)} />
+      <SaveFlightOverlay payload={targetsFlight} onComplete={() => setTargetsFlight(null)} />
     </div>
   )
 }

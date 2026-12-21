@@ -9,6 +9,8 @@ export interface SaveFlightPayload {
   protein: number
   carbs: number
   itemCount: number
+  /** When set, renders a simple label chip instead of the saved-day summary card. */
+  label?: string
   fromRect: { left: number; top: number; width: number; height: number }
   toRect: { left: number; top: number; width: number; height: number }
 }
@@ -89,6 +91,22 @@ export function SaveFlightOverlay({ payload, onComplete }: SaveFlightOverlayProp
 
   const startX = payload.fromRect.left + payload.fromRect.width / 2
   const startY = payload.fromRect.top + payload.fromRect.height / 2
+
+  if (payload.label) {
+    return (
+      <div
+        ref={ghostRef}
+        aria-hidden="true"
+        style={{
+          left: `${startX}px`,
+          top: `${startY}px`,
+          transform: 'translate3d(-50%, -50%, 0)'
+        }}
+        className="pointer-events-none fixed z-50 whitespace-nowrap rounded-lg border border-[#84E83B]/50 bg-[#19191f]/95 px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#84E83B] shadow-2xl backdrop-blur-md">
+        {payload.label}
+      </div>
+    )
+  }
 
   return (
     <div

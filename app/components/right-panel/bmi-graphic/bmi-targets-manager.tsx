@@ -21,6 +21,7 @@ interface BMITargetsManagerProps {
 function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerProps) {
   const isTargetsModalOpen = useTargetsModalStore((state) => state.isOpen)
   const setTargetsModalOpen = useTargetsModalStore((state) => state.setOpen)
+  const triggerDismissFlight = useTargetsModalStore((state) => state.triggerDismissFlight)
 
   const [isResultsModalOpen, setIsResultsModalOpen] = useState(false)
   const [formValues, setFormValues] = useState<Partial<TargetsFormValues>>({
@@ -43,6 +44,7 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
   const handleInputModalOpenChange = (open: boolean) => {
     setTargetsModalOpen(open)
     if (!open) {
+      if (!savedTargets.bmi) triggerDismissFlight()
       setFormValues({
         unitSystem: 'metric',
         heightCm: savedTargets.heightCm,
@@ -82,6 +84,7 @@ function BMITargetsManager({ savedTargets, onSaveTargets }: BMITargetsManagerPro
   }
 
   const handleDiscardResults = () => {
+    if (!savedTargets.bmi) triggerDismissFlight()
     setCalculatedResults(null)
     setIsResultsModalOpen(false)
     setFormValues({

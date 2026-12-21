@@ -24,11 +24,11 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
     render(<BMITargetsManager savedTargets={emptyTargets} onSaveTargets={onSaveTargets} />)
 
     await user.click(screen.getByRole('button', { name: 'Set Targets' }))
-    expect(await screen.findByText('Calculate Daily Targets')).toBeInTheDocument()
+    expect(await screen.findByText('Set macro targets')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText(/Weight \(kg\)/i), '80')
     await user.type(screen.getByLabelText(/Height \(cm\)/i), '180')
-    await user.click(screen.getByRole('button', { name: 'Calculate Your Targets' }))
+    await user.click(screen.getByRole('button', { name: 'Calculate targets' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Please select your sex, activity level, goal, and enter valid measurements.'
     )
@@ -37,7 +37,7 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
     await user.type(screen.getByLabelText(/Age/i), '10')
     await user.click(screen.getByText('Moderately Active'))
     await user.click(screen.getByText('Build Muscle'))
-    const form = screen.getByRole('button', { name: 'Calculate Your Targets' }).closest('form')!
+    const form = screen.getByRole('button', { name: 'Calculate targets' }).closest('form')!
     fireEvent.submit(form)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -48,7 +48,7 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
     const ageInput = screen.getByLabelText(/Age/i)
     await user.clear(ageInput)
     await user.type(ageInput, '28')
-    await user.click(screen.getByRole('button', { name: 'Calculate Your Targets' }))
+    await user.click(screen.getByRole('button', { name: 'Calculate targets' }))
 
     expect(await screen.findByText('Your Calculated Targets')).toBeInTheDocument()
     expect(screen.getByText('+250 kcal/day')).toBeInTheDocument()
@@ -57,12 +57,12 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
 
     // Start Over returns to TargetsModal with measurements preserved
     await user.click(screen.getByRole('button', { name: 'Start Over' }))
-    expect(await screen.findByText('Calculate Daily Targets')).toBeInTheDocument()
+    expect(await screen.findByText('Set macro targets')).toBeInTheDocument()
     expect((screen.getByLabelText(/Weight \(kg\)/i) as HTMLInputElement).value).toBe('80')
     expect((screen.getByLabelText(/Height \(cm\)/i) as HTMLInputElement).value).toBe('180')
 
     // Re-submit to return to TargetsResults
-    await user.click(screen.getByRole('button', { name: 'Calculate Your Targets' }))
+    await user.click(screen.getByRole('button', { name: 'Calculate targets' }))
     expect(await screen.findByText('Your Calculated Targets')).toBeInTheDocument()
 
     // Escape triggers unsaved discard guard, Keep Reviewing keeps dialog open
@@ -98,7 +98,7 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
     render(<BMITargetsManager savedTargets={existingTargets} onSaveTargets={onSaveTargets} />)
 
     await user.click(screen.getByRole('button', { name: 'Edit' }))
-    expect(await screen.findByText('Calculate Daily Targets')).toBeInTheDocument()
+    expect(await screen.findByText('Set macro targets')).toBeInTheDocument()
 
     await user.click(screen.getByText('Imperial (lbs & in)'))
     const weightInput = screen.getByLabelText(/Weight \(lbs\)/i)
@@ -111,7 +111,7 @@ describe('BMITargetsManager + TargetsModal + TargetsResults flow', () => {
     await user.click(screen.getByText('Male'))
     await user.click(screen.getByText('Moderately Active'))
     await user.click(screen.getByText('Build Muscle'))
-    await user.click(screen.getByRole('button', { name: 'Calculate Your Targets' }))
+    await user.click(screen.getByRole('button', { name: 'Calculate targets' }))
 
     expect(await screen.findByText('Your Calculated Targets')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save Targets' }))
