@@ -86,11 +86,11 @@ export function LandingPage() {
         <div className="relative mx-auto flex min-h-[470px] max-w-[1360px] flex-col items-center justify-between px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[152px] z-10 hidden w-px bg-white/[0.09] md:block"
+            className="pointer-events-none absolute inset-y-0 left-[151px] z-10 hidden w-px bg-white/[0.09] md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-[144px] z-10 hidden w-px bg-white/[0.09] md:block"
+            className="pointer-events-none absolute inset-y-0 right-[143px] z-10 hidden w-px bg-white/[0.09] md:block"
           />
 
           {/* Top-left orange curve aligned to Live Demo's right divider (248px), extending full-bleed left */}
@@ -115,7 +115,7 @@ export function LandingPage() {
           {/* Bottom-right green curve aligned to Guest Mode's left divider (80%), extending full-bleed right */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-0 hidden h-[186px] w-[20%] md:block">
+            className="pointer-events-none absolute bottom-0 right-0 hidden h-[186px] w-[calc(20%+1px)] md:block">
             <svg
               className="h-full w-full"
               viewBox="0 0 272 186"

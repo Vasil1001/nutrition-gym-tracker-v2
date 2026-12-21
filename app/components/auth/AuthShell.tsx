@@ -48,11 +48,11 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
         <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1360px]">
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 left-[152px] hidden w-px bg-white/[0.09] md:block"
+            className="absolute inset-y-0 left-[151px] hidden w-px bg-white/[0.09] md:block"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-[144px] hidden w-px bg-white/[0.09] md:block"
+            className="absolute inset-y-0 right-[143px] hidden w-px bg-white/[0.09] md:block"
           />
         </div>
 
