@@ -165,6 +165,60 @@
     }
   }
 
+  @keyframes gram-pixel-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-1.5px);
+    }
+  }
+
+  @keyframes gram-pixel-sway {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(5deg) translateY(-0.5px);
+    }
+  }
+
+  @keyframes gram-pixel-sparkle {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.12);
+      opacity: 0.85;
+    }
+  }
+
+  @keyframes gram-steam-rise {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.95;
+    }
+    50% {
+      transform: translateY(-1.2px);
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes gram-bar-bounce {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(0.58);
+    }
+  }
+
   .animate-gram-bolt {
     animation: gram-bolt-pulse 1.9s ease-in-out infinite;
   }
@@ -172,6 +226,46 @@
   .animate-gram-flame {
     animation: gram-flame-flicker 1.15s steps(2, end) infinite;
     transform-origin: bottom center;
+  }
+
+  .animate-gram-float {
+    animation: gram-pixel-float 2.4s ease-in-out infinite;
+  }
+
+  .animate-gram-sway {
+    animation: gram-pixel-sway 2.6s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .animate-gram-sparkle {
+    animation: gram-pixel-sparkle 2.2s ease-in-out infinite;
+  }
+
+  .animate-gram-steam-1 {
+    animation: gram-steam-rise 1.6s steps(2, end) infinite;
+  }
+
+  .animate-gram-steam-2 {
+    animation: gram-steam-rise 1.6s steps(2, end) 0.45s infinite;
+  }
+
+  .animate-gram-steam-3 {
+    animation: gram-steam-rise 1.6s steps(2, end) 0.9s infinite;
+  }
+
+  .animate-gram-bar-1 {
+    animation: gram-bar-bounce 1.8s ease-in-out infinite;
+    transform-origin: 2px 9px;
+  }
+
+  .animate-gram-bar-2 {
+    animation: gram-bar-bounce 1.8s ease-in-out 0.35s infinite;
+    transform-origin: 5px 9px;
+  }
+
+  .animate-gram-bar-3 {
+    animation: gram-bar-bounce 1.8s ease-in-out 0.7s infinite;
+    transform-origin: 8px 9px;
   }
 
   .animate-gram-eq {
@@ -182,12 +276,81 @@
     animation: gram-badge-glow 3.2s ease-in-out infinite;
   }
 
+  @keyframes gram-horizon-wave {
+    0%, 100% {
+      transform: translateX(-8%);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateX(8%);
+      opacity: 0.85;
+    }
+  }
+
+  @keyframes gram-horizon-sparkle {
+    0%, 100% {
+      opacity: 0.25;
+      transform: scale(0.75) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.18) rotate(12deg);
+    }
+  }
+
+  @keyframes gram-horizon-bob {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  .animate-gram-wave {
+    animation: gram-horizon-wave 7s ease-in-out infinite;
+  }
+
+  @keyframes gram-horizon-wave-roll {
+    0%, 100% {
+      transform: translateX(-32%);
+    }
+    50% {
+      transform: translateX(-6%);
+    }
+  }
+
+  .animate-gram-wave-roll {
+    animation: gram-horizon-wave-roll 14s ease-in-out infinite;
+  }
+
+  .animate-gram-horizon-sparkle {
+    animation: gram-horizon-sparkle 2.4s ease-in-out infinite;
+  }
+
+  .animate-gram-horizon-bob {
+    animation: gram-horizon-bob 4.2s ease-in-out infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-history-card-arrive,
     .animate-gram-bolt,
     .animate-gram-flame,
+    .animate-gram-float,
+    .animate-gram-sway,
+    .animate-gram-sparkle,
+    .animate-gram-steam-1,
+    .animate-gram-steam-2,
+    .animate-gram-steam-3,
+    .animate-gram-bar-1,
+    .animate-gram-bar-2,
+    .animate-gram-bar-3,
     .animate-gram-eq,
-    .animate-gram-badge {
+    .animate-gram-badge,
+    .animate-gram-wave,
+    .animate-gram-wave-roll,
+    .animate-gram-horizon-sparkle,
+    .animate-gram-horizon-bob {
       animation: none;
     }
   }

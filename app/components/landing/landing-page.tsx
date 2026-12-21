@@ -3,11 +3,17 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Loader2 } from 'lucide-react'
+import { Loader2, Play } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
 import { getAuthErrorMessage } from '@/lib/auth-errors'
 import { BrandMark, PixelBoltIcon } from '@/app/components/brand-mark'
+import {
+  PixelCarbIcon,
+  PixelFlameIcon,
+  PixelProteinIcon
+} from '@/app/components/pixel-icons'
 import { HeroMacroEqualizer, LandingShowcaseGrid } from './landing-showcase-grid'
+import { LandingHorizonFooter } from './landing-horizon-footer'
 
 export function LandingPage() {
   const router = useRouter()
@@ -35,14 +41,14 @@ export function LandingPage() {
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
-              className="flex items-center border-r border-white/[0.09] px-4 focus:outline-none sm:px-5 md:w-[152px]">
-              <BrandMark label="Gram" labelClassName="text-white text-sm" />
+              className="group/brand flex items-center border-r border-white/[0.09] px-4 transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
+              <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
             </Link>
             <button
               type="button"
               onClick={handleTryDemo}
               disabled={isGuestLoading}
-              className="hidden items-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex">
+              className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px]">
               Live Demo
             </button>
             <a
@@ -87,17 +93,17 @@ export function LandingPage() {
             className="pointer-events-none absolute inset-y-0 right-[144px] z-10 hidden w-px bg-white/[0.09] md:block"
           />
 
-          {/* Top-left orange curve aligned to 20% column divider, extending full-bleed left */}
+          {/* Top-left orange curve aligned to Live Demo's right divider (248px), extending full-bleed left */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 hidden h-[186px] w-[20%] md:block">
+            className="pointer-events-none absolute left-0 top-0 hidden h-[186px] w-[248px] md:block">
             <svg
               className="h-full w-full"
-              viewBox="0 0 272 186"
+              viewBox="0 0 248 186"
               preserveAspectRatio="none"
               fill="none">
               <path
-                d="M 271.5 0 Q 271.5 185.5 0 185.5"
+                d="M 247.5 0 Q 247.5 185.5 0 185.5"
                 stroke="rgba(255,138,0,0.28)"
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
@@ -124,6 +130,13 @@ export function LandingPage() {
             </svg>
             <div className="absolute bottom-[185px] left-full h-px w-[50vw] bg-[#84E83B]/[0.26]" />
           </div>
+
+          {/* Ambient glow clouds + subtle floating macro pixel icons */}
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[22%] right-[14%] h-56 w-64 rounded-full bg-pink-500/[0.11] blur-[95px] sm:right-[18%] sm:h-64 sm:w-72"
+          />
 
           <div className="relative z-20 mx-auto max-w-3xl text-center">
             <h1 className="text-4xl font-bold leading-[1.03] tracking-[-0.04em] text-white sm:text-6xl md:text-[72px]">
@@ -155,7 +168,10 @@ export function LandingPage() {
                   {isGuestLoading ? (
                     <Loader2 className="h-4 w-4 animate-spin text-[#84E83B]" />
                   ) : (
-                    <PixelBoltIcon width={13} height={17} />
+                    <Play
+                      aria-hidden="true"
+                      className="ml-0.5 h-3.5 w-3.5 fill-[#84E83B] text-[#84E83B] transition-transform duration-150 group-hover:scale-110"
+                    />
                   )}
                 </span>
                 <span className="font-mono tracking-tight">
@@ -215,6 +231,8 @@ export function LandingPage() {
           </div>
         </div>
       </footer>
+
+      <LandingHorizonFooter />
     </div>
   )
 }
