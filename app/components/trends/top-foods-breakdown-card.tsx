@@ -5,6 +5,7 @@ import { buildTopFoodsBreakdown } from '@/lib/nutrition-analytics'
 import { formatPortionCount } from '@/lib/portion-utils'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { PixelTrophyIcon } from '@/app/components/pixel-icons'
 
 interface TopFoodsBreakdownCardProps {
   summaries: FoodSummary[]
@@ -34,7 +35,8 @@ export function TopFoodsBreakdownCard({
     <div className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-foreground">
+          <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight text-foreground">
+            <PixelTrophyIcon width={15} height={15} />
             Top Foods &amp; Protein Sources
           </h2>
           <p className="text-xs text-muted-foreground">

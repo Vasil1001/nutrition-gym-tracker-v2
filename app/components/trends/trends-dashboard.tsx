@@ -13,9 +13,11 @@ import {
 } from '@/lib/nutrition-analytics'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { PixelFlameIcon, PixelProteinIcon } from '@/app/components/pixel-icons'
 import { AdherenceHeatmapCard } from './adherence-heatmap-card'
 import { WeeklyComparisonCard } from './weekly-comparison-card'
 import { TopFoodsBreakdownCard } from './top-foods-breakdown-card'
+import { MacroEqualizerCard } from './macro-equalizer-card'
 
 const ProteinChart = dynamic(
   () => import('@/app/components/charts/protein-chart').then((mod) => mod.ProteinChart),
@@ -91,7 +93,7 @@ export function TrendsDashboard() {
           <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Nutrition Trends</h1>
           {!isLoading && recentAvg && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f4f4f5] px-2.5 py-0.5 font-mono text-xs tabular-nums text-foreground dark:bg-[#2e3039]">
-              <span className="h-2 w-2 rounded-full bg-[#2196F3]" />
+              <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
               <span className="text-muted-foreground">{recentAvg.count}d avg</span>
               <span className="font-semibold">{Math.round(recentAvg.avgProtein)}g protein</span>
               {proteinTarget > 0 && (
@@ -109,8 +111,8 @@ export function TrendsDashboard() {
             </span>
           )}
           {!isLoading && streak.currentStreak >= 2 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-              <span aria-hidden="true">🔥</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+              <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
               {streak.currentStreak}d streak
             </span>
           )}
@@ -141,6 +143,15 @@ export function TrendsDashboard() {
       <section className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039] sm:p-5">
         <ProteinChart data={summaries} range={range} isLoading={isLoading} />
       </section>
+
+      <MacroEqualizerCard
+        summaries={summaries}
+        targets={{
+          calories: targets.calories.target,
+          protein: proteinTarget
+        }}
+        isLoading={isLoading}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <AdherenceHeatmapCard

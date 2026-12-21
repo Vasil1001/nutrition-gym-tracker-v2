@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { format } from 'date-fns'
+import { useEffect, useMemo, useState } from 'react'
+import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   CartesianGrid,
@@ -18,6 +18,12 @@ import { useUserTargets } from '@/hooks/useUserTargets'
 import { filterSummariesByRange, TrendRange } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import {
+  PixelBarsIcon,
+  PixelCarbIcon,
+  PixelFlameIcon,
+  PixelProteinIcon
+} from '@/app/components/pixel-icons'
 import { ChartKpiStrip, ChartMetric } from './chart-kpi-strip'
 
 const METRIC_CONFIG: Record<
@@ -119,19 +125,31 @@ export function ProteinChart({
   const { targets, isLoading: isLoadingTargets } = useUserTargets(session)
   const [metric, setMetric] = useState<ChartMetric>('protein')
   const [pageOffset, setPageOffset] = useState(0)
+  const [rangeOffset, setRangeOffset] = useState(0)
   const entriesPerPage = 7
   const effectiveLoading = isLoading || isLoadingTargets
+
+  useEffect(() => {
+    setRangeOffset(0)
+  }, [range])
 
   const activeMetric: ChartMetric = compact ? 'protein' : metric
   const config = METRIC_CONFIG[activeMetric]
   const activeTarget = Math.round(targets[activeMetric].target)
+  const rangeDays = range === '7d' ? 7 : range === '14d' ? 14 : range === '30d' ? 30 : 0
 
   const allSortedData = useMemo(
     () =>
       compact
         ? [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-        : filterSummariesByRange(data, range),
-    [data, compact, range]
+        : filterSummariesByRange(
+            data,
+            range,
+            rangeDays > 0 && rangeOffset > 0
+              ? subDays(new Date(), rangeOffset * rangeDays)
+              : new Date()
+          ),
+    [data, compact, range, rangeDays, rangeOffset]
   )
 
   const maxPages = Math.ceil(allSortedData.length / entriesPerPage)
@@ -231,9 +249,31 @@ export function ProteinChart({
           compact ? 'mx-4 mb-2 mt-3' : 'mb-4'
         )}>
         <div>
-          <h4 className="text-base font-semibold tracking-tight text-foreground">
-            {compact ? 'Protein History' : 'Metric Trend'}
-          </h4>
+          <div className="flex items-center gap-2">
+            <h4 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-foreground">
+              <span>{compact ? 'Protein History' : 'Metric Trend'}</span>
+              {!compact && <PixelBarsIcon width={15} height={15} animated />}
+            </h4>
+            {!compact && range !== 'all' && (
+              <div className="inline-flex items-center gap-0.5">
+                <button
+                  type="button"
+                  aria-label="Previous period"
+                  onClick={() => setRangeOffset((prev) => prev + 1)}
+                  className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground dark:hover:bg-white/10">
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next period"
+                  disabled={rangeOffset === 0}
+                  onClick={() => setRangeOffset((prev) => Math.max(0, prev - 1))}
+                  className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10">
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">
             {effectiveLoading ? 'Loading history...' : dateRange}
           </p>
@@ -259,7 +299,13 @@ export function ProteinChart({
                       ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
                       : 'text-muted-foreground hover:text-foreground'
                   )}>
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+                  {key === 'protein' ? (
+                    <PixelProteinIcon width={12} height={12} />
+                  ) : key === 'calories' ? (
+                    <PixelFlameIcon width={11} height={12} />
+                  ) : (
+                    <PixelCarbIcon width={12} height={12} />
+                  )}
                   {item.label}
                 </button>
               )
