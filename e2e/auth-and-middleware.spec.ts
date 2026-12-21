@@ -94,10 +94,10 @@ test.describe('Authentication, Middleware Routing & Cross-User Isolation', () =>
     await page.getByRole('button', { name: 'Account menu' }).click()
     await page.getByRole('menuitem', { name: 'Logout' }).click()
 
-    await expect(page.getByRole('heading', { name: /Hit your macros,/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Every gram, dialed in\./i })).toBeVisible()
 
     // Register User B -> must start completely clean with no leaked food selection from User A
-    await page.getByRole('link', { name: 'Get started' }).click()
+    await page.getByRole('link', { name: /Sign up/i }).click()
     await page.getByLabel('Email address').fill(userB)
     await page.getByLabel('Password', { exact: true }).fill('secret123')
     await page.getByLabel('Confirm password', { exact: true }).fill('secret123')

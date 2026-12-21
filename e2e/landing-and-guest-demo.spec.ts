@@ -6,16 +6,16 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
   }) => {
     await page.goto('/')
 
-    await expect(page.getByRole('heading', { name: /Hit your macros,/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Every gram, dialed in\./i })).toBeVisible()
     await expect(page.getByRole('button', { name: /Try Live Demo/i })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Sign In', exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Get started' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: /Sign up/i })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Product preview' })).toBeVisible()
 
     // Click Try Live Demo -> anonymous Supabase sign-in + auto-seeded foods, targets, and 6-day history
     await page.getByRole('button', { name: /Try Live Demo/i }).click()
 
-    await expect(page.getByText('Guest account demo').first()).toBeVisible()
+    await expect(page.getByText('DEMO MODE').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Chicken Breast' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Salmon' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'White Rice' })).toBeVisible()
@@ -28,9 +28,9 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(bmiToggle).toHaveAttribute('aria-expanded', 'true')
     await expect(page.getByText('24.1 · Normal weight')).toBeVisible()
 
-    // Today route stays focused on daily logging with Momentum strip + Protein Streak pill
-    await expect(page.getByText('6d avg')).toBeVisible()
-    await expect(page.getByRole('link', { name: /Protein streak:/i })).toBeVisible()
+    // Today route stays focused on daily logging with inline navbar HIT stat + 4-block KPI row
+    await expect(page.getByText(/\d+\/6 HIT/i)).toBeVisible()
+    await expect(page.getByText('01 / CALORIES')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Food History' })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Nutrition Trends' })).toHaveCount(0)
 
@@ -41,10 +41,11 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(page.getByRole('heading', { name: 'Food History' })).toBeVisible()
     await expect(page.getByText('6 days')).toBeVisible()
 
-    // Navigate to dedicated /trends route via navbar
+    // Navigate to dedicated /trends route via navbar (now hosts the 6d avg protein pill!)
     await primaryNav.getByRole('link', { name: 'Trends' }).click()
     await expect(page).toHaveURL(/\/trends$/)
     await expect(page.getByRole('heading', { name: 'Nutrition Trends' })).toBeVisible()
+    await expect(page.getByText(/6d avg/i)).toBeVisible()
     await expect(page.getByText('Protein Consistency (28d)')).toBeVisible()
     await expect(page.getByText('This Week vs Prior Week')).toBeVisible()
     await expect(page.getByText('Top Foods & Protein Sources')).toBeVisible()

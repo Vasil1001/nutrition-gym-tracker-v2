@@ -138,7 +138,7 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.queryByRole('button', { name: /from coach/i })).not.toBeInTheDocument()
   })
 
-  it('StickyTotalsBar renders inline Goal hit / +over status with macro colors while keeping Clear and Save', () => {
+  it('StickyTotalsBar renders seamless 4-block architectural stats with +OVER / HIT status while keeping Clear and Save', () => {
     render(
       <StickyTotalsBar
         totals={{ calories: 2150, protein: 180, carbs: 260 }}
@@ -148,11 +148,16 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
       />
     )
 
-    expect(screen.getByText('+150 over')).toHaveClass('text-[#FF9800]')
-    expect(screen.getByText('2150')).toHaveClass('text-[#FF9800]')
-    expect(screen.getByText('180g')).toHaveClass('text-[#2196F3]')
-    expect(screen.getByText('260g')).toHaveClass('text-[#4CAF50]')
-    expect(screen.getAllByText('Goal hit')).toHaveLength(2)
+    expect(screen.getByText('01 / CALORIES')).toBeInTheDocument()
+    expect(screen.getByText('02 / PROTEIN')).toBeInTheDocument()
+    expect(screen.getByText('03 / CARBS')).toBeInTheDocument()
+    expect(screen.getByText('04 / BUDGET')).toBeInTheDocument()
+    expect(screen.getByText('2,150')).toBeInTheDocument()
+    expect(screen.getByText('180g')).toBeInTheDocument()
+    expect(screen.getByText('260g')).toBeInTheDocument()
+    expect(screen.getByText('+150 OVER')).toBeInTheDocument()
+    expect(screen.getByText('120% · HIT')).toBeInTheDocument()
+    expect(screen.getByText('118% · HIT')).toBeInTheDocument()
     expect(screen.getByText('Protein hit · +150 cal over')).toHaveClass('text-[#FF9800]')
     expect(screen.getAllByRole('button', { name: 'Clear' }).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBeGreaterThan(0)

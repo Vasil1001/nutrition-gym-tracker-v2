@@ -76,9 +76,10 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     const todayCard = page.getByText(todayLabel).first()
     await expect(todayCard).toBeVisible()
 
-    // 6. Go back to Today, log Banana x1 and save again on the same day -> merges into today's single summary card
+    // 6. Go back to Today, paginate to page 2, log Banana x1 and save again on the same day -> merges into today's single summary card
     await primaryNav.getByRole('link', { name: 'Today' }).click()
     await expect(page).toHaveURL(/\/$/)
+    await page.getByRole('button', { name: 'Next page' }).click()
     await page.getByRole('heading', { name: 'Banana' }).click()
     await page.getByRole('button', { name: 'Save Day' }).click()
     await expect(page.getByText('No foods selected')).toBeVisible()
@@ -175,7 +176,8 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await expect(expandDialog.getByText('Carbs')).toBeVisible()
     await page.keyboard.press('Escape')
 
-    // 4. Add 1 Banana, verify Save Meal & Save Day buttons match height and fit without clipping
+    // 4. Add 1 Banana (on page 2), verify Save Meal & Save Day buttons match height and fit without clipping
+    await page.getByRole('button', { name: 'Next page' }).click()
     await page.getByRole('heading', { name: 'Banana' }).click()
     const saveMealBtn = page.getByRole('button', { name: 'Save Meal' })
     const saveDayBtn = page.getByRole('button', { name: 'Save Day' })
