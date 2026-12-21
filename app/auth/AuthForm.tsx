@@ -132,7 +132,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 transition-colors hover:text-zinc-200">
+            className="absolute inset-y-0 right-0 z-10 flex items-center px-3 text-zinc-500 transition-colors hover:text-zinc-200">
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
@@ -172,7 +172,7 @@ const AuthForm: React.FC<AuthFormProps> = ({
               type="button"
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-500 transition-colors hover:text-zinc-200">
+              className="absolute inset-y-0 right-0 z-10 flex items-center px-3 text-zinc-500 transition-colors hover:text-zinc-200">
               {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
