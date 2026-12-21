@@ -37,18 +37,18 @@ export function LandingPage() {
     <div className="min-h-svh overflow-x-hidden bg-[#0f0f12] text-white selection:bg-[#84E83B]/25 selection:text-white">
       {/* Full-bleed Segmented Architectural Navbar */}
       <header className="relative z-20 border-b border-white/[0.09]">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-[11px] uppercase tracking-[0.06em]">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-xs font-medium uppercase tracking-[0.05em]">
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
-              className="group/brand flex items-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
+              className="group/brand flex items-center justify-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
               <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
             </Link>
             <button
               type="button"
               onClick={handleTryDemo}
               disabled={isGuestLoading}
-              className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px] md:px-0">
+              className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 uppercase text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px] md:px-0">
               Live Demo
             </button>
             <a

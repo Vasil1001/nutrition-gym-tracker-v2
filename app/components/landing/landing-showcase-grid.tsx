@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { PixelFlameIcon } from '@/app/components/brand-mark'
 
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'TDY'] as const
@@ -31,6 +32,8 @@ const CAPABILITIES = [
 ] as const
 
 export function HeroMacroEqualizer() {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+
   return (
     <div className="relative z-20 mx-auto mt-11 w-full max-w-[740px]">
       <div className="mb-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
@@ -51,13 +54,46 @@ export function HeroMacroEqualizer() {
         </div>
       </div>
 
-      <div className="flex h-[108px] items-end justify-between gap-2 sm:gap-4">
+      <div
+        className="flex h-[108px] items-end justify-between gap-2 sm:gap-4"
+        onMouseLeave={() => setHoveredIdx(null)}>
         {EQUALIZER_ROWS.map((count, colIdx) => {
-          const hit = PROTEIN_SERIES[colIdx] >= PROTEIN_TARGET
+          const protein = PROTEIN_SERIES[colIdx]
+          const delta = protein - PROTEIN_TARGET
+          const hit = delta >= 0
+          const isHovered = hoveredIdx === colIdx
+          const isDimmed = hoveredIdx !== null && !isHovered
+
           return (
             <div
               key={DAYS[colIdx]}
-              className="flex flex-1 flex-col-reverse items-stretch gap-1 sm:gap-1.5">
+              tabIndex={0}
+              aria-label={`${DAYS[colIdx]}: ${protein}g protein, ${hit ? `+${delta}g over goal` : `${Math.abs(delta)}g to goal`}`}
+              onMouseEnter={() => setHoveredIdx(colIdx)}
+              onFocus={() => setHoveredIdx(colIdx)}
+              onBlur={() => setHoveredIdx(null)}
+              className={[
+                'relative flex flex-1 cursor-default flex-col-reverse items-stretch gap-1 rounded-sm outline-none transition-all duration-200 focus-visible:ring-1 focus-visible:ring-[#84E83B]/50 sm:gap-1.5',
+                isDimmed ? 'opacity-40' : 'opacity-100',
+                isHovered ? '-translate-y-0.5 brightness-110' : ''
+              ].join(' ')}>
+              {/* Floating hover tooltip */}
+              <div
+                aria-hidden={!isHovered}
+                className={[
+                  'pointer-events-none absolute -top-9 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded border px-2 py-1 font-mono text-[10px] tabular-nums shadow-[0_8px_24px_rgba(0,0,0,0.55)] transition-all duration-150',
+                  hit
+                    ? 'border-[#84E83B]/35 bg-[#121216] text-[#84E83B]'
+                    : 'border-[#FFB000]/35 bg-[#121216] text-[#FFB000]',
+                  isHovered
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-1 opacity-0'
+                ].join(' ')}>
+                <span className="font-semibold text-white">{protein}g</span>
+                <span className="mx-1 text-zinc-600">·</span>
+                <span>{hit ? `+${delta}g over goal` : `${Math.abs(delta)}g to goal`}</span>
+              </div>
+
               {Array.from({ length: count }).map((_, rowIdx) => {
                 let color = '#FFB000'
                 if (rowIdx === count - 1 && hit) color = '#84E83B'
@@ -65,10 +101,11 @@ export function HeroMacroEqualizer() {
                 return (
                   <div
                     key={rowIdx}
-                    className="animate-gram-eq h-3 w-full sm:h-3.5"
+                    className="animate-gram-eq h-3 w-full transition-shadow duration-150 sm:h-3.5"
                     style={{
                       backgroundColor: color,
-                      animationDelay: `${(colIdx * 0.24).toFixed(2)}s`
+                      animationDelay: `${(colIdx * 0.24).toFixed(2)}s`,
+                      boxShadow: isHovered ? `0 0 10px ${color}33` : undefined
                     }}
                   />
                 )
@@ -80,7 +117,16 @@ export function HeroMacroEqualizer() {
 
       <div className="grid grid-cols-7 gap-2 pb-1 pt-2.5 text-center font-mono text-[11px] tabular-nums text-zinc-500 sm:gap-4">
         {DAYS.map((day, idx) => (
-          <span key={day} className={idx === 6 ? 'font-semibold text-white' : undefined}>
+          <span
+            key={day}
+            className={[
+              'transition-colors duration-150',
+              hoveredIdx === idx
+                ? 'font-semibold text-[#84E83B]'
+                : idx === 6
+                  ? 'font-semibold text-white'
+                  : ''
+            ].join(' ')}>
             {day}
             <span className="hidden sm:inline"> · {PROTEIN_SERIES[idx]}g</span>
           </span>

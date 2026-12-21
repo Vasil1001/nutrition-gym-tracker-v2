@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BrandMark, PixelBoltIcon } from '@/app/components/brand-mark'
+import { BrandMark } from '@/app/components/brand-mark'
 
 interface AuthShellProps {
   title: string
@@ -14,11 +14,11 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
     <div className="relative flex min-h-svh flex-col overflow-x-clip bg-[#0f0f12] text-white selection:bg-[#84E83B]/25 selection:text-white">
       {/* Full-bleed Segmented Architectural Navbar matching Landing */}
       <header className="relative z-20 border-b border-white/[0.09]">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between text-xs">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-xs font-medium uppercase tracking-[0.05em]">
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
-              className="group/brand flex items-center border-r border-white/[0.09] px-4 transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
+              className="group/brand flex items-center justify-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
               <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
             </Link>
             <Link
@@ -28,18 +28,22 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
             </Link>
           </div>
 
-          {topRightLink && (
-            <nav aria-label="Account navigation" className="flex shrink-0 items-stretch">
+          <nav aria-label="Account navigation" className="flex shrink-0 items-stretch">
+            {topRightLink && (
               <Link
                 href={topRightLink.href}
-                className="flex items-center justify-center gap-1.5 whitespace-nowrap border-l border-white/[0.09] px-4 font-medium text-white transition-colors hover:bg-white/5 sm:px-5 md:min-w-[144px]">
+                className="flex items-center justify-center gap-1.5 whitespace-nowrap border-l border-white/[0.09] px-4 text-white transition-colors hover:bg-white/[0.04] sm:px-5">
                 <span>{topRightLink.label}</span>
                 <span aria-hidden="true" className="text-[#84E83B]">
                   →
                 </span>
               </Link>
-            </nav>
-          )}
+            )}
+            <div
+              aria-hidden="true"
+              className="hidden border-l border-white/[0.09] md:block md:w-[144px]"
+            />
+          </nav>
         </div>
       </header>
 
@@ -48,11 +52,11 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
         <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1360px]">
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 left-[151px] hidden w-px bg-white/[0.09] md:block"
+            className="absolute inset-y-0 left-[151px] hidden w-0 border-l border-white/[0.06] md:block"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-y-0 right-[143px] hidden w-px bg-white/[0.09] md:block"
+            className="absolute inset-y-0 right-[143px] hidden w-0 border-l border-white/[0.06] md:block"
           />
         </div>
 
@@ -72,11 +76,17 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
           />
 
           <div className="mb-6 flex flex-col items-center text-center">
-            <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0f0f12]">
-              <PixelBoltIcon width={16} height={22} className="drop-shadow-[0_0_8px_rgba(132,232,59,0.4)]" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
-            <p className="mt-1.5 text-sm text-zinc-400">{subtitle}</p>
+            <Link
+              href="/"
+              aria-label="Gram home"
+              className="group/brand mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0f0f12] transition-colors duration-200 hover:border-[#84E83B]/40 hover:bg-[#16161d] focus:outline-none focus:ring-2 focus:ring-[#84E83B]/40">
+              <BrandMark
+                showLabel={false}
+                iconClassName="h-[22px] w-auto drop-shadow-[0_0_8px_rgba(132,232,59,0.4)]"
+              />
+            </Link>
+            <h1 className="text-2xl font-bold tracking-[-0.03em] text-white">{title}</h1>
+            <p className="mt-1.5 font-mono text-xs tracking-wide text-zinc-400">{subtitle}</p>
           </div>
 
           {children}
