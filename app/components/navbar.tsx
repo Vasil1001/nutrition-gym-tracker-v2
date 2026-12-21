@@ -21,6 +21,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { clearUserClientState } from '@/lib/clear-user-state'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { BrandMark } from '@/app/components/brand-mark'
+import { NavbarTargetsCta } from '@/app/components/dashboard/targets-onboarding-banner'
 import { NavbarMomentum } from '@/app/components/navbar-momentum'
 import {
   DropdownMenu,
@@ -188,7 +189,11 @@ const Navbar = () => {
           </div>
 
           {/* Right Cluster: Inline 7d Momentum | DEMO MODE | Create account → | Account & Theme */}
-          <div className="flex items-stretch justify-end">
+          <div
+            className={cn(
+              'flex items-stretch justify-end',
+              isAuthenticated && 'lg:min-w-[calc(25%-1px)] lg:justify-start'
+            )}>
             {guestAuthRoutes.length > 0 && (
               <nav className="hidden items-stretch md:flex">
                 {guestAuthRoutes.map((route) => (
@@ -206,6 +211,11 @@ const Navbar = () => {
             )}
 
             {isAuthenticated && <NavbarMomentum />}
+            {isAuthenticated && (
+              <div className="flex min-w-0 flex-1 items-stretch">
+                <NavbarTargetsCta />
+              </div>
+            )}
 
             {user?.is_anonymous && (
               <div className="hidden items-center border-l border-black/10 px-3 dark:border-white/[0.09] lg:flex">

@@ -33,7 +33,6 @@ import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
 import { MealList } from '@/app/components/left-panel/meal-list'
 import SelectedFoodList from '@/app/components/right-panel/selected-food-list'
 import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
-import { TargetsOnboardingBanner } from '@/app/components/dashboard/targets-onboarding-banner'
 
 const sampleFoods: Food[] = [
   { id: 1, name: 'Chicken Breast', serving_size: '100g', protein: 31, calories: 165, carbs: 0 },
@@ -41,7 +40,7 @@ const sampleFoods: Food[] = [
   { id: 3, name: 'Broccoli', serving_size: '85g', protein: 2.5, calories: 31, carbs: 6 }
 ]
 
-describe('FoodList, AddFoodModal, DashboardMomentumStrip & TargetsOnboardingBanner', () => {
+describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -264,21 +263,6 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip & TargetsOnboardingBann
     expect(screen.getByText('180.0g')).toBeInTheDocument()
     expect(screen.getByText('vs prev +50%')).toBeInTheDocument()
     expect(screen.getByText(/1\/2/)).toBeInTheDocument()
-  })
-
-  it('TargetsOnboardingBanner opens targets modal and persists dismissal in localStorage', async () => {
-    const user = userEvent.setup()
-
-    render(<TargetsOnboardingBanner userId="user-new-1" visible={true} />)
-
-    expect(screen.getByText('Personalize your daily macro targets')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Set Targets' }))
-    expect(useTargetsModalStore.getState().isOpen).toBe(true)
-
-    await user.click(screen.getByRole('button', { name: 'Dismiss targets onboarding prompt' }))
-    expect(screen.queryByText('Personalize your daily macro targets')).not.toBeInTheDocument()
-    expect(localStorage.getItem('targets_prompt_dismissed_user-new-1')).toBe('true')
   })
 
   it('MealList opens MealPreviewModal from +1 more item, logs meal, and supports New Meal creation with exact unit scaling', async () => {

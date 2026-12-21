@@ -185,6 +185,16 @@
     }
   }
 
+  @keyframes gram-pixel-twinkle {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-1px) scale(1.15);
+    }
+  }
+
   @keyframes gram-pixel-sparkle {
     0%,
     100% {
@@ -235,6 +245,10 @@
   .animate-gram-sway {
     animation: gram-pixel-sway 2.6s ease-in-out infinite;
     transform-origin: bottom center;
+  }
+
+  .animate-gram-twinkle {
+    animation: gram-pixel-twinkle 1.8s ease-in-out infinite;
   }
 
   .animate-gram-sparkle {
@@ -339,6 +353,7 @@
     .animate-gram-float,
     .animate-gram-sway,
     .animate-gram-sparkle,
+    .animate-gram-twinkle,
     .animate-gram-steam-1,
     .animate-gram-steam-2,
     .animate-gram-steam-3,
