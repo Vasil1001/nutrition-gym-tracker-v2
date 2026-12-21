@@ -90,7 +90,7 @@ export function RemainingMacroCoach({
                   ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
                   : coach.status === 'over_calories'
                     ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
-                    : 'bg-white text-muted-foreground dark:bg-[#19191f]'
+                    : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
             )}>
             {summaryBadge}
           </span>

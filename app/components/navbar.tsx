@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import { cn } from '@/lib/utils'
 import { Menu, Moon, Sun, Target } from 'lucide-react'
@@ -14,6 +14,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { clearUserClientState } from '@/lib/clear-user-state'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { BrandMark } from '@/app/components/brand-mark'
+import { NavbarMomentum } from '@/app/components/navbar-momentum'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +40,11 @@ const Navbar = () => {
   const queryClient = useQueryClient()
   const openTargetsModal = useTargetsModalStore((state) => state.openModal)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [pendingHref, setPendingHref] = useState<string | null>(null)
+
+  useEffect(() => {
+    setPendingHref(null)
+  }, [pathname])
 
   if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
     return null
@@ -68,14 +74,16 @@ const Navbar = () => {
   }
 
   return (
-    <header>
+    <header className="relative border-b border-black/10 bg-background dark:border-white/[0.09]">
       <div className="mx-auto max-w-7xl px-3 sm:px-4">
-        <div className="flex h-14 w-full items-center justify-between gap-2 border-b">
-          {/* Mobile Menu + Brand + Desktop App Nav */}
-          <div className="flex items-center gap-2.5 sm:gap-4">
+        <div className="flex min-h-[46px] w-full items-stretch justify-between text-xs">
+          {/* Left Cluster: Mobile Menu + Brand | TODAY | HISTORY | TRENDS */}
+          <div className="flex items-stretch">
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger aria-label="Open menu" className="md:hidden">
-                <Menu className="h-5 w-5 text-foreground" />
+              <SheetTrigger
+                aria-label="Open menu"
+                className="flex items-center pr-2.5 text-foreground md:hidden">
+                <Menu className="h-5 w-5" />
               </SheetTrigger>
               <SheetContent side="left" className="w-[280px] bg-background sm:w-[360px]">
                 <nav className="mt-6 flex flex-col gap-3">
@@ -130,32 +138,42 @@ const Navbar = () => {
                 </nav>
               </SheetContent>
             </Sheet>
-            <Link href="/" className="flex shrink-0 items-center gap-2.5">
-              <BrandMark showLabel={false} />
-              <h1 className="whitespace-nowrap text-base font-semibold tracking-tight text-foreground sm:text-lg">
-                Nutrition Tracker
-              </h1>
+
+            <Link
+              href="/"
+              className="flex shrink-0 items-center pr-4 md:border-r md:border-black/10 md:dark:border-white/[0.09]">
+              <BrandMark label="Gram" labelClassName="text-sm sm:text-base" />
             </Link>
 
             {isAuthenticated && (
-              <nav
-                aria-label="Primary navigation"
-                className="hidden items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-[#19191f] md:flex">
+              <nav aria-label="Primary navigation" className="hidden items-stretch md:flex">
                 {APP_NAV_ITEMS.map((item) => {
                   const active = isRouteActive(item.href)
+                  const isPending = pendingHref === item.href && !active
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={() => {
+                        if (!active) setPendingHref(item.href)
+                      }}
                       aria-current={active ? 'page' : undefined}
                       data-save-target={item.href === '/history' ? 'history-nav-link' : undefined}
                       className={cn(
-                        'whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                        'relative flex items-center whitespace-nowrap border-r border-black/10 px-3.5 font-mono text-xs uppercase transition-colors dark:border-white/[0.09]',
                         active
-                          ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? 'bg-black/[0.04] font-medium text-foreground dark:bg-white/[0.04]'
+                          : isPending
+                            ? 'animate-pulse bg-black/[0.07] font-medium text-foreground dark:bg-white/[0.09]'
+                            : 'text-muted-foreground hover:bg-black/[0.02] hover:text-foreground dark:hover:bg-white/[0.02]'
                       )}>
                       {item.label}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-emerald-500 dark:bg-[#84E83B]"
+                        />
+                      )}
                     </Link>
                   )
                 })}
@@ -163,43 +181,48 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Centered Guest Demo Pill (Desktop lg+) */}
-          {user?.is_anonymous && (
-            <div className="hidden items-center gap-2 rounded-full bg-[#f4f4f5] px-3 py-1 text-xs dark:bg-[#2e3039] lg:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span className="text-muted-foreground">Guest account demo</span>
-              <span className="text-muted-foreground/40">·</span>
-              <Link
-                href="/register"
-                className="font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">
-                Create account →
-              </Link>
-            </div>
-          )}
-
-          {/* Account Controls */}
-          <div className="flex items-center justify-end">
+          {/* Right Cluster: Inline 7d Momentum | DEMO MODE | Create account → | Account & Theme */}
+          <div className="flex items-stretch justify-end">
             {guestAuthRoutes.length > 0 && (
-              <nav className="hidden justify-center space-x-2 md:flex">
+              <nav className="hidden items-stretch md:flex">
                 {guestAuthRoutes.map((route) => (
-                  <Button asChild variant="ghost" key={route.href}>
-                    <Link
-                      href={route.href}
-                      className={cn(
-                        'text-sm font-medium text-foreground transition-colors hover:bg-accent/70',
-                        pathname === route.href ? 'bg-accent/80' : 'hover:bg-accent/50'
-                      )}>
-                      {route.label}
-                    </Link>
-                  </Button>
+                  <Link
+                    href={route.href}
+                    key={route.href}
+                    className={cn(
+                      'flex items-center border-l border-black/10 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/50 dark:border-white/[0.09]',
+                      pathname === route.href && 'bg-accent/80'
+                    )}>
+                    {route.label}
+                  </Link>
                 ))}
               </nav>
             )}
-            <div className="flex items-center">
+
+            {isAuthenticated && <NavbarMomentum />}
+
+            {user?.is_anonymous && (
+              <div className="hidden items-center border-l border-black/10 px-3 dark:border-white/[0.09] lg:flex">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#FF9800]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF9800]" />
+                  DEMO MODE
+                </span>
+              </div>
+            )}
+
+            {user?.is_anonymous && (
+              <Link
+                href="/register"
+                className="hidden items-center whitespace-nowrap border-l border-black/10 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white lg:flex">
+                Create account →
+              </Link>
+            )}
+
+            <div className="flex items-stretch border-l border-black/10 dark:border-white/[0.09]">
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Account menu"
-                  className="rounded-lg p-1.5 transition-colors hover:bg-black/5 dark:hover:bg-white/[0.08]">
+                  className="flex w-10 items-center justify-center text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:hover:bg-white/[0.04]">
                   <User />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -244,14 +267,15 @@ const Navbar = () => {
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
+
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Theme"
-                className="ml-2 h-9 w-9 rounded-lg bg-[#f4f4f5] hover:bg-[#f4f4f5]/80 dark:bg-[#2e3039] dark:hover:bg-[#2e3039]/80"
+                className="h-auto w-10 rounded-none border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
-                <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
                 <span className="sr-only">Toggle Theme</span>
               </Button>
             </div>
@@ -262,19 +286,25 @@ const Navbar = () => {
         {isAuthenticated && (
           <nav
             aria-label="Mobile navigation"
-            className="grid grid-cols-3 gap-1 border-b py-1.5 md:hidden">
+            className="grid grid-cols-3 gap-1 border-t border-black/10 py-1.5 dark:border-white/[0.09] md:hidden">
             {APP_NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href)
+              const isPending = pendingHref === item.href && !active
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => {
+                    if (!active) setPendingHref(item.href)
+                  }}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'rounded-lg py-1.5 text-center text-xs font-medium transition-colors',
+                    'inline-flex items-center justify-center rounded-lg py-1.5 text-center font-mono text-xs uppercase transition-colors',
                     active
-                      ? 'bg-[#f4f4f5] text-foreground shadow-sm dark:bg-[#2e3039]'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'bg-[#f4f4f5] font-semibold text-foreground dark:bg-[#2e3039]'
+                      : isPending
+                        ? 'animate-pulse bg-[#f4f4f5]/80 font-semibold text-foreground dark:bg-[#2e3039]/80'
+                        : 'text-muted-foreground hover:text-foreground'
                   )}>
                   {item.label}
                 </Link>
@@ -285,13 +315,17 @@ const Navbar = () => {
 
         {/* Compact Guest Demo Strip (below lg) */}
         {user?.is_anonymous && (
-          <div className="flex items-center justify-center gap-2 border-b py-1.5 text-xs lg:hidden">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <span className="text-muted-foreground">Guest account demo</span>
-            <span className="text-muted-foreground/40">·</span>
+          <div className="flex items-center justify-center gap-2 border-t border-black/10 py-1.5 font-mono text-xs dark:border-white/[0.09] lg:hidden">
+            <span className="inline-flex items-center gap-1.5 rounded bg-[#FF9800]/15 px-2 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FF9800]" />
+              DEMO MODE
+            </span>
+            <span aria-hidden="true" className="text-muted-foreground/40">
+              ·
+            </span>
             <Link
               href="/register"
-              className="font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">
+              className="font-sans font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-[#84E83B] dark:hover:opacity-90">
               Create account →
             </Link>
           </div>

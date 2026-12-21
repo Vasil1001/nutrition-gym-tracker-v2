@@ -119,9 +119,9 @@ export function AdherenceHeatmapCard({
                 <span className="font-semibold text-foreground">
                   {activeCell.weekdayLabel}, {activeCell.shortDate}
                 </span>
-                <span className="font-medium text-[#2196F3]">{activeCell.protein}g P</span>
-                <span className="text-muted-foreground">{activeCell.calories} cal</span>
-                <span className="text-muted-foreground">{activeCell.carbs}g C</span>
+                <span className="font-medium text-[#2196F3]">{activeCell.protein}g protein</span>
+                <span className="text-muted-foreground">{activeCell.calories} calories</span>
+                <span className="text-muted-foreground">{activeCell.carbs}g carbs</span>
               </div>
             ) : (
               <span className="text-muted-foreground">

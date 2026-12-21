@@ -141,7 +141,7 @@ export function MealList({
           )}
         </div>
       ) : (
-        <div className="grid max-h-[70vh] grid-cols-1 gap-3.5 overflow-y-auto pb-1 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 sm:grid-cols-2 md:grid-cols-1 min-[960px]:grid-cols-2">
+        <div className="grid grid-cols-1 content-start gap-3.5 pb-1 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 sm:grid-cols-2 md:h-[calc(100vh-17.5rem)] md:min-h-[420px] md:grid-cols-1 md:overflow-y-auto min-[960px]:grid-cols-2">
           {filteredAndSortedMeals.map((meal) => {
             const remainingCount = meal.hydratedItems.length - 4
             const macroCols = [

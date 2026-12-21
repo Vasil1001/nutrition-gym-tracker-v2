@@ -4,8 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { Button } from '@/components/ui/button'
-import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
+import { MacroKey } from '@/app/components/macro-tooltip'
 import { cn } from '@/lib/utils'
+import {
+  ArchitecturalKpiRow,
+  PinnedGlassRow,
+  StickyMeterItem,
+  StickyStatusMeta
+} from './sticky-totals-views'
 
 interface StickyTotalsBarProps {
   totals: {
@@ -25,7 +31,7 @@ const MACRO_COLORS = {
   carbs: '#4CAF50'
 } as const
 
-function getInlineStatusMeta(key: MacroKey, current: number, target: number) {
+function getInlineStatusMeta(key: MacroKey, current: number, target: number): StickyStatusMeta {
   const remaining = Math.round(target - current)
   if (key === 'calories') {
     if (target > 0 && current > target) {
@@ -103,9 +109,9 @@ export default function StickyTotalsBar({
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsStuck(!entry.isIntersecting)
+        setIsStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0)
       },
-      { threshold: 0, rootMargin: '-10px 0px 0px 0px' }
+      { threshold: 0 }
     )
 
     observer.observe(sentinel)
@@ -114,8 +120,24 @@ export default function StickyTotalsBar({
 
   const hasSelection = Object.values(foodCounts).some((count) => count > 0)
 
-  const caloriesRemaining = Math.round(targets.calories.target - totals.calories)
-  const proteinRemaining = Math.round(targets.protein.target - totals.protein)
+  const calTarget = targets.calories.target
+  const proTarget = targets.protein.target
+  const carbTarget = targets.carbs.target
+  const calCurrent = Math.round(totals.calories)
+  const proCurrent = Number(totals.protein.toFixed(1))
+  const carbCurrent = Math.round(totals.carbs)
+
+  const caloriesRemaining = Math.round(calTarget - calCurrent)
+  const proteinRemaining = Math.round(proTarget - proCurrent)
+  const overCalories = calTarget > 0 && calCurrent > calTarget
+  const calDiff = Math.abs(caloriesRemaining)
+
+  const calRawPct = calTarget > 0 ? Math.round((calCurrent / calTarget) * 100) : 0
+  const proRawPct = proTarget > 0 ? Math.round((proCurrent / proTarget) * 100) : 0
+  const carbRawPct = carbTarget > 0 ? Math.round((carbCurrent / carbTarget) * 100) : 0
+  const proHit = proTarget > 0 && proCurrent >= proTarget
+  const carbHit = carbTarget > 0 && carbCurrent >= carbTarget
+
   const mobileStatus =
     proteinRemaining <= 0 && caloriesRemaining < -100
       ? {
@@ -143,201 +165,166 @@ export default function StickyTotalsBar({
                 tone: 'muted' as const
               }
 
-  const meters: {
-    key: MacroKey
-    label: string
-    current: number
-    compactValue: string
-    target: number
-    unit: 'cal' | 'g'
-    color: string
-  }[] = [
+  const meters: StickyMeterItem[] = [
     {
       key: 'calories',
       label: 'Calories',
-      current: Math.round(totals.calories),
-      compactValue: `${Math.round(totals.calories)} kcal`,
-      target: targets.calories.target,
-      unit: 'cal',
-      color: MACRO_COLORS.calories
+      current: calCurrent,
+      compactValue: `${calCurrent} kcal`,
+      target: calTarget,
+      unit: 'cal'
     },
     {
       key: 'protein',
       label: 'Protein',
-      current: Number(totals.protein.toFixed(1)),
+      current: proCurrent,
       compactValue: `${Math.round(totals.protein)}g protein`,
-      target: targets.protein.target,
-      unit: 'g',
-      color: MACRO_COLORS.protein
+      target: proTarget,
+      unit: 'g'
     },
     {
       key: 'carbs',
       label: 'Carbs',
-      current: Math.round(totals.carbs),
-      compactValue: `${Math.round(totals.carbs)}g carbs`,
-      target: targets.carbs.target,
-      unit: 'g',
-      color: MACRO_COLORS.carbs
+      current: carbCurrent,
+      compactValue: `${carbCurrent}g carbs`,
+      target: carbTarget,
+      unit: 'g'
     }
   ]
 
   return (
     <>
-      <div ref={sentinelRef} className="h-px w-full" aria-hidden="true" />
+      {/* Compact sticky mobile bar (< sm) */}
       <div
         className={cn(
-          'sticky top-2.5 z-30 mb-6 transition-[margin,background-color,border-color,box-shadow,border-radius] duration-300 ease-out',
-          isStuck
-            ? 'mx-2 rounded-2xl border border-black/10 bg-white/75 shadow-[0_12px_36px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.16] dark:bg-[#2e3039]/65 dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] sm:mx-4'
-            : 'mx-0 rounded-xl border border-transparent bg-[#f4f4f5] shadow-none dark:bg-[#2e3039]'
+          'sticky top-2.5 z-30 mb-4 mt-2 rounded-xl bg-[#f4f4f5] px-3.5 py-2.5 transition-all duration-200 dark:bg-[#2e3039] sm:hidden',
+          isStuck &&
+            'rounded-2xl border border-black/10 bg-white/80 shadow-[0_12px_36px_rgba(0,0,0,0.18)] backdrop-blur-xl dark:border-white/[0.16] dark:bg-[#2e3039]/75'
         )}>
-        {/* Compact mobile bar (< sm) */}
-        <div className="px-3.5 py-2 sm:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5 text-[11px] font-semibold tabular-nums text-foreground">
-              {meters.map((meter) => {
-                const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
-                return (
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5 text-[11px] font-semibold tabular-nums text-foreground">
+            {meters.map((meter) => {
+              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
+              return (
+                <span
+                  key={meter.key}
+                  className={cn(
+                    'inline-flex items-center gap-1 whitespace-nowrap',
+                    statusMeta.valueClass
+                  )}>
                   <span
-                    key={meter.key}
-                    className={cn(
-                      'inline-flex items-center gap-1 whitespace-nowrap',
-                      statusMeta.valueClass
-                    )}>
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: statusMeta.barColor }}
-                    />
-                    <span className="sr-only">{meter.label}: </span>
-                    {meter.compactValue}
-                  </span>
-                )
-              })}
-            </div>
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: statusMeta.barColor }}
+                  />
+                  <span className="sr-only">{meter.label}: </span>
+                  {meter.compactValue}
+                </span>
+              )
+            })}
+          </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {hasSelection && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={onClear}
-                  disabled={isSaving}
-                  className="h-7 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-[#19191f]">
-                  Clear
-                </Button>
-              )}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {hasSelection && (
               <Button
                 type="button"
+                variant="ghost"
                 size="sm"
-                onClick={onSaveDay}
-                disabled={!hasSelection || isSaving}
-                className="h-7 rounded-md px-2.5 text-xs font-semibold">
-                {isSaving ? 'Saving...' : 'Save'}
+                onClick={onClear}
+                disabled={isSaving}
+                className="h-7 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-[#19191f]">
+                Clear
               </Button>
-            </div>
-          </div>
-
-          <div className="mt-1.5 grid grid-cols-3 gap-2">
-            {meters.map((meter) => {
-              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
-              const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
-              return (
-                <div
-                  key={meter.key}
-                  className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
-                  <div
-                    className="h-full rounded-[2px] transition-all duration-300"
-                    style={{ width: `${pct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
-                  />
-                </div>
-              )
-            })}
-          </div>
-
-          <p
-            className={cn(
-              'mt-1 text-[11px] font-medium tabular-nums',
-              mobileStatus.tone === 'hit'
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : mobileStatus.tone === 'over'
-                  ? 'text-[#FF9800]'
-                  : 'text-muted-foreground'
-            )}>
-            {mobileStatus.text}
-          </p>
-        </div>
-
-        {/* Slim single-row split-screen & desktop bar (>= sm) */}
-        <div className="hidden items-center justify-between gap-4 px-4 py-2.5 sm:flex">
-          <div className="grid min-w-0 flex-1 grid-cols-3 gap-5 lg:gap-7">
-            {meters.map((meter) => {
-              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
-              const pct = meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
-              return (
-                <div key={meter.key} className="min-w-0 space-y-1.5">
-                  <div className="flex flex-col gap-0.5 text-xs tabular-nums xl:flex-row xl:items-center xl:justify-between">
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <MacroTooltip macro={meter.key} showIcon>
-                        <span className="flex items-center gap-1.5 whitespace-nowrap font-semibold tracking-tight text-foreground">
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: statusMeta.barColor }}
-                          />
-                          {meter.label}
-                        </span>
-                      </MacroTooltip>
-                      <span
-                        className={cn(
-                          'truncate text-[11px] font-medium leading-none',
-                          statusMeta.badgeClass
-                        )}>
-                        {statusMeta.text}
-                      </span>
-                    </div>
-                    <span className="whitespace-nowrap font-semibold">
-                      <span className={statusMeta.valueClass}>
-                        {meter.current}
-                        {meter.unit === 'g' ? 'g' : ''}
-                      </span>{' '}
-                      <span className="font-normal text-muted-foreground">
-                        / {meter.target}
-                        {meter.unit === 'g' ? 'g' : ' cal'}
-                      </span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
-                    <div
-                      className="h-full rounded-[2px] transition-all duration-300"
-                      style={{ width: `${pct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2 border-l border-black/10 pl-3.5 dark:border-white/10">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onClear}
-              disabled={!hasSelection || isSaving}
-              className="h-8 rounded-md border border-black/10 bg-white/80 px-3 text-[13px] font-medium text-foreground transition-colors hover:border-black/25 hover:bg-white dark:border-white/10 dark:bg-[#19191f] dark:hover:border-white/30 dark:hover:bg-[#111116]">
-              Clear
-            </Button>
+            )}
             <Button
               type="button"
               size="sm"
               onClick={onSaveDay}
               disabled={!hasSelection || isSaving}
-              className="h-8 rounded-md px-3.5 text-[13px] font-semibold">
+              className="h-7 rounded-md px-2.5 text-xs font-semibold">
               {isSaving ? 'Saving...' : 'Save'}
             </Button>
           </div>
         </div>
+
+        <div className="mt-1.5 grid grid-cols-3 gap-2">
+          {meters.map((meter) => {
+            const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
+            const fillPct =
+              meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
+            return (
+              <div
+                key={meter.key}
+                className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
+                <div
+                  className="h-full rounded-[2px] transition-all duration-300"
+                  style={{ width: `${fillPct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
+                />
+              </div>
+            )
+          })}
+        </div>
+
+        <p
+          className={cn(
+            'mt-1 text-[11px] font-medium tabular-nums',
+            mobileStatus.tone === 'hit'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : mobileStatus.tone === 'over'
+                ? 'text-[#FF9800]'
+                : 'text-muted-foreground'
+          )}>
+          {mobileStatus.text}
+        </p>
       </div>
+
+      {/* Desktop (>= sm): Static 4-Block Architectural Row (flush bottom hairline joins cleanly with vertical panel divider) */}
+      <div
+        aria-hidden={isStuck || undefined}
+        className={cn(
+          'hidden border-b border-black/10 bg-background dark:border-white/[0.09] sm:block',
+          isStuck && 'pointer-events-none invisible'
+        )}>
+        <ArchitecturalKpiRow
+          calCurrent={calCurrent}
+          calTarget={calTarget}
+          proCurrent={proCurrent}
+          proTarget={proTarget}
+          carbCurrent={carbCurrent}
+          carbTarget={carbTarget}
+          overCalories={overCalories}
+          calDiff={calDiff}
+          calRawPct={calRawPct}
+          proRawPct={proRawPct}
+          carbRawPct={carbRawPct}
+          proHit={proHit}
+          carbHit={carbHit}
+          hasSelection={hasSelection}
+          isSaving={isSaving}
+          onClear={onClear}
+          onSaveDay={onSaveDay}
+        />
+      </div>
+
+      {/* Sentinel at bottom of 4-Block row triggers floating glass pill without altering document height */}
+      <div ref={sentinelRef} className="h-px w-full" aria-hidden="true" />
+
+      {/* Desktop Fixed Floating Glass Pill when scrolled past the 4-Block row */}
+      {isStuck && (
+        <div className="pointer-events-none fixed inset-x-0 top-2.5 z-30 hidden sm:block">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="pointer-events-auto rounded-2xl border border-black/10 bg-white/80 shadow-[0_12px_36px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.16] dark:bg-[#2e3039]/75 dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)]">
+              <PinnedGlassRow
+                meters={meters}
+                getStatusMeta={getInlineStatusMeta}
+                hasSelection={hasSelection}
+                isSaving={isSaving}
+                onClear={onClear}
+                onSaveDay={onSaveDay}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

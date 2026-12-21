@@ -120,13 +120,13 @@ export default function SelectedFoodList({
                   <TableRow
                     className="group focus-within:bg-[#f4f4f5] hover:bg-[#f4f4f5] dark:focus-within:bg-[#2e3039] dark:hover:bg-[#2e3039]"
                     key={food.id ?? food.name}>
-                    <TableCell className="whitespace-nowrap py-2 pl-1.5 pr-0.5 text-left font-medium tabular-nums text-muted-foreground">
+                    <TableCell className="whitespace-nowrap py-2 pl-1.5 pr-0.5 text-left font-mono font-semibold tabular-nums text-emerald-600 dark:text-[#84E83B]">
                       {onOpenFoodDetail ? (
                         <button
                           type="button"
                           aria-label={`Adjust portion for ${food.name}`}
                           onClick={() => onOpenFoodDetail(food)}
-                          className="inline-flex items-center rounded-md px-1 py-0.5 text-xs font-medium transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/10">
+                          className="inline-flex items-center rounded-md px-1 py-0.5 font-mono text-xs font-semibold text-emerald-600 transition-colors hover:bg-black/5 dark:text-[#84E83B] dark:hover:bg-white/10">
                           x{formatPortionCount(count)}
                         </button>
                       ) : (

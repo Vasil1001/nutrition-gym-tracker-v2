@@ -169,7 +169,11 @@ export default function FoodCard({
         <div className="grid grid-cols-3 gap-2.5 text-left tabular-nums">
           {macroCols.map((col) => (
             <div key={col.key} className="min-w-0 space-y-1">
-              <div className="text-sm font-semibold leading-tight text-foreground">
+              <div
+                className={cn(
+                  'text-sm font-semibold leading-tight',
+                  col.value === '0g' ? 'text-muted-foreground/60' : 'text-foreground'
+                )}>
                 {col.value}
               </div>
               <div
