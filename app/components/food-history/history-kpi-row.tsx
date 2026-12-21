@@ -218,13 +218,13 @@ export function HistoryKpiRow({
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-8 rounded-md border border-black/10 bg-white/80 px-2.5 font-mono text-[11px] font-medium text-foreground transition-colors hover:border-black/25 hover:bg-white dark:border-white/10 dark:bg-[#19191f] dark:hover:border-white/30 dark:hover:bg-[#111116]">
+                className="h-8 px-2.5 font-mono text-[11px] font-medium">
                 <Link href="/">Today</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="h-8 rounded-md px-3 font-mono text-[11px] font-bold">
+                className="h-8 px-3 font-mono text-[11px] font-semibold">
                 <Link href="/trends">Trends</Link>
               </Button>
             </div>

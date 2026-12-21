@@ -365,7 +365,7 @@ export function PixelUserIcon({ className, width = 15, height = 15 }: PixelIconP
   )
 }
 
-/** Crescent moon + pixel star (Navbar dark-mode icon) */
+/** Crescent moon + pixel stars (Navbar dark-mode icon) */
 export function PixelMoonIcon({ className, width = 15, height = 15 }: PixelIconProps) {
   return (
     <svg
@@ -375,15 +375,16 @@ export function PixelMoonIcon({ className, width = 15, height = 15 }: PixelIconP
       aria-hidden="true"
       style={{ shapeRendering: 'crispEdges' }}
       className={cn('shrink-0', className)}>
-      <rect x="3" y="1" width="3" height="1" fill="#FFB000" />
-      <rect x="2" y="2" width="2" height="2" fill="#FFB000" />
-      <rect x="1" y="4" width="2" height="3" fill="#FF8A00" />
-      <rect x="2" y="7" width="3" height="1" fill="#FF8A00" />
-      <rect x="3" y="8" width="4" height="1" fill="#FFB000" />
-      <rect x="6" y="7" width="2" height="1" fill="#FFF3B0" />
-      <rect x="3" y="3" width="1" height="3" fill="#FFF3B0" />
-      <rect x="7" y="2" width="1" height="1" fill="#38BDF8" />
-      <rect x="8" y="4" width="1" height="1" fill="#84E83B" />
+      <rect x="3" y="1" width="3" height="1" fill="#BFDBFE" />
+      <rect x="2" y="2" width="2" height="1" fill="#93C5FD" />
+      <rect x="4" y="2" width="1" height="1" fill="#E0F2FE" />
+      <rect x="1" y="3" width="2" height="4" fill="#60A5FA" />
+      <rect x="3" y="3" width="1" height="4" fill="#E0F2FE" />
+      <rect x="2" y="7" width="2" height="1" fill="#93C5FD" />
+      <rect x="4" y="7" width="1" height="1" fill="#E0F2FE" />
+      <rect x="3" y="8" width="3" height="1" fill="#60A5FA" />
+      <rect x="7" y="2" width="1" height="1" fill="#E0F2FE" />
+      <rect x="8" y="5" width="1" height="1" fill="#93C5FD" />
     </svg>
   )
 }
