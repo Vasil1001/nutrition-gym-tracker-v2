@@ -46,9 +46,9 @@ export default function RightPanel({
           onGoalsUpdate={updateTargets}
           totals={totals}
           foods={selectedFoods}
-          onAddFood={onAdd}
-        />
-        <ProgressMetricsCard totals={totals} targets={targets} />
+          onAddFood={onAdd}>
+          <ProgressMetricsCard totals={totals} targets={targets} embedded />
+        </BMIDailyGoals>
         <RemainingMacroCoach
           foods={selectedFoods}
           foodCounts={foodCounts}

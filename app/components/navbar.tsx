@@ -3,7 +3,14 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import { cn } from '@/lib/utils'
-import { Menu, Moon, Sun, Target } from 'lucide-react'
+import { Menu } from 'lucide-react'
+import {
+  PixelDemoIcon,
+  PixelMoonIcon,
+  PixelSunIcon,
+  PixelTargetIcon,
+  PixelUserIcon
+} from '@/app/components/pixel-icons'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -23,7 +30,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import User from '../../components/ui/icons/user-round-icon'
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
 
@@ -115,7 +121,7 @@ const Navbar = () => {
                           openTargetsModal()
                         }}
                         className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent/50">
-                        <Target className="h-4 w-4 text-muted-foreground" />
+                        <PixelTargetIcon width={14} height={14} />
                         Macro &amp; BMI Goals
                       </button>
                       <button
@@ -141,7 +147,7 @@ const Navbar = () => {
 
             <Link
               href="/"
-              className="flex shrink-0 items-center pr-4 md:border-r md:border-black/10 md:dark:border-white/[0.09]">
+              className="group/brand mr-[22px] flex shrink-0 items-center pr-4 transition-colors  md:border-black/10 md:dark:border-white/[0.09]">
               <BrandMark label="Gram" labelClassName="text-sm sm:text-base" />
             </Link>
 
@@ -203,8 +209,8 @@ const Navbar = () => {
 
             {user?.is_anonymous && (
               <div className="hidden items-center border-l border-black/10 px-3 dark:border-white/[0.09] lg:flex">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#FF9800]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF9800]" />
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#FF9800]/15 px-[9px] py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
+                  <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
                   DEMO MODE
                 </span>
               </div>
@@ -213,8 +219,8 @@ const Navbar = () => {
             {user?.is_anonymous && (
               <Link
                 href="/register"
-                className="hidden items-center whitespace-nowrap border-l border-black/10 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white lg:flex">
-                Create account →
+                className="hidden items-center whitespace-nowrap border-l border-black/10 px-[15.75px] font-mono text-xs font-medium uppercase text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white lg:flex">
+                Create account
               </Link>
             )}
 
@@ -223,7 +229,7 @@ const Navbar = () => {
                 <DropdownMenuTrigger
                   aria-label="Account menu"
                   className="flex w-10 items-center justify-center text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:hover:bg-white/[0.04]">
-                  <User />
+                  <PixelUserIcon width={15} height={15} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
@@ -254,7 +260,7 @@ const Navbar = () => {
                       <DropdownMenuItem
                         className="cursor-pointer gap-2 rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"
                         onClick={openTargetsModal}>
-                        <Target className="h-4 w-4 text-muted-foreground" />
+                        <PixelTargetIcon width={14} height={14} />
                         Macro &amp; BMI Goals
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
@@ -272,10 +278,18 @@ const Navbar = () => {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Theme"
-                className="h-auto w-10 rounded-none border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
+                className="relative h-auto w-10 rounded-none border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                <PixelSunIcon
+                  width={15}
+                  height={15}
+                  className="rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0"
+                />
+                <PixelMoonIcon
+                  width={15}
+                  height={15}
+                  className="absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100"
+                />
                 <span className="sr-only">Toggle Theme</span>
               </Button>
             </div>
@@ -317,7 +331,7 @@ const Navbar = () => {
         {user?.is_anonymous && (
           <div className="flex items-center justify-center gap-2 border-t border-black/10 py-1.5 font-mono text-xs dark:border-white/[0.09] lg:hidden">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#FF9800]/15 px-2 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF9800]" />
+              <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
               DEMO MODE
             </span>
             <span aria-hidden="true" className="text-muted-foreground/40">
@@ -325,7 +339,7 @@ const Navbar = () => {
             </span>
             <Link
               href="/register"
-              className="font-sans font-medium text-emerald-600 transition-colors hover:text-emerald-700 dark:text-[#84E83B] dark:hover:opacity-90">
+              className="font-mono font-medium uppercase text-emerald-600 transition-colors hover:text-emerald-700 dark:text-[#84E83B] dark:hover:opacity-90">
               Create account →
             </Link>
           </div>

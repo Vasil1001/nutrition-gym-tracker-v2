@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
+import { PixelScaleIcon } from '@/app/components/pixel-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -193,7 +194,8 @@ function TargetsModal({ isOpen, onOpenChange, onSubmit, initialValues }: Targets
       <DialogContent className="overflow-hidden rounded-2xl border-0 bg-[#f4f4f5] p-0 shadow-2xl dark:bg-[#2e3039] sm:max-w-[500px] sm:rounded-2xl">
         <div className="max-h-[90vh] space-y-4 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30">
           <DialogHeader>
-            <DialogTitle className="text-center text-xl font-bold">
+            <DialogTitle className="flex items-center justify-center gap-2 text-center text-xl font-bold">
+              <PixelScaleIcon width={18} height={18} />
               Calculate Daily Targets
             </DialogTitle>
             <DialogDescription className="text-center text-sm text-muted-foreground">

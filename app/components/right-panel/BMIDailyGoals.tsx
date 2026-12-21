@@ -8,6 +8,12 @@ import { getBmiStatus, calculateBmiPosition, getBmiRangePositions } from '@/lib/
 import type { CueMacroTab } from '@/lib/nutrition-cues'
 import { Food, SavedTargets } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import {
+  PixelCarbIcon,
+  PixelFlameIcon,
+  PixelProteinIcon,
+  PixelTargetIcon
+} from '@/app/components/pixel-icons'
 import BMITargetsManager from './bmi-graphic/bmi-targets-manager'
 import MacroVisualGuideModal from './macro-visual-guide-modal'
 
@@ -17,6 +23,7 @@ interface NutritionGoalsCardProps {
   totals?: { calories: number; protein: number; carbs: number }
   foods?: Food[]
   onAddFood?: (food: Food) => void
+  children?: React.ReactNode
 }
 
 function resolveBmiColor(bmi: number, storedColor?: string): string {
@@ -31,7 +38,8 @@ export default function BMIDailyGoals({
   onGoalsUpdate,
   totals,
   foods,
-  onAddFood
+  onAddFood,
+  children
 }: NutritionGoalsCardProps) {
   const { session } = useAuth()
   const [isExpanded, setIsExpanded] = useState(false)
@@ -61,10 +69,10 @@ export default function BMIDailyGoals({
   const proteinTarget = Math.round(savedTargets.protein.target)
   const carbsTarget = Math.round(savedTargets.carbs.target)
 
-  const summaryPills: { key: CueMacroTab; label: string; color: string }[] = [
-    { key: 'calories', label: `${caloriesTarget.toLocaleString()} cal`, color: '#FF9800' },
-    { key: 'protein', label: `${proteinTarget}g protein`, color: '#2196F3' },
-    { key: 'carbs', label: `${carbsTarget}g carbs`, color: '#4CAF50' }
+  const summaryPills: { key: CueMacroTab; label: string }[] = [
+    { key: 'calories', label: `${caloriesTarget.toLocaleString()} cal` },
+    { key: 'protein', label: `${proteinTarget}g protein` },
+    { key: 'carbs', label: `${carbsTarget}g carbs` }
   ]
 
   return (
@@ -85,6 +93,7 @@ export default function BMIDailyGoals({
                   isExpanded && 'rotate-180 text-foreground'
                 )}
               />
+              <PixelTargetIcon width={13} height={13} />
               <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
                 Daily Goals
               </span>
@@ -96,6 +105,7 @@ export default function BMIDailyGoals({
             </button>
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <PixelTargetIcon width={13} height={13} />
               <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
                 Daily Goals
               </span>
@@ -124,10 +134,13 @@ export default function BMIDailyGoals({
                 'flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-black/5 px-2 py-1 text-center text-xs font-medium tabular-nums text-foreground transition-colors hover:border-black/15 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[#19191f] dark:hover:border-white/20 dark:hover:bg-[#24262f]',
                 index === 2 && 'col-span-2 xl:col-span-1'
               )}>
-              <span
-                className="h-1.5 w-1.5 shrink-0 rounded-full"
-                style={{ backgroundColor: pill.color }}
-              />
+              {pill.key === 'calories' ? (
+                <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
+              ) : pill.key === 'protein' ? (
+                <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
+              ) : (
+                <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
+              )}
               <span className="whitespace-nowrap">{pill.label}</span>
             </button>
           ))}
@@ -201,6 +214,8 @@ export default function BMIDailyGoals({
           </div>
         </div>
       )}
+
+      {children}
     </Card>
   )
 }

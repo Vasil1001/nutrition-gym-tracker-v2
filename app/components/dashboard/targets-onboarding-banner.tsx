@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Target, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PixelTargetIcon } from '@/app/components/pixel-icons'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 
 interface TargetsOnboardingBannerProps {
@@ -32,8 +33,8 @@ export function TargetsOnboardingBanner({ userId, visible }: TargetsOnboardingBa
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/20 bg-blue-500/[0.07] px-4 py-2.5 text-sm">
       <div className="flex items-center gap-2.5 text-xs text-foreground sm:text-sm">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-500">
-          <Target className="h-4 w-4" />
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-500/15">
+          <PixelTargetIcon width={15} height={15} className="animate-gram-float" />
         </span>
         <span>
           <strong className="font-medium">Personalize your daily macro targets</strong>{' '}

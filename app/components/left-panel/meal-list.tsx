@@ -1,7 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Eye, Pencil, Plus, Trash2, UtensilsCrossed } from 'lucide-react'
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { PixelBowlIcon } from '@/app/components/pixel-icons'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -109,7 +110,7 @@ export function MealList({
   if (isTableMissing) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-[#f4f4f5] px-6 py-12 text-center dark:bg-[#2e3039]">
-        <UtensilsCrossed className="h-6 w-6 text-muted-foreground" />
+        <PixelBowlIcon width={28} height={26} />
         <p className="text-sm font-semibold text-foreground">Meals table not yet created</p>
         <p className="max-w-sm text-xs text-muted-foreground">
           Run section 4 of{' '}
@@ -124,7 +125,7 @@ export function MealList({
     <>
       {filteredAndSortedMeals.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-2.5 rounded-xl bg-[#f4f4f5] px-6 py-10 text-center dark:bg-[#2e3039]">
-          <UtensilsCrossed className="h-6 w-6 text-muted-foreground" />
+          <PixelBowlIcon width={28} height={26} className="animate-gram-float" />
           <p className="text-sm font-semibold text-foreground">
             {searchTerm.trim() ? 'No matching meals found' : 'No saved meals yet'}
           </p>

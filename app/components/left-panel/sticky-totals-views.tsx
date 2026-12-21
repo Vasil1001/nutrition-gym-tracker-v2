@@ -2,6 +2,12 @@
 
 import { Button } from '@/components/ui/button'
 import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
+import {
+  PixelCarbIcon,
+  PixelFlameIcon,
+  PixelProteinIcon,
+  PixelTargetIcon
+} from '@/app/components/pixel-icons'
 import { cn } from '@/lib/utils'
 
 export interface StickyMeterItem {
@@ -65,7 +71,10 @@ export function ArchitecturalKpiRow({
       <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:border-b-0">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="calories">
-            <span className="cursor-help">01 / CALORIES</span>
+            <span className="inline-flex cursor-help items-center gap-1.5">
+              <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
+              <span>01 / CALORIES</span>
+            </span>
           </MacroTooltip>
           <span className="font-medium" style={{ color: overCalories ? '#FA4B21' : '#FFB000' }}>
             {calRawPct}%{overCalories ? ` (+${calDiff.toLocaleString()})` : ''}
@@ -94,7 +103,10 @@ export function ArchitecturalKpiRow({
       <div className="border-b border-black/10 p-4 dark:border-white/[0.09] sm:px-5 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="protein">
-            <span className="cursor-help">02 / PROTEIN</span>
+            <span className="inline-flex cursor-help items-center gap-1.5">
+              <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
+              <span>02 / PROTEIN</span>
+            </span>
           </MacroTooltip>
           <span className="font-medium text-sky-500 dark:text-[#38BDF8]">
             {proRawPct}%{proHit ? ' · HIT' : ''}
@@ -116,7 +128,10 @@ export function ArchitecturalKpiRow({
       <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 lg:px-5">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="carbs">
-            <span className="cursor-help">03 / CARBS</span>
+            <span className="inline-flex cursor-help items-center gap-1.5">
+              <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
+              <span>03 / CARBS</span>
+            </span>
           </MacroTooltip>
           <span className="font-medium text-emerald-600 dark:text-[#84E83B]">
             {carbRawPct}%{carbHit ? ' · HIT' : ''}
@@ -137,7 +152,10 @@ export function ArchitecturalKpiRow({
       {/* 04 / BUDGET + Actions */}
       <div className="flex flex-col justify-between py-4 pl-4 sm:pl-5">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
-          <span>04 / BUDGET</span>
+          <span className="inline-flex items-center gap-1.5">
+            <PixelTargetIcon width={11} height={11} />
+            <span>04 / BUDGET</span>
+          </span>
           <span>KCAL DELTA</span>
         </div>
         <div className="mt-2 flex items-end justify-between gap-2">
@@ -212,10 +230,13 @@ export function PinnedGlassRow({
                 <div className="flex min-w-0 items-center gap-1.5">
                   <MacroTooltip macro={meter.key} showIcon>
                     <span className="flex items-center gap-1.5 whitespace-nowrap font-semibold tracking-tight text-foreground">
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{ backgroundColor: statusMeta.barColor }}
-                      />
+                      {meter.key === 'calories' ? (
+                        <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
+                      ) : meter.key === 'protein' ? (
+                        <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
+                      ) : (
+                        <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
+                      )}
                       {meter.label}
                     </span>
                   </MacroTooltip>

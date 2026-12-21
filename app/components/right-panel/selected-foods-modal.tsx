@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { formatHumanPortion, formatPortionCount } from '@/lib/portion-utils'
 import type { Food } from '@/lib/types'
+import { PixelSaveIcon } from '@/app/components/pixel-icons'
 import { SaveMealModal } from './save-meal-modal'
 
 interface SelectedFoodsModalProps {
@@ -143,7 +144,7 @@ export function SelectedFoodsModal({
 
         <DialogFooter className="gap-2 sm:gap-2">
           {selectedEntries.length > 0 && (
-            <div className={onSaveMeal ? 'grid w-full grid-cols-2 items-center gap-2' : 'w-full'}>
+            <div className={onSaveMeal ? 'grid w-full grid-cols-2 items-stretch gap-2' : 'w-full'}>
               {onSaveMeal && (
                 <SaveMealModal
                   selectedEntries={selectedEntries}
@@ -158,7 +159,8 @@ export function SelectedFoodsModal({
                   onOpenChange(false)
                 }}
                 disabled={isSaving}
-                className="h-10 w-full min-w-0 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+                className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+                <PixelSaveIcon width={15} height={15} />
                 {isSaving ? 'Saving...' : 'Save Day'}
               </Button>
             </div>

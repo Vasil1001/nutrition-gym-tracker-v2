@@ -1,4 +1,7 @@
 import { cn } from '@/lib/utils'
+import { PixelBoltIcon, PixelFlameIcon } from './pixel-icons'
+
+export { PixelBoltIcon, PixelFlameIcon }
 
 interface BrandMarkProps {
   className?: string
@@ -6,62 +9,6 @@ interface BrandMarkProps {
   label?: string
   iconClassName?: string
   labelClassName?: string
-}
-
-export function PixelBoltIcon({
-  className,
-  width = 14,
-  height = 18
-}: {
-  className?: string
-  width?: number
-  height?: number
-}) {
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox="0 0 9 12"
-      aria-hidden="true"
-      style={{ shapeRendering: 'crispEdges' }}
-      className={cn('shrink-0', className)}>
-      <rect x="4" y="0" width="4" height="2" fill="#FFB000" />
-      <rect x="3" y="2" width="3" height="2" fill="#FFB000" />
-      <rect x="2" y="4" width="6" height="2" fill="#84E83B" />
-      <rect x="4" y="6" width="3" height="2" fill="#FF7A00" />
-      <rect x="3" y="8" width="2" height="2" fill="#FA4B21" />
-      <rect x="2" y="10" width="2" height="2" fill="#FA4B21" />
-    </svg>
-  )
-}
-
-export function PixelFlameIcon({
-  className,
-  width = 13,
-  height = 14
-}: {
-  className?: string
-  width?: number
-  height?: number
-}) {
-  return (
-    <svg
-      width={width}
-      height={height}
-      viewBox="0 0 10 11"
-      aria-hidden="true"
-      style={{ shapeRendering: 'crispEdges' }}
-      className={cn('shrink-0', className)}>
-      <rect x="4" y="0" width="2" height="2" fill="#FFB000" />
-      <rect x="3" y="2" width="4" height="2" fill="#FF7A00" />
-      <rect x="2" y="4" width="6" height="4" fill="#FA4B21" />
-      <rect x="3" y="8" width="4" height="2" fill="#FA4B21" />
-      <rect x="4" y="5" width="2" height="4" fill="#FFB000" />
-      <rect x="4" y="8" width="2" height="2" fill="#FFF3B0" />
-      <rect x="1" y="5" width="1" height="2" fill="#FF7A00" />
-      <rect x="8" y="6" width="1" height="2" fill="#FF7A00" />
-    </svg>
-  )
 }
 
 export function BrandMark({
@@ -72,12 +19,30 @@ export function BrandMark({
   labelClassName
 }: BrandMarkProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2', className)}>
-      <PixelBoltIcon className={iconClassName} />
+    <span className={cn('group/brand inline-flex items-center gap-2', className)}>
+      <span className="relative inline-flex items-center justify-center">
+        <PixelBoltIcon
+          className={cn(
+            'transition-all duration-200 group-hover/brand:-translate-y-0.5 group-hover/brand:scale-110 group-hover/brand:drop-shadow-[0_0_8px_rgba(132,232,59,0.55)]',
+            iconClassName
+          )}
+        />
+        <svg
+          width={8}
+          height={8}
+          viewBox="0 0 5 5"
+          aria-hidden="true"
+          style={{ shapeRendering: 'crispEdges' }}
+          className="pointer-events-none absolute -right-1.5 -top-1 scale-50 opacity-0 transition-all duration-200 group-hover/brand:scale-100 group-hover/brand:opacity-100">
+          <rect x="2" y="0" width="1" height="5" fill="#84E83B" />
+          <rect x="0" y="2" width="5" height="1" fill="#FFB000" />
+          <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
+        </svg>
+      </span>
       {showLabel && (
         <span
           className={cn(
-            'text-sm font-semibold tracking-tight text-foreground sm:text-base',
+            'text-sm font-semibold tracking-tight text-foreground transition-colors duration-200 group-hover/brand:text-emerald-600 dark:group-hover/brand:text-[#84E83B] sm:text-base',
             labelClassName
           )}>
           {label}

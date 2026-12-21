@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { isSameDay } from 'date-fns'
+import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import { toast } from 'react-hot-toast'
 import FoodList from '@/app/components/left-panel/food-list'
 import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
@@ -176,7 +176,7 @@ export function NutritionDashboard() {
   }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals])
 
   const today = new Date()
-  const previousDaySummary = summaries.find((s) => !isSameDay(new Date(s.date), today))
+  const previousDaySummary = summaries.find((s) => !isSameSummaryDay(s.date, today))
   let proteinPercentageChange: number | undefined
   if (previousDaySummary && previousDaySummary.totalProtein > 0) {
     proteinPercentageChange =

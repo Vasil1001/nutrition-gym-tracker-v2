@@ -14,6 +14,7 @@ import { TruncatedText } from '@/components/ui/truncated-text'
 import { formatHumanPortion, formatPortionCount, getFoodKey } from '@/lib/portion-utils'
 import { Food } from '@/lib/types'
 import { Button } from '@/components/ui/button'
+import { PixelSaveIcon } from '@/app/components/pixel-icons'
 import { SaveMealModal } from './save-meal-modal'
 import { SelectedFoodsModal } from './selected-foods-modal'
 
@@ -96,7 +97,7 @@ export default function SelectedFoodList({
 
           <Table
             className="table-fixed"
-            containerClassName="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-t-lg bg-white dark:bg-[#19191f] [scrollbar-gutter:stable] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
+            containerClassName="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-t-lg bg-white px-1.5 pb-1.5 dark:bg-[#19191f] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
             <SelectedColGroup />
             <TableHeader className="sticky top-0 z-10 bg-white dark:bg-[#19191f]">
               <TableRow className="hover:bg-white dark:hover:bg-[#19191f]">
@@ -170,8 +171,8 @@ export default function SelectedFoodList({
             </TableBody>
           </Table>
 
-          {/* Non-scrolling Totals bar aligned 1:1 with columns above (pr-2.5 matches 10px scrollbar gutter) */}
-          <div className="shrink-0 bg-[#f4f4f5] pr-2.5 dark:bg-[#2e3039]">
+          {/* Non-scrolling Totals bar aligned 1:1 with columns above */}
+          <div className="shrink-0 bg-[#f4f4f5] px-1.5 dark:bg-[#2e3039]">
             <table className="w-full table-fixed text-xs font-medium xl:text-sm">
               <SelectedColGroup />
               <tbody>
@@ -243,7 +244,7 @@ export default function SelectedFoodList({
             </div>
           </div>
 
-          <div className={onSaveMeal ? 'grid grid-cols-2 items-center gap-2' : ''}>
+          <div className={onSaveMeal ? 'grid grid-cols-2 items-stretch gap-2' : ''}>
             {onSaveMeal && (
               <SaveMealModal
                 selectedEntries={selectedEntries}
@@ -255,7 +256,8 @@ export default function SelectedFoodList({
               type="button"
               onClick={onSaveDay}
               disabled={isSaving}
-              className="h-10 w-full min-w-0 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+              className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+              <PixelSaveIcon width={15} height={15} />
               {isSaving ? 'Saving...' : 'Save Day'}
             </Button>
           </div>

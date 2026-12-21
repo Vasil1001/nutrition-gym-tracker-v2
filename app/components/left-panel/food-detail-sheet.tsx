@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Minus, Plus, Sparkles } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
+import { PixelScaleIcon } from '@/app/components/pixel-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -127,7 +128,7 @@ export function FoodDetailSheet({
             </SheetHeader>
 
             <div className="flex items-start gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs text-muted-foreground dark:bg-[#19191f]">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              <PixelScaleIcon width={14} height={14} className="mt-0.5" />
               <span className="leading-relaxed">{portionContext.visualCue}</span>
             </div>
 
