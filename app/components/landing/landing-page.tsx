@@ -37,18 +37,18 @@ export function LandingPage() {
     <div className="min-h-svh overflow-x-hidden bg-[#0f0f12] text-white selection:bg-[#84E83B]/25 selection:text-white">
       {/* Full-bleed Segmented Architectural Navbar */}
       <header className="relative z-20 border-b border-white/[0.09]">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between text-xs">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-[11px] uppercase tracking-[0.06em]">
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
-              className="group/brand flex items-center border-r border-white/[0.09] px-4 transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
+              className="group/brand flex items-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
               <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
             </Link>
             <button
               type="button"
               onClick={handleTryDemo}
               disabled={isGuestLoading}
-              className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px]">
+              className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px] md:px-0">
               Live Demo
             </button>
             <a
@@ -86,11 +86,11 @@ export function LandingPage() {
         <div className="relative mx-auto flex min-h-[470px] max-w-[1360px] flex-col items-center justify-between px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[151px] z-10 hidden w-px bg-white/[0.09] md:block"
+            className="pointer-events-none absolute inset-y-0 left-[151.5px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-[143px] z-10 hidden w-px bg-white/[0.09] md:block"
+            className="pointer-events-none absolute inset-y-0 right-[143.5px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
           />
 
           {/* Top-left orange curve aligned to Live Demo's right divider (248px), extending full-bleed left */}
@@ -153,8 +153,10 @@ export function LandingPage() {
               <span>locked in.</span>
             </h1>
 
-            <p className="mx-auto mt-4 max-w-md text-sm text-zinc-400 sm:text-base">
-              Log calories, protein, and carbs in seconds.
+            <p className="mx-auto mt-5 max-w-md font-mono text-xs tracking-wide text-zinc-400 sm:text-[13px]">
+              Log <span className="text-[#FFB000]/90">calories</span>,{' '}
+              <span className="text-[#38BDF8]/90">protein</span>, and{' '}
+              <span className="text-[#84E83B]/90">carbs</span> in seconds.
             </p>
 
             {/* Primary Live Demo Pill CTA + Sign in / Create free account */}
@@ -175,7 +177,7 @@ export function LandingPage() {
                   )}
                 </span>
                 <span className="font-mono tracking-tight">
-                  {isGuestLoading ? 'Launching Live Demo...' : 'Try Live Demo · Zero signup'}
+                  {isGuestLoading ? 'Launching Live Demo...' : 'Try Live Demo · Guest account'}
                 </span>
                 <span
                   aria-hidden="true"
