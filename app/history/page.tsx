@@ -9,7 +9,7 @@ export default function HistoryPage() {
   const { summaries, isLoadingSummaries, deleteFoodSummary } = useFoodSummaries(session)
 
   return (
-    <div className="pb-10 pt-4">
+    <div className="pb-10 pt-0">
       <FoodHistoryCards
         summaries={summaries}
         onDeleteSummary={deleteFoodSummary}

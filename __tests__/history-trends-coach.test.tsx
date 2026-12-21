@@ -217,7 +217,7 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     )
 
     expect(screen.getByRole('heading', { name: 'Food History' })).toBeInTheDocument()
-    expect(screen.getByText('4 days')).toBeInTheDocument()
+    expect(screen.getByText('4 LOGGED')).toBeInTheDocument()
 
     // Filter Goal Hit (s1, s2 = 2 cards)
     await user.click(screen.getByRole('button', { name: 'Goal Hit' }))

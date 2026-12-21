@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, List, Search, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Search, Trash2 } from 'lucide-react'
 import { FoodSummary } from '@/lib/types'
 import { parseSummaryDate } from '@/lib/food-summary-utils'
 import { useAuth } from '@/app/context/AuthContext'
@@ -30,6 +30,7 @@ import {
 import FoodSummaryCard from './food-summary-card'
 import SummaryModal from './summary-modal'
 import { ConsistencyMatrixCard } from './consistency-matrix-card'
+import { HistoryKpiRow } from './history-kpi-row'
 
 type HistoryFilter = 'all' | 'hit' | 'under'
 type HistoryView = 'cards' | 'list'
@@ -100,39 +101,11 @@ export default function FoodHistoryCards({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Food History</h1>
-          {!isLoading && (
-            <span className="rounded-full bg-[#f4f4f5] px-2.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground dark:bg-[#2e3039]">
-              {summaries.length} {summaries.length === 1 ? 'day' : 'days'}
-            </span>
-          )}
-        </div>
+    <div>
+      <HistoryKpiRow summaries={summaries} targets={userTargets} isLoading={isLoading} />
 
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-0 bg-[#f4f4f5] text-xs hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944]">
-            <Link href="/">Log Today</Link>
-          </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="border-0 bg-[#f4f4f5] text-xs hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944]">
-            <Link href="/trends" className="inline-flex items-center gap-1">
-              View Trends
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* 88-Day Consistency Streak Matrix (GitHub-style) */}
+      <div className="space-y-4 pt-4">
+        {/* 88-Day Consistency Streak Matrix (GitHub-style) */}
       {(isLoading || summaries.length > 0) && (
         <ConsistencyMatrixCard
           summaries={summaries}
@@ -508,6 +481,7 @@ export default function FoodHistoryCards({
         summaries={summaries}
         onDeleteSummary={onDeleteSummary}
       />
+      </div>
     </div>
   )
 }
