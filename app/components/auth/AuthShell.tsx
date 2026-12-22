@@ -1,20 +1,29 @@
 import Link from 'next/link'
 import { BrandMark } from '@/app/components/brand-mark'
+import { AuthShowcasePanel, type AuthShowcaseSlide } from './AuthShowcasePanel'
 
 interface AuthShellProps {
   title: string
   subtitle: string
   topRightLink?: { href: string; label: string }
+  initialShowcase?: AuthShowcaseSlide
   footer?: React.ReactNode
   children: React.ReactNode
 }
 
-export function AuthShell({ title, subtitle, topRightLink, footer, children }: AuthShellProps) {
+export function AuthShell({
+  title,
+  subtitle,
+  topRightLink,
+  initialShowcase = 'cadence',
+  footer,
+  children
+}: AuthShellProps) {
   return (
     <div className="relative flex min-h-svh flex-col overflow-x-clip bg-[#0f0f12] text-white selection:bg-[#84E83B]/25 selection:text-white">
       {/* Full-bleed Segmented Architectural Navbar matching Landing */}
       <header className="relative z-20 border-b border-white/[0.09]">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-xs font-medium uppercase tracking-[0.05em]">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-[11px] font-medium uppercase tracking-[0.05em]">
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
@@ -24,7 +33,7 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
             <Link
               href="/"
               className="hidden items-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-400 transition-colors hover:bg-white/[0.03] hover:text-white sm:flex">
-              ← Back to home
+              ← Back home
             </Link>
           </div>
 
@@ -62,40 +71,46 @@ export function AuthShell({ title, subtitle, topRightLink, footer, children }: A
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-[8%] top-[14%] h-72 w-80 rounded-full bg-[#FF7A00]/[0.11] blur-[110px]"
+          className="pointer-events-none absolute left-[8%] top-[14%] h-72 w-80 rounded-full bg-[#FF7A00]/[0.09] blur-[110px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-[14%] right-[10%] h-64 w-72 rounded-full bg-pink-500/[0.09] blur-[100px]"
+          className="pointer-events-none absolute bottom-[14%] right-[10%] h-64 w-72 rounded-full bg-[#84E83B]/[0.07] blur-[105px]"
         />
 
-        <div className="relative z-10 w-full max-w-[420px] overflow-hidden rounded-lg border border-white/[0.11] bg-[#121216]/95 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:p-8">
+        <div className="relative z-10 grid w-full max-w-[440px] grid-cols-1 overflow-hidden rounded-lg border border-white/[0.11] bg-[#121216]/95 shadow-[0_24px_80px_rgba(0,0,0,0.65)] lg:max-w-[860px] lg:grid-cols-2">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#84E83B]/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-px bg-gradient-to-r from-transparent via-[#84E83B]/45 to-transparent"
           />
 
-          <div className="mb-6 flex flex-col items-center text-center">
-            <Link
-              href="/"
-              aria-label="Gram home"
-              className="group/brand mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0f0f12] transition-colors duration-200 hover:border-[#84E83B]/40 hover:bg-[#16161d] focus:outline-none focus:ring-2 focus:ring-[#84E83B]/40">
-              <BrandMark
-                showLabel={false}
-                iconClassName="h-[22px] w-auto drop-shadow-[0_0_8px_rgba(132,232,59,0.4)]"
-              />
-            </Link>
-            <h1 className="text-2xl font-bold tracking-[-0.03em] text-white">{title}</h1>
-            <p className="mt-1.5 font-mono text-xs tracking-wide text-zinc-400">{subtitle}</p>
+          {/* Left Column: Auth Form */}
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:border-r lg:border-white/[0.09]">
+            <div className="mb-6 flex flex-col items-center text-center lg:items-start lg:text-left">
+              <Link
+                href="/"
+                aria-label="Gram home"
+                className="group/brand mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0f0f12] transition-colors duration-200 hover:border-[#84E83B]/40 hover:bg-[#16161d] focus:outline-none focus:ring-2 focus:ring-[#84E83B]/40">
+                <BrandMark
+                  showLabel={false}
+                  iconClassName="h-[22px] w-auto drop-shadow-[0_0_8px_rgba(132,232,59,0.4)]"
+                />
+              </Link>
+              <h1 className="text-2xl font-bold tracking-[-0.03em] text-white">{title}</h1>
+              <p className="mt-1.5 font-mono text-xs tracking-wide text-zinc-400">{subtitle}</p>
+            </div>
+
+            {children}
+
+            {footer && (
+              <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-zinc-400 lg:text-left">
+                {footer}
+              </div>
+            )}
           </div>
 
-          {children}
-
-          {footer && (
-            <div className="mt-6 border-t border-white/[0.08] pt-5 text-center text-xs text-zinc-400">
-              {footer}
-            </div>
-          )}
+          {/* Right Column: Rotating Interactive Showcase */}
+          <AuthShowcasePanel initialSlide={initialShowcase} />
         </div>
       </main>
     </div>

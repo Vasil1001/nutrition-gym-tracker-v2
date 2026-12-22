@@ -51,6 +51,7 @@ export default function LoginPage() {
       title="Welcome back"
       subtitle="Sign in to your Gram account"
       topRightLink={{ href: '/register', label: 'Create account' }}
+      initialShowcase="cadence"
       footer={
         <p className="text-center text-sm text-zinc-400">
           Don&apos;t have an account?{' '}

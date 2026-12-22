@@ -54,6 +54,7 @@ export default function RegisterPage() {
       title="Create your account"
       subtitle="Save your custom foods, daily targets, and nutrition history"
       topRightLink={{ href: '/login', label: 'Sign in' }}
+      initialShowcase="mosaic"
       footer={
         <p className="text-center text-sm text-zinc-400">
           Already have an account?{' '}
