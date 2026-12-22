@@ -95,7 +95,7 @@ export function LandingHorizonFooter() {
       {/* Soft radial cloud lowered to hug right behind the full logo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-20 h-56 w-80 -translate-x-1/2 rounded-full bg-[#84E83B]/[0.14] blur-3xl transition-all duration-500 group-hover/horizon:scale-125 group-hover/horizon:bg-[#84E83B]/25 sm:top-28 sm:h-64 sm:w-96"
+        className="pointer-events-none absolute left-1/2 top-20 h-56 w-80 -translate-x-1/2 rounded-full bg-[#84E83B]/[0.13] blur-3xl transition-all duration-500 group-hover/horizon:scale-110 group-hover/horizon:bg-[#84E83B]/[0.18] sm:top-28 sm:h-64 sm:w-96"
       />
 
       {/* Full Giant Gram Pixel Bolt sitting cleanly above the curved waves */}
@@ -115,7 +115,7 @@ export function LandingHorizonFooter() {
           <PixelBoltIcon
             width={112}
             height={148}
-            className="h-28 w-auto drop-shadow-[0_0_20px_rgba(132,232,59,0.3)] transition-all duration-500 group-hover/horizon:drop-shadow-[0_0_36px_rgba(132,232,59,0.72)] sm:h-36"
+            className="h-28 w-auto drop-shadow-[0_0_20px_rgba(132,232,59,0.28)] transition-all duration-500 group-hover/horizon:drop-shadow-[0_0_28px_rgba(132,232,59,0.48)] sm:h-36"
           />
         </div>
       </div>

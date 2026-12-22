@@ -37,7 +37,7 @@ export function LandingPage() {
     <div className="min-h-svh overflow-x-hidden bg-[#0f0f12] text-white selection:bg-[#84E83B]/25 selection:text-white">
       {/* Full-bleed Segmented Architectural Navbar */}
       <header className="relative z-20 border-b border-white/[0.09]">
-        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-xs font-medium uppercase tracking-[0.05em]">
+        <div className="mx-auto flex h-12 max-w-[1360px] items-stretch justify-between font-mono text-[11px] font-medium uppercase tracking-[0.05em]">
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
@@ -71,11 +71,8 @@ export function LandingPage() {
             </Link>
             <Link
               href="/register"
-              className="flex items-center justify-center gap-1.5 whitespace-nowrap border-l border-white/[0.09] px-4 font-medium text-white transition-colors hover:bg-white/5 sm:px-5 md:w-[144px]">
-              <span>Sign up</span>
-              <span aria-hidden="true" className="text-[#84E83B]">
-                →
-              </span>
+              className="flex items-center justify-center whitespace-nowrap border-l border-white/[0.09] px-4 font-medium text-white transition-colors hover:bg-white/5 sm:px-5 md:w-[144px]">
+              Create account
             </Link>
           </nav>
         </div>
@@ -86,11 +83,11 @@ export function LandingPage() {
         <div className="relative mx-auto flex min-h-[470px] max-w-[1360px] flex-col items-center justify-between px-5 pb-8 pt-14 sm:px-8 sm:pt-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[151.5px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
+            className="pointer-events-none absolute inset-y-0 left-[151px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-[143.5px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
+            className="pointer-events-none absolute inset-y-0 right-[143px] z-10 hidden w-0 border-l border-white/[0.06] md:block"
           />
 
           {/* Top-left orange curve aligned to Live Demo's right divider (248px), extending full-bleed left */}

@@ -346,6 +346,127 @@
     animation: gram-horizon-bob 4.2s ease-in-out infinite;
   }
 
+  @keyframes gram-arc-sweep {
+    0% {
+      stroke-dashoffset: 19.1;
+    }
+    28% {
+      stroke-dashoffset: 66;
+    }
+    65% {
+      stroke-dashoffset: 7.5;
+    }
+    100% {
+      stroke-dashoffset: 19.1;
+    }
+  }
+
+  .animate-gram-arc-sweep {
+    animation: gram-arc-sweep 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes gram-tick-breathe {
+    0% {
+      transform: translate(0, 0);
+      stroke: rgba(255, 255, 255, 0.16);
+    }
+    42% {
+      transform: translate(var(--dx), var(--dy));
+      stroke: rgba(255, 176, 0, 0.92);
+    }
+    100% {
+      transform: translate(0, 0);
+      stroke: rgba(255, 255, 255, 0.24);
+    }
+  }
+
+  .animate-gram-tick-breathe {
+    animation: gram-tick-breathe 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes gram-sparkle-burst {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 3px, 0) scale(0.35) rotate(-18deg);
+    }
+    24% {
+      opacity: 1;
+      transform: translate3d(var(--sx, 2px), var(--sy, -4px), 0) scale(1.12) rotate(6deg);
+    }
+    68% {
+      opacity: 0.92;
+      transform: translate3d(calc(var(--sx, 2px) * 1.45), calc(var(--sy, -4px) * 1.5), 0) scale(0.96) rotate(14deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--sx, 2px) * 1.8), calc(var(--sy, -4px) * 2), 0) scale(0.4) rotate(24deg);
+    }
+  }
+
+  .animate-gram-sparkle-burst {
+    animation: gram-sparkle-burst 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes gram-macro-sheen {
+    0% {
+      opacity: 0.85;
+    }
+    70% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .animate-gram-macro-sheen {
+    animation: gram-macro-sheen 1650ms ease-out forwards;
+  }
+
+  @keyframes gram-matrix-cell-in {
+    0% {
+      opacity: 0.08;
+      transform: scale(0.76);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-gram-matrix-cell-in {
+    animation: gram-matrix-cell-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes gram-auth-slide-in {
+    0% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-gram-auth-slide-in {
+    animation: gram-auth-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes gram-timer-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .animate-gram-timer-fill {
+    transform-origin: left center;
+    animation: gram-timer-fill 8000ms linear forwards;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-history-card-arrive,
     .animate-gram-bolt,
@@ -365,7 +486,14 @@
     .animate-gram-wave,
     .animate-gram-wave-roll,
     .animate-gram-horizon-sparkle,
-    .animate-gram-horizon-bob {
+    .animate-gram-horizon-bob,
+    .animate-gram-arc-sweep,
+    .animate-gram-tick-breathe,
+    .animate-gram-sparkle-burst,
+    .animate-gram-macro-sheen,
+    .animate-gram-matrix-cell-in,
+    .animate-gram-auth-slide-in,
+    .animate-gram-timer-fill {
       animation: none;
     }
   }
