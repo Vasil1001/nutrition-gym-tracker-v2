@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { LandingCapabilityStrip } from './landing-capability-strip'
 import { LandingDailyEnergyCard } from './landing-daily-energy-card'
 import { LandingStreakCard } from './landing-streak-card'
 import { LandingProteinTrendCard } from './landing-protein-trend-card'
@@ -10,14 +11,6 @@ const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'TDY'] as const
 const PROTEIN_SERIES = [162, 144, 158, 166, 151, 170, 148] as const
 const EQUALIZER_ROWS = [5, 3, 5, 6, 4, 6, 5] as const
 const PROTEIN_TARGET = 155
-
-const CAPABILITIES = [
-  { title: '1-Click Log', sub: 'Fast daily logging', highlight: false, accent: '#ffffff' },
-  { title: 'Live Rings', sub: 'Real-time deltas', highlight: false, accent: '#FFB000' },
-  { title: '7-Day Streak', sub: 'Protein chart', highlight: false, accent: '#38BDF8' },
-  { title: 'Personal BMI', sub: 'Custom goals', highlight: false, accent: '#ffffff' },
-  { title: 'Guest Mode', sub: 'Zero signup wall', highlight: true, accent: '#84E83B' }
-] as const
 
 export function HeroMacroEqualizer() {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
@@ -159,37 +152,7 @@ export function LandingShowcaseGrid() {
   return (
     <>
       {/* 5-Cell Capability Strip (Full-bleed horizontal top hairline) */}
-      <section
-        id="features"
-        aria-label="Core capabilities"
-        className="relative z-20 border-t border-white/[0.09] bg-[#0f0f12] text-center">
-        <div className="mx-auto grid max-w-[1360px] grid-cols-2 sm:grid-cols-5">
-          {CAPABILITIES.map((cap, idx) => (
-            <div
-              key={cap.title}
-              className={[
-                'group relative flex cursor-default flex-col items-center justify-center gap-1 overflow-hidden border-white/[0.09] px-3 py-4 transition-colors duration-200 hover:bg-white/[0.025] sm:py-5',
-                idx < 4 ? 'border-b sm:border-b-0' : 'col-span-2 sm:col-span-1',
-                idx === 0 || idx === 2 ? 'border-r' : '',
-                idx === 1 || idx === 3 ? 'sm:border-r' : ''
-              ].join(' ')}>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-0 h-[1.5px] w-0 -translate-x-1/2 opacity-0 transition-all duration-200 ease-out group-hover:w-[68%] group-hover:opacity-100"
-                style={{ backgroundColor: cap.accent }}
-              />
-              <span
-                className="text-xs font-semibold uppercase tracking-wider transition-transform duration-200 ease-out group-hover:-translate-y-px"
-                style={{ color: cap.highlight ? '#84E83B' : '#ffffff' }}>
-                {cap.title}
-              </span>
-              <span className="text-xs text-zinc-500 transition-colors duration-200 group-hover:text-zinc-400">
-                {cap.sub}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <LandingCapabilityStrip />
 
       {/* 2x2 Architectural Product Preview (Full-bleed horizontal dividers between rows) */}
       <section id="preview" aria-label="Product preview" className="relative z-20 bg-[#0f0f12]">

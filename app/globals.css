@@ -467,6 +467,62 @@
     animation: gram-timer-fill 8000ms linear forwards;
   }
 
+  @keyframes gram-hero-spark-float {
+    0%, 100% {
+      transform: translate3d(0px, 0px, 0) rotate(-13deg);
+    }
+    50% {
+      transform: translate3d(0px, -7px, 0) rotate(-10deg);
+    }
+  }
+
+  .animate-gram-hero-spark-float {
+    animation: gram-hero-spark-float 5.6s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes gram-hero-spark-float-right {
+    0%, 100% {
+      transform: translate3d(0px, 0px, 0) rotate(11deg);
+    }
+    50% {
+      transform: translate3d(0px, -6px, 0) rotate(14deg);
+    }
+  }
+
+  .animate-gram-hero-spark-float-right {
+    animation: gram-hero-spark-float-right 6.4s ease-in-out -2.2s infinite;
+    will-change: transform;
+  }
+
+  @keyframes gram-hero-spark-trace {
+    0% {
+      stroke-dashoffset: 130;
+      opacity: 0.4;
+    }
+    24% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    76% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    92% {
+      stroke-dashoffset: -130;
+      opacity: 0.35;
+    }
+    100% {
+      stroke-dashoffset: -130;
+      opacity: 0.35;
+    }
+  }
+
+  .animate-gram-hero-spark-trace {
+    stroke-dasharray: 130;
+    animation: gram-hero-spark-trace 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-history-card-arrive,
     .animate-gram-bolt,
@@ -493,7 +549,10 @@
     .animate-gram-macro-sheen,
     .animate-gram-matrix-cell-in,
     .animate-gram-auth-slide-in,
-    .animate-gram-timer-fill {
+    .animate-gram-timer-fill,
+    .animate-gram-hero-spark-float,
+    .animate-gram-hero-spark-float-right,
+    .animate-gram-hero-spark-trace {
       animation: none;
     }
   }
