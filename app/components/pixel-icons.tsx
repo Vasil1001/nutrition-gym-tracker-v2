@@ -6,22 +6,112 @@ export interface PixelIconProps {
   height?: number
 }
 
+export type BoltPresetKey =
+  | 'og'
+  | 'tight-cut'
+  | 'tight-cut-tapered'
+  | 'custom-a'
+  | 'custom-a-flush'
+export type BoltPaletteKey = 'royal-azure' | 'balanced-cool' | 'punchy' | 'og-fire'
+
+const BOLT_PALETTES: Record<
+  BoltPaletteKey,
+  { b1: string; b2: string; g: string; o: string; r: string }
+> = {
+  'royal-azure': { b1: '#2563EB', b2: '#3B82F6', g: '#5CD62B', o: '#FF7A00', r: '#FA4B21' },
+  'balanced-cool': { b1: '#1D9BF0', b2: '#4CC9F0', g: '#5CD62B', o: '#FF7A00', r: '#FA4B21' },
+  punchy: { b1: '#1FB6FF', b2: '#67D4FF', g: '#4BC92B', o: '#FF7A00', r: '#FA4B21' },
+  'og-fire': { b1: '#FFB000', b2: '#FFB000', g: '#84E83B', o: '#FF7A00', r: '#FA4B21' }
+}
+
+const BOLT_PRESETS: Record<
+  BoltPresetKey,
+  {
+    viewBox: string
+    rects: ReadonlyArray<{ x: number; y: number; w: number; h: number; c: 'b1' | 'b2' | 'g' | 'o' | 'r' }>
+  }
+> = {
+  /** 01 · Current Bolt (OG blocks) */
+  og: {
+    viewBox: '0 0 9 12',
+    rects: [
+      { x: 4, y: 0, w: 4, h: 2, c: 'b1' },
+      { x: 3, y: 2, w: 3, h: 2, c: 'b2' },
+      { x: 2, y: 4, w: 6, h: 2, c: 'g' },
+      { x: 4, y: 6, w: 3, h: 2, c: 'o' },
+      { x: 3, y: 8, w: 2, h: 2, c: 'r' },
+      { x: 2, y: 10, w: 2, h: 2, c: 'r' }
+    ]
+  },
+  /** 02 · Tighter Center Cut */
+  'tight-cut': {
+    viewBox: '0 0 9 12',
+    rects: [
+      { x: 4, y: 0, w: 4, h: 2, c: 'b1' },
+      { x: 2, y: 2, w: 4, h: 2, c: 'b2' },
+      { x: 1, y: 4, w: 6, h: 2, c: 'g' },
+      { x: 4, y: 6, w: 4, h: 2, c: 'o' },
+      { x: 3, y: 8, w: 3, h: 2, c: 'r' },
+      { x: 1, y: 10, w: 3, h: 2, c: 'r' }
+    ]
+  },
+  /** 02b · Tighter Center Cut with 2px tapered bottom tip */
+  'tight-cut-tapered': {
+    viewBox: '0 0 9 12',
+    rects: [
+      { x: 4, y: 0, w: 4, h: 2, c: 'b1' },
+      { x: 2, y: 2, w: 4, h: 2, c: 'b2' },
+      { x: 1, y: 4, w: 6, h: 2, c: 'g' },
+      { x: 4, y: 6, w: 4, h: 2, c: 'o' },
+      { x: 3, y: 8, w: 3, h: 2, c: 'r' },
+      { x: 2, y: 10, w: 2, h: 2, c: 'r' }
+    ]
+  },
+  /** 04 · Custom A (3→4→7→4→3→2 tapered flow) */
+  'custom-a': {
+    viewBox: '0 0 10 12',
+    rects: [
+      { x: 5, y: 0, w: 3, h: 2, c: 'b1' },
+      { x: 3, y: 2, w: 4, h: 2, c: 'b2' },
+      { x: 2, y: 4, w: 7, h: 2, c: 'g' },
+      { x: 4, y: 6, w: 4, h: 2, c: 'o' },
+      { x: 3, y: 8, w: 3, h: 2, c: 'r' },
+      { x: 2, y: 10, w: 2, h: 2, c: 'r' }
+    ]
+  },
+  /** 04b · Custom A · Flush Top (top blue aligned flush with green right edge) */
+  'custom-a-flush': {
+    viewBox: '0 0 10 12',
+    rects: [
+      { x: 5, y: 0, w: 4, h: 2, c: 'b1' },
+      { x: 3, y: 2, w: 4, h: 2, c: 'b2' },
+      { x: 2, y: 4, w: 7, h: 2, c: 'g' },
+      { x: 4, y: 6, w: 4, h: 2, c: 'o' },
+      { x: 3, y: 8, w: 3, h: 2, c: 'r' },
+      { x: 2, y: 10, w: 2, h: 2, c: 'r' }
+    ]
+  }
+}
+
+const ACTIVE_BOLT_PRESET: BoltPresetKey = 'custom-a-flush' // 'og' | 'tight-cut' | 'tight-cut-tapered' | 'custom-a' | 'custom-a-flush'
+const ACTIVE_BOLT_PALETTE: BoltPaletteKey = 'royal-azure' // 'royal-azure' | 'balanced-cool' | 'punchy' | 'og-fire'
+
 /** Brand energy bolt (Gram logo & hero headline) */
 export function PixelBoltIcon({ className, width = 14, height = 18 }: PixelIconProps) {
+  const preset = BOLT_PRESETS[ACTIVE_BOLT_PRESET]
+  const palette = BOLT_PALETTES[ACTIVE_BOLT_PALETTE]
+
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 9 12"
+      viewBox={preset.viewBox}
       aria-hidden="true"
       style={{ shapeRendering: 'crispEdges' }}
       className={cn('shrink-0', className)}>
-      <rect x="4" y="0" width="4" height="2" fill="#FFB000" />
-      <rect x="3" y="2" width="3" height="2" fill="#FFB000" />
-      <rect x="2" y="4" width="6" height="2" fill="#84E83B" />
-      <rect x="4" y="6" width="3" height="2" fill="#FF7A00" />
-      <rect x="3" y="8" width="2" height="2" fill="#FA4B21" />
-      <rect x="2" y="10" width="2" height="2" fill="#FA4B21" />
+      {preset.rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={palette[r.c]} />
+      ))}
     </svg>
   )
 }
