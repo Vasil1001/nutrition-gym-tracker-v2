@@ -40,7 +40,7 @@ export function LandingPage() {
         {/* Continuous vertical architectural rails extending from top of navbar down to capability strip */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-30 mx-auto hidden max-w-[1360px] md:block">
+          className="pointer-events-none absolute inset-0 z-30 mx-auto hidden max-w-[1360px] min-[1100px]:block">
           <div className="absolute inset-y-0 left-[152px] w-px bg-white/[0.09]" />
           <div className="absolute inset-y-0 right-[144px] w-px bg-white/[0.09]" />
         </div>
@@ -51,7 +51,7 @@ export function LandingPage() {
             <div className="flex shrink-0 items-stretch">
               <Link
                 href="/"
-                className="group/brand flex items-center justify-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px] md:border-r-0">
+                className="group/brand flex items-center justify-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px] min-[1100px]:border-r-0">
                 <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
               </Link>
               <button
@@ -81,7 +81,7 @@ export function LandingPage() {
               </Link>
               <Link
                 href="/register"
-                className="flex items-center justify-center whitespace-nowrap border-l border-white/[0.09] px-4 font-medium text-white transition-colors hover:bg-white/5 sm:px-5 md:w-[144px] md:border-l-0">
+                className="flex items-center justify-center whitespace-nowrap border-l border-white/[0.09] px-4 font-medium text-white transition-colors hover:bg-white/5 sm:px-5 md:w-[144px] min-[1100px]:border-l-0">
                 Create account
               </Link>
             </nav>
