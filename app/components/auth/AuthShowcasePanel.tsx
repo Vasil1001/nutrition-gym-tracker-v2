@@ -262,16 +262,16 @@ export function AuthShowcasePanel({ initialSlide = 'cadence' }: { initialSlide?:
                         let color = '#FFB000'
                         if (rowIdx === count - 1 && hit) color = '#84E83B'
                         else if (rowIdx >= Math.floor(count / 2)) color = '#38BDF8'
-                        const dropDelayMs = 60 + colIdx * 55 + rowIdx * 48
-                        const pulseDelayMs = 1050 + colIdx * 220
+                        const riseDelayMs = 160 + colIdx * 52 + rowIdx * 48
+                        const pulseDelayMs = 1180 + colIdx * 220
                         return (
                           <div
                             key={rowIdx}
-                            className="animate-gram-eq-drop h-2.5 w-full"
+                            className="animate-gram-eq-vu-rise h-2.5 w-full"
                             style={
                               {
                                 backgroundColor: color,
-                                '--eq-drop-delay': `${dropDelayMs}ms`,
+                                '--eq-rise-delay': `${riseDelayMs}ms`,
                                 '--eq-pulse-delay': `${pulseDelayMs}ms`
                               } as CSSProperties
                             }

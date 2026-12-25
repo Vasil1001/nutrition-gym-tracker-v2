@@ -132,15 +132,15 @@ export function MacroEqualizerCard({
                       } else if (rowIdx >= Math.floor(day.segments / 2)) {
                         colorClass = 'bg-[#38BDF8]'
                       }
-                      const dropDelayMs = 60 + colIdx * 55 + rowIdx * 48
-                      const pulseDelayMs = 1050 + colIdx * 240
+                      const riseDelayMs = 80 + colIdx * 52 + rowIdx * 48
+                      const pulseDelayMs = 1100 + colIdx * 240
                       return (
                         <div
                           key={rowIdx}
-                          className={cn('animate-gram-eq-drop h-3 w-full sm:h-3.5', colorClass)}
+                          className={cn('animate-gram-eq-vu-rise h-3 w-full sm:h-3.5', colorClass)}
                           style={
                             {
-                              '--eq-drop-delay': `${dropDelayMs}ms`,
+                              '--eq-rise-delay': `${riseDelayMs}ms`,
                               '--eq-pulse-delay': `${pulseDelayMs}ms`
                             } as CSSProperties
                           }

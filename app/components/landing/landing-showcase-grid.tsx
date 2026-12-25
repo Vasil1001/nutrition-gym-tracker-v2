@@ -14,6 +14,23 @@ const PROTEIN_TARGET = 155
 
 export function HeroMacroEqualizer() {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let raf1 = 0
+    let raf2 = 0
+    const timer = window.setTimeout(() => {
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => setReady(true))
+      })
+    }, 180)
+
+    return () => {
+      window.clearTimeout(timer)
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
+    }
+  }, [])
 
   return (
     <div className="relative z-20 mx-auto mt-11 w-full max-w-[740px]">
@@ -77,16 +94,19 @@ export function HeroMacroEqualizer() {
                 let color = '#FFB000'
                 if (rowIdx === count - 1 && hit) color = '#84E83B'
                 else if (rowIdx >= Math.floor(count / 2)) color = '#38BDF8'
-                const dropDelayMs = 60 + colIdx * 55 + rowIdx * 48
+                const riseDelayMs = 40 + colIdx * 52 + rowIdx * 48
                 const pulseDelayMs = 1050 + colIdx * 240
                 return (
                   <div
                     key={rowIdx}
-                    className="animate-gram-eq-drop h-3 w-full transition-shadow duration-150 sm:h-3.5"
+                    className={[
+                      'h-3 w-full transition-shadow duration-150 sm:h-3.5',
+                      ready ? 'animate-gram-eq-vu-rise' : 'motion-safe:opacity-0'
+                    ].join(' ')}
                     style={
                       {
                         backgroundColor: color,
-                        '--eq-drop-delay': `${dropDelayMs}ms`,
+                        '--eq-rise-delay': `${riseDelayMs}ms`,
                         '--eq-pulse-delay': `${pulseDelayMs}ms`,
                         boxShadow: isHovered ? `0 0 10px ${color}33` : undefined
                       } as CSSProperties
