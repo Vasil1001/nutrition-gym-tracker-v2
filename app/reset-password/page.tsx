@@ -60,18 +60,39 @@ export default function ResetPasswordPage() {
       }
     })
 
-    supabase.auth
-      .getSession()
-      .then(({ data: { session } }) => {
+    const code = queryParams.get('code')
+
+    const initRecoverySession = async () => {
+      try {
+        // Fallback if a PKCE reset link lands directly on /reset-password?code=...
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code)
+          if (!isMounted) return
+          if (error) {
+            setFormError(
+              'This password reset link is invalid or has expired. Please request a new one.'
+            )
+            setIsReady(true)
+            return
+          }
+          window.history.replaceState({}, '', '/reset-password')
+        }
+
+        const {
+          data: { session }
+        } = await supabase.auth.getSession()
         if (!isMounted) return
         if (session) {
           setHasRecoverySession(true)
         }
-        setIsReady(true)
-      })
-      .catch(() => {
+      } catch {
+        // Fall through and render expired state
+      } finally {
         if (isMounted) setIsReady(true)
-      })
+      }
+    }
+
+    initRecoverySession()
 
     return () => {
       isMounted = false
