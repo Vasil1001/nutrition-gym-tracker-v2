@@ -70,7 +70,7 @@ export default function FoodSummaryCard({
     <>
       <Card
         className={cn(
-          'group cursor-pointer overflow-hidden rounded-xl border-0 transition-all duration-150 hover:bg-[#eaeaee] active:scale-[0.985] dark:hover:bg-[#343742]',
+          'group cursor-pointer overflow-hidden rounded-xl border-0 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#eaeaee] active:scale-[0.985] motion-reduce:hover:translate-y-0 dark:hover:bg-[#343742]',
           isSelected
             ? 'ring-[2px] ring-inset ring-primary dark:bg-[#323540]'
             : isProteinTargetHit

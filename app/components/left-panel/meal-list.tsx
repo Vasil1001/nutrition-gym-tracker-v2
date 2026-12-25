@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { PixelBowlIcon } from '@/app/components/pixel-icons'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -68,6 +69,21 @@ export function MealList({
   const [mealToPreview, setMealToPreview] = useState<HydratedSavedMeal | null>(null)
   const [mealToEdit, setMealToEdit] = useState<SavedMeal | null>(null)
   const [mealToDelete, setMealToDelete] = useState<SavedMeal | null>(null)
+  const [flashedMealId, setFlashedMealId] = useState<string | null>(null)
+  const flashTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current)
+    }
+  }, [])
+
+  const handleLogWithFlash = (meal: SavedMeal) => {
+    onLogMeal(meal)
+    setFlashedMealId(meal.id)
+    if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current)
+    flashTimerRef.current = window.setTimeout(() => setFlashedMealId(null), 480)
+  }
 
   const hydratedMeals = useMemo(
     () => meals.map((meal) => hydrateMealWithLiveFoods(meal, foods)),
@@ -154,7 +170,15 @@ export function MealList({
             return (
               <Card
                 key={meal.id}
-                className="flex flex-col justify-between gap-3.5 rounded-xl border border-transparent p-4 transition-colors hover:bg-[#eaeaee] dark:hover:bg-[#343742]">
+                className={cn(
+                  'group relative flex flex-col justify-between gap-3.5 overflow-hidden rounded-xl border border-transparent p-4 transition-all duration-150 hover:bg-[#eaeaee] dark:hover:bg-[#343742]',
+                  flashedMealId === meal.id &&
+                    'border-emerald-500/60 bg-emerald-500/[0.06] dark:border-[#84E83B]/70 dark:bg-[#84E83B]/[0.07]'
+                )}>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-3 left-0 w-[2.5px] rounded-r bg-emerald-500 opacity-0 transition-opacity duration-150 group-hover:opacity-100 dark:bg-[#84E83B]"
+                />
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
@@ -244,7 +268,7 @@ export function MealList({
                     type="button"
                     size="sm"
                     aria-label={`Log meal ${meal.name}`}
-                    onClick={() => onLogMeal(meal)}
+                    onClick={() => handleLogWithFlash(meal)}
                     className="h-9 w-full gap-1.5 rounded-lg text-xs font-semibold">
                     <Plus className="h-3.5 w-3.5" />
                     Log Meal

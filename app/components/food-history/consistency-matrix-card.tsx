@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
@@ -36,6 +36,8 @@ export function ConsistencyMatrixCard({
   onSelectSummary
 }: ConsistencyMatrixCardProps) {
   const [windowOffset, setWindowOffset] = useState(0)
+  const [spotlightStreak, setSpotlightStreak] = useState(false)
+  const hasPaginatedRef = useRef(false)
   const effectiveRef = useMemo(
     () => subDays(referenceDate ?? new Date(), windowOffset * ROWS * COLS),
     [referenceDate, windowOffset]
@@ -57,6 +59,24 @@ export function ConsistencyMatrixCard({
         : `${format(matrix.cells[0].date, 'MMM d')} – ${format(matrix.cells[matrix.cells.length - 1].date, 'MMM d, yyyy')}`
       : `LAST ${matrix.totalDays} DAYS`
 
+  const activeStreakKeys = useMemo(() => {
+    const keys = new Set<string>()
+    if (streak.currentStreak <= 0 || windowOffset !== 0) return keys
+    const reversed = [...matrix.cells].reverse()
+    let started = false
+    for (const cell of reversed) {
+      if (cell.level === 4) {
+        started = true
+        keys.add(cell.dateKey)
+        if (keys.size >= streak.currentStreak) break
+      } else if (started) {
+        break
+      }
+    }
+    return keys
+  }, [matrix.cells, streak.currentStreak, windowOffset])
+
+  const shouldAnimateSweep = windowOffset === 0 && !hasPaginatedRef.current
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const effectiveActiveKey = highlightedDateKey ?? hoveredKey
   const activeCell: ConsistencyMatrixCell | null = useMemo(() => {
@@ -102,7 +122,10 @@ export function ConsistencyMatrixCard({
             <button
               type="button"
               aria-label="Previous period"
-              onClick={() => setWindowOffset((prev) => prev + 1)}
+              onClick={() => {
+                hasPaginatedRef.current = true
+                setWindowOffset((prev) => prev + 1)
+              }}
               className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground dark:hover:bg-white/10">
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -110,14 +133,23 @@ export function ConsistencyMatrixCard({
               type="button"
               aria-label="Next period"
               disabled={windowOffset === 0}
-              onClick={() => setWindowOffset((prev) => Math.max(0, prev - 1))}
+              onClick={() => {
+                hasPaginatedRef.current = true
+                setWindowOffset((prev) => Math.max(0, prev - 1))
+              }}
               className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10">
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
         <div className="flex items-center gap-2 tabular-nums">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-[#FFB000]">
+          <span
+            onMouseEnter={() => streak.currentStreak > 0 && windowOffset === 0 && setSpotlightStreak(true)}
+            onMouseLeave={() => setSpotlightStreak(false)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded px-1 py-0.5 font-semibold text-amber-600 transition-colors dark:text-[#FFB000]',
+              streak.currentStreak > 0 && windowOffset === 0 && 'cursor-default hover:bg-amber-500/10'
+            )}>
             <PixelFlameIcon width={11} height={13} className="animate-gram-flame" />
             <span>{streak.currentStreak}D STREAK</span>
           </span>
@@ -162,9 +194,11 @@ export function ConsistencyMatrixCard({
                 style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
                 {columns.map((col, colIdx) => (
                   <div key={colIdx} className="flex flex-col gap-1.5">
-                    {col.map((cell) => {
+                    {col.map((cell, rowIdx) => {
                       const isActive = activeCell?.dateKey === cell.dateKey
                       const isExternalHighlight = highlightedDateKey === cell.dateKey
+                      const isDimmedBySpotlight =
+                        spotlightStreak && !activeStreakKeys.has(cell.dateKey)
                       const label = cell.summary
                         ? `${cell.weekdayLabel}, ${cell.shortDate}: ${cell.protein}g protein (${cell.proteinPct}% of target)`
                         : `${cell.weekdayLabel}, ${cell.shortDate}: No entry`
@@ -182,9 +216,16 @@ export function ConsistencyMatrixCard({
                               onSelectSummary(cell.summary)
                             }
                           }}
+                          style={
+                            shouldAnimateSweep
+                              ? { animationDelay: `${Math.round((colIdx + rowIdx * 1.6) * 22)}ms` }
+                              : undefined
+                          }
                           className={cn(
-                            'relative flex h-7 w-full items-center justify-center rounded-[3px] font-mono text-[10px] tabular-nums leading-none transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                            cell.summary ? 'cursor-pointer hover:scale-[1.06]' : 'cursor-default',
+                            'relative flex h-7 w-full items-center justify-center rounded-[3px] font-mono text-[10px] tabular-nums leading-none transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                            shouldAnimateSweep && 'animate-gram-matrix-cell-in',
+                            cell.summary ? 'cursor-pointer hover:z-20 hover:scale-[1.13]' : 'cursor-default',
+                            isDimmedBySpotlight && 'opacity-20',
                             isExternalHighlight
                               ? 'z-20 scale-[1.12] ring-2 ring-primary ring-offset-1 ring-offset-white dark:ring-offset-[#19191f]'
                               : isActive &&

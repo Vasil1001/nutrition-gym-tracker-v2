@@ -380,7 +380,10 @@ export function ProteinChart({
                   (dataMax: number) => Math.ceil(Math.max(dataMax || 0, activeTarget) + yHeadroom)
                 ]}
               />
-              <Tooltip content={<CustomTooltip metric={activeMetric} />} />
+              <Tooltip
+                cursor={{ stroke: 'rgba(255,255,255,0.22)', strokeDasharray: '2 3' }}
+                content={<CustomTooltip metric={activeMetric} />}
+              />
               {activeTarget > 0 && (
                 <ReferenceLine
                   y={activeTarget}
@@ -396,6 +399,8 @@ export function ProteinChart({
                 dataKey="value"
                 stroke={config.color}
                 strokeWidth={2.2}
+                animationDuration={750}
+                animationEasing="ease-out"
                 dot={<CustomDot color={config.color} />}
                 activeDot={{ r: 7, fill: config.color, stroke: '#fff', strokeWidth: 2 }}
               />

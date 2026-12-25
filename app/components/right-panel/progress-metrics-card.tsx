@@ -1,8 +1,9 @@
 'use client'
 
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
+import { PixelSparkle } from '@/app/components/ui/pixel-sparkle'
 
 interface ProgressMetricsCardProps {
   totals: {
@@ -42,7 +43,19 @@ export function DashboardSemiGauge({
   hideLabel = false
 }: DashboardSemiGaugeProps) {
   const gradientId = useId()
+  const [isHovered, setIsHovered] = useState(false)
+  const [sparkleKey, setSparkleKey] = useState(0)
   const percentage = target > 0 ? Math.min(100, Math.max(0, (current / target) * 100)) : 0
+  const rawPct = target > 0 ? Math.round((current / target) * 100) : 0
+  const prevPctRef = useRef(rawPct)
+
+  // Fire a one-shot sparkle burst only when crossing 100% of a daily target
+  useEffect(() => {
+    if (prevPctRef.current < 100 && rawPct >= 100 && target > 0) {
+      setSparkleKey((prev) => prev + 1)
+    }
+    prevPctRef.current = rawPct
+  }, [rawPct, target])
 
   const radius = 48
   const strokeWidth = 8
@@ -56,9 +69,20 @@ export function DashboardSemiGauge({
     unit === 'cal' ? Math.round(current).toLocaleString() : `${Math.round(current)}g`
   const displayTarget =
     unit === 'cal' ? `/ ${Math.round(target).toLocaleString()}` : `/ ${Math.round(target)}g`
+  const remaining = Math.max(0, Math.round(target - current))
+  const hoverPrimary = `${rawPct}%`
+  const hoverSecondary =
+    remaining > 0
+      ? unit === 'cal'
+        ? `${remaining.toLocaleString()} left`
+        : `${remaining}g left`
+      : 'Goal hit'
 
   return (
-    <div className="flex flex-col items-center">
+    <div
+      className="group flex flex-col items-center"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}>
       {!hideLabel && (
         <div className="mb-0.5">
           <MacroTooltip macro={macroKey} showIcon>
@@ -68,6 +92,18 @@ export function DashboardSemiGauge({
       )}
 
       <div className={`relative w-full ${maxWidthClass}`}>
+        {sparkleKey > 0 && (
+          <div
+            key={sparkleKey}
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1 right-1 z-10">
+            <PixelSparkle
+              size={10}
+              color={macroKey === 'protein' ? '#38BDF8' : '#84E83B'}
+              className="animate-gram-sparkle-burst"
+            />
+          </div>
+        )}
         <svg viewBox="0 0 120 64" className="w-full overflow-visible">
           <defs>
             <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -80,7 +116,7 @@ export function DashboardSemiGauge({
           <path
             d={arcPath}
             fill="none"
-            className="stroke-black/10 dark:stroke-white/15"
+            className="stroke-black/10 transition-colors duration-200 group-hover:stroke-black/15 dark:stroke-white/15 dark:group-hover:stroke-white/25"
             strokeWidth={strokeWidth}
             strokeLinecap="round"
           />
@@ -91,14 +127,15 @@ export function DashboardSemiGauge({
               d={arcPath}
               fill="none"
               stroke={`url(#${gradientId})`}
-              strokeOpacity={0.22}
+              strokeOpacity={isHovered ? 0.36 : 0.22}
               strokeWidth={strokeWidth + 4}
               strokeLinecap="round"
               strokeDasharray={arcLength}
               strokeDashoffset={dashOffset}
               style={{
                 filter: 'blur(3px)',
-                transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)'
+                transition:
+                  'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 180ms ease-out'
               }}
             />
           )}
@@ -109,12 +146,13 @@ export function DashboardSemiGauge({
               d={arcPath}
               fill="none"
               stroke={`url(#${gradientId})`}
-              strokeWidth={strokeWidth}
+              strokeWidth={isHovered ? strokeWidth + 0.8 : strokeWidth}
               strokeLinecap="round"
               strokeDasharray={arcLength}
               strokeDashoffset={dashOffset}
               style={{
-                transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)'
+                transition:
+                  'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 180ms ease-out'
               }}
             />
           )}
@@ -127,7 +165,7 @@ export function DashboardSemiGauge({
             fontWeight="700"
             style={{ letterSpacing: '-0.02em' }}
             className="fill-foreground font-bold tabular-nums">
-            {displayCurrent}
+            {isHovered && target > 0 ? hoverPrimary : displayCurrent}
           </text>
           <text
             x={cx}
@@ -136,7 +174,7 @@ export function DashboardSemiGauge({
             fontSize="10.5"
             fontWeight="500"
             className="fill-muted-foreground font-medium tabular-nums">
-            {displayTarget}
+            {isHovered && target > 0 ? hoverSecondary : displayTarget}
           </text>
         </svg>
       </div>
