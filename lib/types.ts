@@ -16,6 +16,8 @@ export type FoodCardProps = {
   onRemoveFoodCard: () => void
   onOpenDetail?: () => void
   activeSortMetric?: 'protein' | 'calories' | 'carbs' | null
+  isNew?: boolean
+  onDismissNew?: () => void
 }
 
 export type FoodItem = {

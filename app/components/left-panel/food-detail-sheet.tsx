@@ -13,10 +13,12 @@ import {
   SheetTitle
 } from '@/components/ui/sheet'
 import { formatPortionCount, formatScaledServing, getPortionContext, roundPortionCount } from '@/lib/portion-utils'
+import { displayServingLabel, getGrainPrepHint, getUnitSizeRule } from '@/lib/portion-presets'
 import type { UpdateFoodInput } from '@/hooks/useFoodData'
 import type { Food } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { EditFoodForm } from './edit-food-form'
+import { PortionUnitPicker } from './portion-unit-picker'
 
 interface FoodDetailSheetProps {
   food: Food | null
@@ -55,6 +57,11 @@ export function FoodDetailSheet({
 
   const portionContext = useMemo(
     () => (food ? getPortionContext(food) : null),
+    [food]
+  )
+  const unitSizeRule = useMemo(() => (food ? getUnitSizeRule(food.name) : null), [food])
+  const grainPrepHint = useMemo(
+    () => (food ? getGrainPrepHint(food.name, food.serving_size) : null),
     [food]
   )
 
@@ -121,9 +128,16 @@ export function FoodDetailSheet({
         {food && portionContext && (
           <div className="space-y-5">
             <SheetHeader className="space-y-1 pr-6 text-left">
-              <SheetTitle className="text-xl font-bold tracking-tight text-foreground">{food.name}</SheetTitle>
+              <div className="flex items-center gap-2">
+                <SheetTitle className="text-xl font-bold tracking-tight text-foreground">{food.name}</SheetTitle>
+                {grainPrepHint && (
+                  <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-300">
+                    {grainPrepHint}
+                  </span>
+                )}
+              </div>
               <SheetDescription className="text-xs text-muted-foreground">
-                Base serving: {food.serving_size}{currentCount > 0 ? ` · Currently x${formatPortionCount(currentCount)} today` : ''}
+                Base serving: {displayServingLabel(food)}{currentCount > 0 ? ` · Currently x${formatPortionCount(currentCount)} today` : ''}
               </SheetDescription>
             </SheetHeader>
 
@@ -148,6 +162,15 @@ export function FoodDetailSheet({
 
             {activeTab === 'portion' ? (
               <div className="space-y-4">
+                {unitSizeRule && portionContext.baseAmount?.unit === 'g' && (
+                  <PortionUnitPicker
+                    key={food.id ?? food.name}
+                    rule={unitSizeRule}
+                    baseGrams={portionContext.baseAmount.amount}
+                    currentMultiplier={effectiveMultiplier}
+                    onSelectMultiplier={setMultiplierSynced}
+                  />
+                )}
                 <div className="space-y-2">
                   <p className="text-xs font-medium text-muted-foreground">Quick Portions</p>
                   <div className="flex flex-wrap gap-2">

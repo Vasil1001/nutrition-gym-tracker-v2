@@ -39,8 +39,8 @@ export default function RightPanel({
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
   return (
-    <div className="relative order-1 pt-3.5 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:order-2 md:max-h-[calc(100vh-11rem)] md:overflow-y-auto md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
-      <div className="space-y-3.5 pb-2">
+    <div className="relative order-1 pt-3.5 md:order-2 md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+      <div className="space-y-3.5 pb-2 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:max-h-[calc(100vh-12rem)] md:overflow-y-auto">
         <BMIDailyGoals
           savedTargets={targets}
           onGoalsUpdate={updateTargets}

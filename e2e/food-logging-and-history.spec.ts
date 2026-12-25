@@ -10,6 +10,14 @@ async function registerFreshUser(page: Page) {
   await page.getByLabel('Confirm password', { exact: true }).fill('password123')
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page).toHaveURL(/\/$/)
+  const onboardingDialog = page.getByRole('dialog', { name: 'Set macro targets' })
+  try {
+    await onboardingDialog.waitFor({ state: 'visible', timeout: 3000 })
+    await page.keyboard.press('Escape')
+    await expect(onboardingDialog).toBeHidden()
+  } catch {
+    // Already dismissed or targets exist
+  }
   await expect(page.getByRole('heading', { name: 'Chicken Breast' })).toBeVisible()
 }
 
@@ -47,15 +55,51 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await expect(page.getByRole('heading', { name: 'White Rice' })).toBeHidden()
     await searchInput.fill('')
 
-    // 4. Add a custom food and delete it
+    // 4. Add a food via Search Database (mocked /api/foods/search)
+    await page.route('**/api/foods/search*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sources: { usda: 'ok', off: 'ok' },
+          results: [
+            {
+              externalId: 'usda:169910',
+              source: 'usda',
+              name: 'Mango (raw)',
+              per100g: { calories: 60, protein: 0.8, carbs: 15 },
+              portions: [
+                { label: '1 cup pieces', grams: 165 },
+                { label: '100g', grams: 100 }
+              ]
+            }
+          ]
+        })
+      })
+    })
+
     await page.getByRole('button', { name: 'Add Food' }).click()
     const addDialog = page.getByRole('dialog')
-    await addDialog.getByLabel('Food Name').fill('Skyr')
-    await addDialog.getByLabel('Serving Size').fill('150g')
-    await addDialog.getByLabel(/Protein/i).fill('18')
-    await addDialog.getByLabel(/Calories/i).fill('95')
-    await addDialog.getByLabel(/Carbs/i).fill('6')
-    await addDialog.getByRole('button', { name: 'Add Food' }).click()
+    await addDialog.getByLabel('Search USDA and branded foods').fill('mango')
+    await addDialog.getByRole('button', { name: /Mango \(raw\)/i }).click()
+    await addDialog.getByRole('button', { name: /1 cup pieces/i }).click()
+    await expect(addDialog.getByText('99')).toBeVisible()
+    await addDialog.getByRole('button', { name: 'Add to My Foods' }).click()
+    await expect(addDialog).toBeHidden()
+    await searchInput.fill('Mango (raw)')
+    await expect(page.getByRole('heading', { name: 'Mango (raw)' })).toBeVisible()
+    await searchInput.fill('')
+
+    // 4b. Add a custom food and delete it
+    await page.getByRole('button', { name: 'Add Food' }).click()
+    const customDialog = page.getByRole('dialog')
+    await customDialog.getByRole('tab', { name: 'Custom' }).click()
+    await customDialog.getByLabel('Food Name').fill('Skyr')
+    await customDialog.getByLabel('Serving Size').fill('150g')
+    await customDialog.getByLabel(/Protein/i).fill('18')
+    await customDialog.getByLabel(/Calories/i).fill('95')
+    await customDialog.getByLabel(/Carbs/i).fill('6')
+    await customDialog.getByRole('button', { name: 'Add Food' }).click()
 
     await expect(page.getByRole('heading', { name: 'Skyr' })).toBeVisible()
     await page.getByRole('heading', { name: 'Skyr' }).hover()

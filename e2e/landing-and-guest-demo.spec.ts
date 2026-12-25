@@ -9,7 +9,7 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(page.getByRole('heading', { name: /Every gram, locked in\./i })).toBeVisible()
     await expect(page.getByRole('button', { name: /Try Live Demo/i })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
-    await expect(page.getByRole('link', { name: /Sign up/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Create account/i }).first()).toBeVisible()
     await expect(page.getByRole('region', { name: 'Product preview' })).toBeVisible()
 
     // Click Try Live Demo -> anonymous Supabase sign-in + auto-seeded foods, targets, and 77-day history
@@ -39,13 +39,13 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await primaryNav.getByRole('link', { name: 'History' }).click()
     await expect(page).toHaveURL(/\/history$/)
     await expect(page.getByRole('heading', { name: 'Food History' })).toBeVisible()
-    await expect(page.getByText('77 days', { exact: true })).toBeVisible()
+    await expect(page.getByText(/77 logged/i)).toBeVisible()
 
     // Navigate to dedicated /trends route via navbar (now hosts the 7d avg protein pill!)
     await primaryNav.getByRole('link', { name: 'Trends' }).click()
     await expect(page).toHaveURL(/\/trends$/)
     await expect(page.getByRole('heading', { name: 'Nutrition Trends' })).toBeVisible()
-    await expect(page.getByText(/7d avg/i)).toBeVisible()
+    await expect(page.getByRole('heading', { name: '7-Day Calorie Balance' })).toBeVisible()
     await expect(page.getByText('Protein Consistency (28d)')).toBeVisible()
     await expect(page.getByText('This Week vs Prior Week')).toBeVisible()
     await expect(page.getByText('Top Foods & Protein Sources')).toBeVisible()

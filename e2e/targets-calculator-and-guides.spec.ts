@@ -13,10 +13,9 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page).toHaveURL(/\/$/)
 
-    // Open calculator via onboarding banner Set Targets CTA
-    await page.getByRole('button', { name: 'Set Targets' }).first().click()
-    const calcDialog = page.getByRole('dialog')
-    await expect(calcDialog.getByText('Set macro targets')).toBeVisible()
+    // Calculator auto-opens on first visit for newly registered users without targets
+    const calcDialog = page.getByRole('dialog', { name: 'Set macro targets' })
+    await expect(calcDialog).toBeVisible()
 
     await calcDialog.getByText('Male', { exact: true }).click()
     await calcDialog.getByLabel(/Weight \(kg\)/i).fill('80')
@@ -78,7 +77,7 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
       'aria-pressed',
       'true'
     )
-    await expect(page.getByText(/Last 30 days/i)).toBeVisible()
+    await expect(page.getByText(/Last 30 days/i).first()).toBeVisible()
 
     const metricGroup = page.getByRole('group', { name: 'Select nutrition metric' })
     await expect(metricGroup).toBeVisible()
