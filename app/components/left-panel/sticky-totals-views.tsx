@@ -79,9 +79,27 @@ export function ArchitecturalKpiRow({
     prevProHitRef.current = proHit
   }, [proHit, proTarget])
 
-  const calHit = !overCalories && calTarget > 0 && calRawPct >= 85
   const proRemaining = Math.max(0, Math.round(proTarget - proCurrent))
   const carbRemaining = Math.max(0, Math.round(carbTarget - carbCurrent))
+
+  const getProgressiveColor = (pct: number, accentHex: string, isOver = false) => {
+    if (isOver) {
+      return `color-mix(in srgb, hsl(var(--foreground)) 15%, #FA4B21 85%)`
+    }
+    if (pct <= 0) return undefined
+    const clamped = Math.min(100, pct)
+    const mix =
+      pct > 100
+        ? 85
+        : pct === 100
+          ? 68
+          : Math.round((clamped / 100) * 50)
+    return `color-mix(in srgb, hsl(var(--foreground)) ${100 - mix}%, ${accentHex} ${mix}%)`
+  }
+
+  const calValueColor = getProgressiveColor(calRawPct, '#FFB000', overCalories)
+  const proValueColor = getProgressiveColor(proRawPct, '#38BDF8')
+  const carbValueColor = getProgressiveColor(carbRawPct, '#84E83B')
 
   return (
     <div className="hidden grid-cols-2 tabular-nums sm:grid xl:grid-cols-4">
@@ -102,23 +120,20 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <FlipMetric
-            primary={calCurrent.toLocaleString()}
-            secondary={
-              overCalories
-                ? `+${calDiff.toLocaleString()} over`
-                : `${calDiff.toLocaleString()} left`
-            }
-            flipped={hoveredCell === 'calories' && calTarget > 0}
-            className={cn(
-              'text-3xl font-bold tracking-tight transition-colors duration-200',
-              overCalories
-                ? 'text-red-600 dark:text-[#FF7A66]'
-                : calHit
-                  ? 'text-amber-700 dark:text-[#FFF3D6]'
-                  : 'text-foreground'
-            )}
-          />
+          <span
+            className="transition-colors duration-300"
+            style={calValueColor ? { color: calValueColor } : undefined}>
+            <FlipMetric
+              primary={calCurrent.toLocaleString()}
+              secondary={
+                overCalories
+                  ? `+${calDiff.toLocaleString()} over`
+                  : `${calDiff.toLocaleString()} left`
+              }
+              flipped={hoveredCell === 'calories' && calTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
+          </span>
           <FlipMetric
             primary={`/ ${calTarget.toLocaleString()}`}
             secondary={`${calRawPct}% of goal`}
@@ -162,15 +177,16 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <FlipMetric
-            primary={`${proCurrent}g`}
-            secondary={proHit ? 'Goal hit' : `${proRemaining}g left`}
-            flipped={hoveredCell === 'protein' && proTarget > 0}
-            className={cn(
-              'text-3xl font-bold tracking-tight transition-colors duration-200',
-              proHit ? 'text-sky-700 dark:text-[#DFF4FF]' : 'text-foreground'
-            )}
-          />
+          <span
+            className="transition-colors duration-300"
+            style={proValueColor ? { color: proValueColor } : undefined}>
+            <FlipMetric
+              primary={`${proCurrent}g`}
+              secondary={proHit ? 'Goal hit' : `${proRemaining}g left`}
+              flipped={hoveredCell === 'protein' && proTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
+          </span>
           <FlipMetric
             primary={`/ ${proTarget}g`}
             secondary={`${proRawPct}% of goal`}
@@ -203,15 +219,16 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <FlipMetric
-            primary={`${carbCurrent}g`}
-            secondary={carbHit ? 'Goal hit' : `${carbRemaining}g left`}
-            flipped={hoveredCell === 'carbs' && carbTarget > 0}
-            className={cn(
-              'text-3xl font-bold tracking-tight transition-colors duration-200',
-              carbHit ? 'text-emerald-700 dark:text-[#E6FDD9]' : 'text-foreground'
-            )}
-          />
+          <span
+            className="transition-colors duration-300"
+            style={carbValueColor ? { color: carbValueColor } : undefined}>
+            <FlipMetric
+              primary={`${carbCurrent}g`}
+              secondary={carbHit ? 'Goal hit' : `${carbRemaining}g left`}
+              flipped={hoveredCell === 'carbs' && carbTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
+          </span>
           <FlipMetric
             primary={`/ ${carbTarget}g`}
             secondary={`${carbRawPct}% of goal`}

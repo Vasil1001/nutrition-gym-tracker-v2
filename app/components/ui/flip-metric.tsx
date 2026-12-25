@@ -6,6 +6,7 @@ interface FlipMetricProps {
   primary: React.ReactNode
   secondary: React.ReactNode
   flipped: boolean
+  align?: 'left' | 'center'
   className?: string
 }
 
@@ -13,11 +14,18 @@ interface FlipMetricProps {
  * Restrained vertical slide + opacity crossfade between two tabular readouts
  * (e.g., logged value <-> remaining delta or percentage). Reduced-motion safe.
  */
-export function FlipMetric({ primary, secondary, flipped, className }: FlipMetricProps) {
+export function FlipMetric({
+  primary,
+  secondary,
+  flipped,
+  align = 'left',
+  className
+}: FlipMetricProps) {
   return (
     <span
       className={cn(
         'relative inline-grid h-[1.24em] overflow-hidden align-middle tabular-nums',
+        align === 'center' && 'justify-items-center text-center',
         className
       )}>
       <span

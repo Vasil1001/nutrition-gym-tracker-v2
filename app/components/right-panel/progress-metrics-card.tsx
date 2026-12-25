@@ -164,12 +164,14 @@ export function DashboardSemiGauge({
             primary={displayCurrent}
             secondary={hoverPrimary}
             flipped={isHovered && target > 0}
+            align="center"
             className="text-[13px] font-bold tracking-[-0.02em] text-foreground xl:text-[14px]"
           />
           <FlipMetric
             primary={displayTarget}
             secondary={hoverSecondary}
             flipped={isHovered && target > 0}
+            align="center"
             className="mt-0.5 text-[9.5px] font-medium text-muted-foreground xl:text-[10px]"
           />
         </div>
