@@ -117,8 +117,8 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
           Add Food
         </Button>
       </DialogTrigger>
-      <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[460px] sm:rounded-2xl">
-        <DialogHeader>
+      <DialogContent className="max-h-[90vh] overflow-y-auto overflow-x-hidden border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[460px] sm:rounded-2xl">
+        <DialogHeader className="min-w-0">
           <DialogTitle className="text-center text-xl font-bold">Add Food</DialogTitle>
           <DialogDescription className="text-center text-sm text-muted-foreground">
             Search USDA &amp; branded foods or enter custom macros
@@ -128,7 +128,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
         <div
           role="tablist"
           aria-label="Add food mode"
-          className="grid grid-cols-2 gap-1 rounded-xl border border-black/5 bg-black/5 p-1 dark:border-white/[0.09] dark:bg-[#19191f]">
+          className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-black/5 bg-black/5 p-1 dark:border-white/[0.09] dark:bg-[#19191f]">
           {(
             [
               { id: 'search', label: 'Search Database' },
@@ -163,7 +163,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
           </p>
         )}
 
-        {mode === 'search' ? (
+        <div className={cn('w-full min-w-0', mode !== 'search' && 'hidden')}>
           <FoodSearchTab
             onAddFood={handleDirectAdd}
             onCustomizeFood={(draft) => {
@@ -177,14 +177,18 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
             }}
             isSubmitting={isSubmitting}
           />
-        ) : (
-          <CustomFoodForm
-            value={newFood}
-            onChange={setNewFood}
-            onSubmit={handleSubmit}
-            error={error}
-            isSubmitting={isSubmitting}
-          />
+        </div>
+
+        {mode === 'custom' && (
+          <div className="w-full min-w-0">
+            <CustomFoodForm
+              value={newFood}
+              onChange={setNewFood}
+              onSubmit={handleSubmit}
+              error={error}
+              isSubmitting={isSubmitting}
+            />
+          </div>
         )}
       </DialogContent>
     </Dialog>

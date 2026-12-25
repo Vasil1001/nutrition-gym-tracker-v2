@@ -42,14 +42,14 @@ export function PortionUnitPicker({
   const countLabel = count === 0.5 ? '1/2' : String(count)
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-black/10 bg-white p-3 dark:border-white/[0.09] dark:bg-[#19191f]">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+    <div className="min-w-0 space-y-2.5 rounded-xl border border-black/10 bg-white p-3 dark:border-white/[0.09] dark:bg-[#19191f]">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
           Count × Unit Size
         </span>
         <span
           className={cn(
-            'text-[11px] font-medium tabular-nums',
+            'truncate text-right text-[11px] font-medium tabular-nums',
             isSynced ? 'text-primary' : 'text-muted-foreground'
           )}>
           {countLabel} {activeSize.label.toLowerCase()} {unitWord} (≈ {totalGrams}g)

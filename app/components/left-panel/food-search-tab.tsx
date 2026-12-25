@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Loader2, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Loader2, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFoodSearch } from '@/hooks/useFoodSearch'
@@ -70,7 +70,7 @@ export function FoodSearchTab({
   if (selected) {
     const prepHint = getGrainPrepHint(selected.name, selectedLabel)
     return (
-      <div className="space-y-4 py-1">
+      <div className="w-full min-w-0 space-y-4 py-1">
         <button
           type="button"
           onClick={() => setSelected(null)}
@@ -79,14 +79,24 @@ export function FoodSearchTab({
           Back to results
         </button>
 
-        <div className="rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+        <div className="min-w-0 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-foreground">{selected.name}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
                 {selected.brand ? `${selected.brand} · ` : ''}
-                {selected.per100g.calories} cal · {selected.per100g.protein}g protein ·{' '}
-                {selected.per100g.carbs}g carbs per 100g
+                <span className="text-amber-600/90 dark:text-[#FFB000]/85">
+                  {selected.per100g.calories} cal
+                </span>
+                {' · '}
+                <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
+                  {selected.per100g.protein}g protein
+                </span>
+                {' · '}
+                <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
+                  {selected.per100g.carbs}g carbs
+                </span>{' '}
+                <span className="opacity-70">/ 100g</span>
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -159,13 +169,13 @@ export function FoodSearchTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl border border-black/10 bg-white p-3 text-left tabular-nums dark:border-white/[0.09] dark:bg-[#19191f]">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 tabular-nums dark:border-white/[0.09] dark:bg-[#19191f]">
           {[
-            { label: 'Calories', value: `${scaled.calories}`, color: '#FF9800' },
-            { label: 'Protein', value: `${scaled.protein}g`, color: '#2196F3' },
-            { label: 'Carbs', value: `${scaled.carbs}g`, color: '#4CAF50' }
+            { label: 'Calories', value: `${scaled.calories}`, color: '#FF9800', align: 'items-start text-left' },
+            { label: 'Protein', value: `${scaled.protein}g`, color: '#2196F3', align: 'items-center text-center' },
+            { label: 'Carbs', value: `${scaled.carbs}g`, color: '#4CAF50', align: 'items-end text-right' }
           ].map((col) => (
-            <div key={col.label} className="space-y-0.5">
+            <div key={col.label} className={cn('flex flex-col space-y-0.5', col.align)}>
               <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: col.color }} />
                 {col.label}
@@ -216,19 +226,33 @@ export function FoodSearchTab({
   const bothDegraded = data?.sources.usda === 'degraded' && data?.sources.off === 'degraded'
 
   return (
-    <div className="space-y-3 py-1">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="w-full min-w-0 space-y-3 py-1">
+      <div className="relative min-w-0">
+        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center justify-center">
+          <Search className="h-4 w-4 text-muted-foreground" />
+        </span>
         <Input
           aria-label="Search USDA and branded foods"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search foods (e.g., chicken breast, banana, greek yogurt)..."
-          className="h-10 rounded-xl border border-black/10 bg-white px-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
+          placeholder="Search foods (e.g., chicken breast, banana)..."
+          className="h-10 w-full rounded-xl border border-black/10 bg-white px-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
         />
-        {(isFetching || isDebouncing) && (
-          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-        )}
+        {isFetching || isDebouncing ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center">
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          </span>
+        ) : query.length > 0 ? (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setQuery('')}
+            className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        ) : null}
       </div>
 
       {query.trim().length < 2 && (
@@ -279,15 +303,15 @@ export function FoodSearchTab({
       )}
 
       {results.length > 0 && (
-        <div className="max-h-[260px] space-y-1.5 overflow-y-auto pr-1">
+        <div className="max-h-[260px] min-w-0 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1">
           {results.map((item) => (
             <button
               key={item.externalId}
               type="button"
               onClick={() => handleSelectResult(item)}
-              className="group flex w-full items-center justify-between gap-3 rounded-xl border border-black/5 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-black/[0.02] dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-primary/50 dark:hover:bg-[#23252d]">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+              className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-black/5 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-black/[0.02] dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-primary/50 dark:hover:bg-[#23252d]">
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5">
                   <span className="truncate text-xs font-semibold text-foreground">
                     {item.name}
                   </span>
@@ -297,9 +321,19 @@ export function FoodSearchTab({
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                  {item.per100g.calories} cal · {item.per100g.protein}g protein ·{' '}
-                  {item.per100g.carbs}g carbs <span className="opacity-70">/ 100g</span>
+                <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
+                  <span className="text-amber-600/90 dark:text-[#FFB000]/85">
+                    {item.per100g.calories} cal
+                  </span>
+                  {' · '}
+                  <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
+                    {item.per100g.protein}g protein
+                  </span>
+                  {' · '}
+                  <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
+                    {item.per100g.carbs}g carbs
+                  </span>{' '}
+                  <span className="opacity-70">/ 100g</span>
                 </p>
               </div>
               <span className="shrink-0 rounded-md border border-black/10 bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.04]">
