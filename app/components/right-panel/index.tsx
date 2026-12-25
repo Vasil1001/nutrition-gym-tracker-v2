@@ -1,6 +1,6 @@
 'use client'
 
-import { Food } from '@/lib/types'
+import { Food, FoodSummary } from '@/lib/types'
 import SelectedFoodList from './selected-food-list'
 import BMIDailyGoals from './BMIDailyGoals'
 import ProgressMetricsCard from './progress-metrics-card'
@@ -12,6 +12,7 @@ import { useAuth } from '@/app/context/AuthContext'
 interface RightPanelProps {
   selectedFoods: Food[]
   foodCounts: { [key: string]: number }
+  summaries?: FoodSummary[]
   onAdd: (food: Food) => void
   onAddSuggestion?: (food: Food, count: number) => void
   onRemove: (food: Food) => void
@@ -25,6 +26,7 @@ interface RightPanelProps {
 export default function RightPanel({
   selectedFoods,
   foodCounts,
+  summaries = [],
   onAdd,
   onAddSuggestion,
   onRemove,
@@ -52,6 +54,7 @@ export default function RightPanel({
         <RemainingMacroCoach
           foods={selectedFoods}
           foodCounts={foodCounts}
+          summaries={summaries}
           targets={{
             calories: targets.calories.target,
             protein: targets.protein.target,

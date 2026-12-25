@@ -1,10 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { Button } from '@/components/ui/button'
 import { MacroKey } from '@/app/components/macro-tooltip'
+import { buildWeeklyCalorieBalance } from '@/lib/nutrition-analytics'
+import { isSameSummaryDay } from '@/lib/food-summary-utils'
+import type { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import {
   ArchitecturalKpiRow,
@@ -20,6 +23,7 @@ interface StickyTotalsBarProps {
     carbs: number
   }
   foodCounts: Record<string, number>
+  summaries?: FoodSummary[]
   onClear: () => void
   onSaveDay: () => void
   isSaving?: boolean
@@ -94,6 +98,7 @@ function getInlineStatusMeta(key: MacroKey, current: number, target: number): St
 export default function StickyTotalsBar({
   totals,
   foodCounts,
+  summaries = [],
   onClear,
   onSaveDay,
   isSaving = false
@@ -121,6 +126,28 @@ export default function StickyTotalsBar({
   const hasSelection = Object.values(foodCounts).some((count) => count > 0)
 
   const calTarget = targets.calories.target
+  const weeklyBalance = useMemo(() => {
+    if (calTarget <= 0) return null
+    const today = new Date()
+    const hasTodaySaved = summaries.some((s) => isSameSummaryDay(s.date, today))
+    const mergedSummaries: FoodSummary[] =
+      !hasTodaySaved && totals.calories > 0
+        ? [
+            ...summaries,
+            {
+              id: 'live-today',
+              date: today.toISOString(),
+              user_id: '',
+              totalCalories: totals.calories,
+              totalProtein: totals.protein,
+              totalCarbs: totals.carbs,
+              foods: []
+            }
+          ]
+        : summaries
+    const result = buildWeeklyCalorieBalance(mergedSummaries, calTarget, today)
+    return result.status === 'no_data' || result.status === 'no_target' ? null : result
+  }, [summaries, calTarget, totals.calories, totals.protein, totals.carbs])
   const proTarget = targets.protein.target
   const carbTarget = targets.carbs.target
   const calCurrent = Math.round(totals.calories)
@@ -302,6 +329,7 @@ export default function StickyTotalsBar({
           isSaving={isSaving}
           onClear={onClear}
           onSaveDay={onSaveDay}
+          weeklyBalance={weeklyBalance}
         />
       </div>
 

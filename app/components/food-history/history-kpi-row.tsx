@@ -108,7 +108,7 @@ export function HistoryKpiRow({
             <span className="inline-flex items-center gap-1.5">
               <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
               <span>01 / AVG KCAL</span>
-              <span className="text-[10px] text-muted-foreground/60">· ALL</span>
+              <span className="text-xs font-semibold text-foreground/80">· ALL</span>
             </span>
             <span
               className="font-medium"
@@ -141,7 +141,7 @@ export function HistoryKpiRow({
             <span className="inline-flex items-center gap-1.5">
               <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
               <span>02 / AVG PROTEIN</span>
-              <span className="text-[10px] text-muted-foreground/60">· ALL</span>
+              <span className="text-xs font-semibold text-foreground/80">· ALL</span>
             </span>
             <span className="font-medium text-sky-500 dark:text-[#38BDF8]">
               {stats.proPct}%{stats.proHit ? ' · HIT' : ''}
@@ -169,7 +169,7 @@ export function HistoryKpiRow({
             <span className="inline-flex items-center gap-1.5">
               <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
               <span>03 / HIT RATE</span>
-              <span className="text-[10px] text-muted-foreground/60">· ALL</span>
+              <span className="text-xs font-semibold text-foreground/80">· ALL</span>
             </span>
             <span className="font-medium text-emerald-600 dark:text-[#84E83B]">
               {stats.hitRatePct}%

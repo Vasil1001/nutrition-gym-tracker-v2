@@ -134,7 +134,8 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
       />
     )
 
-    expect(screen.getByText('Protein hit · +256 cal over')).toBeInTheDocument()
+    expect(screen.getByText('Protein hit')).toBeInTheDocument()
+    expect(screen.getByText('+256 cal')).toBeInTheDocument()
     expect(screen.queryByText(/-44g protein/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /What fits right now\?/i }))
     expect(screen.getByText(/ready to Save Day/i)).toBeInTheDocument()

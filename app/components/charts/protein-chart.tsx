@@ -350,7 +350,7 @@ export function ProteinChart({
       ) : (
         <div className={compact ? 'h-[220px] w-full' : 'h-[260px] w-full'}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={displayData} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
+            <LineChart data={displayData} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
               <XAxis
                 dataKey="date"
@@ -373,6 +373,7 @@ export function ProteinChart({
                 )}
               />
               <YAxis
+                width={38}
                 stroke="#666"
                 fontSize={12}
                 domain={[

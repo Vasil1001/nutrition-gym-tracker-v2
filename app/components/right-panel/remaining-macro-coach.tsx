@@ -3,14 +3,16 @@
 import { useMemo, useState } from 'react'
 import { CheckCircle2, ChevronDown, Plus } from 'lucide-react'
 import { PixelSparkleIcon } from '@/app/components/pixel-icons'
-import { buildRemainingMacroCoach } from '@/lib/nutrition-analytics'
+import { buildRemainingMacroCoach, buildWeeklyCalorieBalance } from '@/lib/nutrition-analytics'
+import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import { formatHumanPortion, getFoodKey } from '@/lib/portion-utils'
-import type { Food } from '@/lib/types'
+import type { Food, FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface RemainingMacroCoachProps {
   foods: Food[]
   foodCounts?: Record<string, number>
+  summaries?: FoodSummary[]
   targets: {
     calories: number
     protein: number
@@ -27,6 +29,7 @@ interface RemainingMacroCoachProps {
 export function RemainingMacroCoach({
   foods,
   foodCounts,
+  summaries = [],
   targets,
   totals,
   onAddFood
@@ -46,6 +49,29 @@ export function RemainingMacroCoach({
     () => buildRemainingMacroCoach(foods, targets, totals, 3, loggedFoodKeys),
     [foods, targets, totals, loggedFoodKeys]
   )
+
+  const weekly = useMemo(() => {
+    if (targets.calories <= 0) return null
+    const today = new Date()
+    const hasTodaySaved = summaries.some((s) => isSameSummaryDay(s.date, today))
+    const merged: FoodSummary[] =
+      !hasTodaySaved && totals.calories > 0
+        ? [
+            ...summaries,
+            {
+              id: 'live-today',
+              date: today.toISOString(),
+              user_id: '',
+              totalCalories: totals.calories,
+              totalProtein: totals.protein,
+              totalCarbs: totals.carbs,
+              foods: []
+            }
+          ]
+        : summaries
+    const res = buildWeeklyCalorieBalance(merged, targets.calories, today)
+    return res.status === 'no_data' || res.status === 'no_target' ? null : res
+  }, [summaries, targets.calories, totals.calories, totals.protein, totals.carbs])
 
   const summaryBadge =
     coach.status === 'complete'
@@ -82,19 +108,28 @@ export function RemainingMacroCoach({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <span
-            className={cn(
-              'whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums',
-              coach.status === 'complete' || coach.status === 'protein_hit'
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                : isOverBadge
-                  ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
-                  : coach.status === 'over_calories'
+          {coach.status === 'over_budget' ? (
+            <div className="flex items-center gap-1">
+              <span className="whitespace-nowrap rounded-full bg-sky-500/15 px-2 py-1 text-[11px] font-semibold text-sky-600 dark:text-[#38BDF8]">
+                Protein hit
+              </span>
+              <span className="whitespace-nowrap rounded-full bg-orange-500/15 px-2 py-1 text-[11px] font-semibold tabular-nums text-orange-600 dark:text-[#FA4B21]">
+                +{Math.abs(coach.remaining.calories).toLocaleString()} cal
+              </span>
+            </div>
+          ) : (
+            <span
+              className={cn(
+                'whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums',
+                coach.status === 'complete' || coach.status === 'protein_hit'
+                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  : isOverBadge || coach.status === 'over_calories'
                     ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
                     : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
-            )}>
-            {summaryBadge}
-          </span>
+              )}>
+              {summaryBadge}
+            </span>
+          )}
           <ChevronDown
             className={cn(
               'h-3.5 w-3.5 text-muted-foreground transition-transform duration-200',
@@ -111,18 +146,58 @@ export function RemainingMacroCoach({
           isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         )}>
         <div className="overflow-hidden">
-          <div className="px-2 pb-2">
+          <div className="space-y-2 px-2 pb-2">
+            {weekly && (
+              <div className="space-y-2 rounded-lg bg-white p-2.5 dark:bg-[#19191f]">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      7-Day Pace
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase',
+                        weekly.status === 'on_track'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-[#84E83B]'
+                          : weekly.status === 'under'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-[#FFB000]'
+                            : 'bg-orange-500/15 text-orange-600 dark:text-[#FA4B21]'
+                      )}>
+                      {weekly.verdictLabel}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                    {weekly.balance >= 0 ? '+' : ''}
+                    {weekly.balance.toLocaleString()} cal · {weekly.loggedDays}/7d
+                  </span>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                  <div
+                    className={cn(
+                      'h-full rounded-full transition-all duration-300',
+                      weekly.status === 'on_track'
+                        ? 'bg-emerald-500 dark:bg-[#84E83B]'
+                        : weekly.status === 'under'
+                          ? 'bg-amber-500 dark:bg-[#FFB000]'
+                          : 'bg-orange-500 dark:bg-[#FA4B21]'
+                    )}
+                    style={{ width: `${Math.min(100, weekly.pctOfBudget)}%` }}
+                  />
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {weekly.guidance}
+                </p>
+              </div>
+            )}
             <div className="rounded-lg bg-white p-2.5 dark:bg-[#19191f]">
               {coach.status === 'complete' || coach.status === 'over_budget' ? (
-                <div
-                  className={cn(
-                    'flex items-center gap-2 py-1 text-xs font-medium',
-                    coach.status === 'complete'
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-amber-600 dark:text-amber-400'
-                  )}>
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-                  <span>{coach.headline}</span>
+                <div className="flex items-center gap-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  <span>
+                    {coach.status === 'complete'
+                      ? coach.headline
+                      : 'Protein target met for today — ready to Save Day.'}
+                  </span>
                 </div>
               ) : coach.suggestions.length === 0 ? (
                 <p className="py-1 text-xs text-muted-foreground">

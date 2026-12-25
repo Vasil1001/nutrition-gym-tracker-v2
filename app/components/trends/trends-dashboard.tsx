@@ -102,14 +102,16 @@ export function TrendsDashboard() {
         isLoading={isLoading}
       />
 
-      <div className="space-y-4 pt-4">
+      <div className="space-y-3.5 pt-3.5">
         <WeeklyCalorieBalanceCard
-        summaries={summaries}
-        calorieTarget={targets.calories.target}
-        isLoading={isLoading}
-      />
+          summaries={summaries}
+          calorieTarget={targets.calories.target}
+          proteinTarget={proteinTarget}
+          carbsTarget={targets.carbs.target}
+          isLoading={isLoading}
+        />
 
-      <section className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039] sm:p-5">
+      <section className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039]">
         <ProteinChart data={summaries} range={range} isLoading={isLoading} />
       </section>
 
