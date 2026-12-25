@@ -272,7 +272,7 @@ export default function FoodList({
                 'scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:h-[calc(100vh-19.5rem)] md:min-h-[420px]',
                 isListView
                   ? 'overflow-hidden'
-                  : '-mx-1.5 -mt-2 grid grid-cols-1 content-start gap-3.5 px-1.5 pb-1 pt-2 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
+                  : 'grid grid-cols-1 content-start gap-3.5 pb-1 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
               )}>
               {isListView ? (
                 <FoodAsListTable

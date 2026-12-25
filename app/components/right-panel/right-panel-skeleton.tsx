@@ -2,8 +2,8 @@ import { Card } from '@/components/ui/card'
 
 export default function RightPanelSkeleton() {
   return (
-    <div className="relative order-1 pt-3.5 md:order-2 md:max-h-[calc(100vh-11rem)] md:overflow-y-auto md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
-      <div className="space-y-3.5 pb-2">
+    <div className="relative order-1 pt-3.5 md:order-2 md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+      <div className="space-y-3.5 pb-2 md:max-h-[calc(100vh-12rem)] md:overflow-y-auto">
         {/* Merged Daily Goals + embedded semi gauges skeleton */}
         <Card className="overflow-hidden">
           <div className="px-3.5 py-3">

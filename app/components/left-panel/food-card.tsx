@@ -92,7 +92,7 @@ export default function FoodCard({
         {isNew && (
           <span
             aria-label="Newly added food"
-            className="pointer-events-none absolute -left-1.5 -top-1.5 z-20 -rotate-12 rounded-[4px] bg-[#FF7A00] px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase leading-none tracking-wider text-[#0f0f12] shadow-sm transition-opacity duration-200 group-hover:opacity-0">
+            className="pointer-events-none absolute left-1.5 top-1 z-20 -rotate-12 rounded-[4px] bg-[#FF7A00] px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase leading-none tracking-wider text-[#0f0f12] shadow-sm transition-opacity duration-200 group-hover:opacity-0">
             NEW
           </span>
         )}
