@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -33,6 +33,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [newFood, setNewFood] = useState<FoodFormState>(INITIAL_FOOD_FORM)
+  const selectedDraftRef = useRef<FoodFormState | null>(null)
 
   const handleDirectAdd = async (food: Omit<Food, 'id' | 'user_id'>) => {
     if (!session) {
@@ -117,10 +118,12 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
           Add Food
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto overflow-x-hidden border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[460px] sm:rounded-2xl">
-        <DialogHeader className="min-w-0">
-          <DialogTitle className="text-center text-xl font-bold">Add Food</DialogTitle>
-          <DialogDescription className="text-center text-sm text-muted-foreground">
+      <DialogContent className="max-h-[90vh] overflow-y-auto overflow-x-hidden border border-black/10 bg-[#f4f4f5] shadow-2xl dark:border-white/[0.09] dark:bg-[#2e3039] sm:max-w-[540px] sm:rounded-2xl">
+        <DialogHeader className="min-w-0 space-y-1">
+          <DialogTitle className="text-center text-xl font-bold tracking-tight text-foreground">
+            Add Food
+          </DialogTitle>
+          <DialogDescription className="text-center text-xs text-zinc-600 dark:text-zinc-300/80">
             Search USDA &amp; branded foods or enter custom macros
           </DialogDescription>
         </DialogHeader>
@@ -128,7 +131,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
         <div
           role="tablist"
           aria-label="Add food mode"
-          className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-black/5 bg-black/5 p-1 dark:border-white/[0.09] dark:bg-[#19191f]">
+          className="grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-black/10 bg-black/5 p-1 dark:border-white/[0.09] dark:bg-[#19191f]">
           {(
             [
               { id: 'search', label: 'Search Database' },
@@ -141,14 +144,17 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
               role="tab"
               aria-selected={mode === tab.id}
               onClick={() => {
+                if (tab.id === 'custom' && selectedDraftRef.current) {
+                  setNewFood(selectedDraftRef.current)
+                }
                 setMode(tab.id)
                 setError(null)
               }}
               className={cn(
                 'h-8 rounded-lg text-xs font-semibold transition-colors',
                 mode === tab.id
-                  ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039] dark:text-zinc-50'
+                  : 'text-zinc-600 hover:text-foreground dark:text-zinc-400 dark:hover:text-zinc-100'
               )}>
               {tab.label}
             </button>
@@ -166,12 +172,18 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
         <div className={cn('w-full min-w-0', mode !== 'search' && 'hidden')}>
           <FoodSearchTab
             onAddFood={handleDirectAdd}
+            onSelectedDraftChange={(draft) => {
+              selectedDraftRef.current = draft
+            }}
             onCustomizeFood={(draft) => {
               setNewFood(draft)
               setMode('custom')
               setError(null)
             }}
             onSwitchToCustom={() => {
+              if (selectedDraftRef.current) {
+                setNewFood(selectedDraftRef.current)
+              }
               setMode('custom')
               setError(null)
             }}

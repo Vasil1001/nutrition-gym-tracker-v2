@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { ArrowLeft, Loader2, Search, SlidersHorizontal, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Loader2, Pencil, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFoodSearch } from '@/hooks/useFoodSearch'
@@ -12,6 +12,15 @@ import { cn } from '@/lib/utils'
 
 interface FoodSearchTabProps {
   onAddFood: (food: Omit<Food, 'id' | 'user_id'>) => Promise<void>
+  onSelectedDraftChange?: (
+    draft: {
+      name: string
+      serving_size: string
+      calories: string
+      protein: string
+      carbs: string
+    } | null
+  ) => void
   onCustomizeFood: (draft: {
     name: string
     serving_size: string
@@ -27,6 +36,7 @@ const SUGGESTED_QUERIES = ['Chicken breast', 'Banana', 'Greek yogurt', 'Sweet po
 
 export function FoodSearchTab({
   onAddFood,
+  onSelectedDraftChange,
   onCustomizeFood,
   onSwitchToCustom,
   isSubmitting
@@ -66,6 +76,21 @@ export function FoodSearchTab({
     }
     return `${selectedLabel} (${roundedGrams}g)`
   }, [selected, selectedLabel, parsedGrams])
+
+  const currentDraft = useMemo(() => {
+    if (!selected || parsedGrams <= 0) return null
+    return {
+      name: selected.brand ? `${selected.name} (${selected.brand})` : selected.name,
+      serving_size: formattedServingSize,
+      calories: String(scaled.calories),
+      protein: String(scaled.protein),
+      carbs: String(scaled.carbs)
+    }
+  }, [selected, parsedGrams, formattedServingSize, scaled])
+
+  useEffect(() => {
+    onSelectedDraftChange?.(currentDraft)
+  }, [currentDraft, onSelectedDraftChange])
 
   if (selected) {
     const prepHint = getGrainPrepHint(selected.name, selectedLabel)
@@ -114,12 +139,36 @@ export function FoodSearchTab({
           </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Portion Size</span>
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-              {formattedServingSize}
+        <div className="space-y-3 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-600 dark:text-zinc-300">
+              Portion Size
             </span>
+            <div className="flex items-center gap-1.5">
+              <label
+                htmlFor="search-custom-grams"
+                className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                Exact
+              </label>
+              <div className="flex items-center rounded-md border border-black/10 bg-[#f4f4f5] px-2 dark:border-white/15 dark:bg-[#23252d]">
+                <Input
+                  id="search-custom-grams"
+                  type="number"
+                  min="1"
+                  max="2000"
+                  step="1"
+                  value={gramsInput}
+                  onChange={(e) => {
+                    setGramsInput(e.target.value)
+                    setSelectedLabel('')
+                  }}
+                  className="h-7 w-14 border-0 bg-transparent px-0 text-right font-mono text-xs font-semibold tabular-nums text-foreground shadow-none focus-visible:ring-0"
+                />
+                <span className="ml-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  g
+                </span>
+              </div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selected.portions.map((portion) => {
@@ -135,39 +184,24 @@ export function FoodSearchTab({
                     setGramsInput(String(portion.grams))
                   }}
                   className={cn(
-                    'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    'rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
                     isActive
-                      ? 'border-primary bg-primary/15 text-primary'
-                      : 'border-black/10 bg-white text-foreground hover:border-black/25 dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-white/25'
+                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:border-[#84E83B] dark:bg-[#84E83B]/15 dark:text-[#84E83B]'
+                      : 'border-black/10 bg-[#f4f4f5] text-zinc-900 hover:border-black/25 hover:bg-[#eaeaee] dark:border-white/[0.12] dark:bg-[#23252d] dark:text-zinc-100 dark:hover:border-white/30 dark:hover:bg-[#2b2e38]'
                   )}>
                   <span>{portion.label}</span>
-                  <span className="ml-1.5 font-mono text-[10px] tabular-nums opacity-70">
+                  <span
+                    className={cn(
+                      'ml-1.5 font-mono text-[10px] tabular-nums',
+                      isActive
+                        ? 'text-emerald-700/80 dark:text-[#84E83B]/80'
+                        : 'text-zinc-500 dark:text-zinc-300/75'
+                    )}>
                     {portion.grams}g
                   </span>
                 </button>
               )
             })}
-          </div>
-          <div className="flex items-center gap-2 pt-1">
-            <label
-              htmlFor="search-custom-grams"
-              className="text-xs font-medium text-muted-foreground">
-              Custom grams
-            </label>
-            <Input
-              id="search-custom-grams"
-              type="number"
-              min="1"
-              max="2000"
-              step="1"
-              value={gramsInput}
-              onChange={(e) => {
-                setGramsInput(e.target.value)
-                setSelectedLabel('')
-              }}
-              className="h-9 w-24 rounded-xl border border-black/10 bg-white px-3 text-sm font-semibold tabular-nums dark:border-white/15 dark:bg-[#19191f]"
-            />
-            <span className="text-xs text-muted-foreground">g</span>
           </div>
         </div>
 
@@ -206,18 +240,13 @@ export function FoodSearchTab({
           <Button
             type="button"
             variant="outline"
-            onClick={() =>
-              onCustomizeFood({
-                name: selected.brand ? `${selected.name} (${selected.brand})` : selected.name,
-                serving_size: formattedServingSize,
-                calories: String(scaled.calories),
-                protein: String(scaled.protein),
-                carbs: String(scaled.carbs)
-              })
-            }
-            className="h-10 rounded-xl border-black/10 bg-white px-3 text-xs font-medium dark:border-white/[0.09] dark:bg-[#19191f]">
-            <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
-            Customize
+            title="Edit name, serving label, or macros in Custom tab"
+            onClick={() => {
+              if (currentDraft) onCustomizeFood(currentDraft)
+            }}
+            className="h-10 rounded-xl border-black/10 bg-white px-3.5 text-xs font-semibold text-foreground hover:bg-[#eaeaee] dark:border-white/[0.12] dark:bg-[#19191f] dark:text-zinc-100 dark:hover:border-white/25 dark:hover:bg-[#23252d]">
+            <Pencil className="mr-1.5 h-3.5 w-3.5" />
+            Edit &amp; Save
           </Button>
         </div>
       </div>
@@ -259,7 +288,7 @@ export function FoodSearchTab({
 
       {query.trim().length < 2 && (
         <div className="space-y-2 pt-1">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-600 dark:text-zinc-300">
             Quick lookups
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -268,7 +297,7 @@ export function FoodSearchTab({
                 key={term}
                 type="button"
                 onClick={() => setQuery(term)}
-                className="rounded-lg border border-black/10 bg-white px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-black/25 hover:text-foreground dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-white/25">
+                className="rounded-md border border-black/10 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-black/25 hover:text-foreground dark:border-white/[0.12] dark:bg-[#19191f] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:bg-[#23252d]">
                 {term}
               </button>
             ))}
@@ -305,7 +334,7 @@ export function FoodSearchTab({
       )}
 
       {results.length > 0 && (
-        <div className="max-h-[260px] min-w-0 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1">
+        <div className="max-h-[340px] min-w-0 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1">
           {results.map((item) => (
             <button
               key={item.externalId}
