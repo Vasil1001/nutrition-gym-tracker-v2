@@ -57,6 +57,7 @@ export function WeeklyCalorieBalanceCard({
   referenceDate
 }: WeeklyCalorieBalanceCardProps) {
   const [weekOffset, setWeekOffset] = useState(0)
+  const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null)
   const effectiveRef = useMemo(
     () => subDays(referenceDate ?? new Date(), weekOffset * 7),
     [referenceDate, weekOffset]
@@ -76,6 +77,11 @@ export function WeeklyCalorieBalanceCard({
         effectiveRef
       ).days,
     [summaries, calorieTarget, proteinTarget, effectiveRef]
+  )
+
+  const hoveredDay = useMemo(
+    () => dailyTiles.find((d) => d.dateKey === hoveredDateKey) ?? null,
+    [dailyTiles, hoveredDateKey]
   )
 
   const weekStartLabel = format(subDays(effectiveRef, 6), 'MMM d')
@@ -204,56 +210,118 @@ export function WeeklyCalorieBalanceCard({
                   const hasLog = day.calories > 0
                   const calPct =
                     calorieTarget > 0 ? Math.round((day.calories / calorieTarget) * 100) : 0
-                  const proHit = proteinTarget > 0 && day.protein >= proteinTarget
-                  const carbHit = carbsTarget > 0 && day.carbs >= carbsTarget
+                  const proPct =
+                    proteinTarget > 0 ? Math.round((day.protein / proteinTarget) * 100) : 0
+                  const carbPct =
+                    carbsTarget > 0 ? Math.round((day.carbs / carbsTarget) * 100) : 0
                   const calOver = calorieTarget > 0 && day.calories > calorieTarget * 1.1
-                  const calSegClass = !hasLog
-                    ? 'bg-black/10 dark:bg-white/[0.08]'
-                    : calOver
-                      ? 'bg-[#FA4B21]'
-                      : 'bg-[#FFB000]'
+                  const isHovered = hoveredDateKey === day.dateKey
                   return (
                     <div
                       key={day.dateKey}
-                      title={
-                        hasLog
-                          ? `${day.dayLabel}, ${day.shortDate}: ${day.calories.toLocaleString()} cal (${calPct}%) · ${day.protein}g protein · ${day.carbs}g carbs`
-                          : `${day.dayLabel}, ${day.shortDate}: No entry`
-                      }
-                      className="flex flex-col justify-between gap-1.5 rounded-lg border border-black/[0.06] bg-[#f4f4f5]/70 px-2 py-1.5 transition-colors hover:bg-[#eaeaee] dark:border-white/[0.07] dark:bg-[#23252d]/70 dark:hover:bg-[#2a2d37]">
+                      onMouseEnter={() => setHoveredDateKey(day.dateKey)}
+                      onMouseLeave={() => setHoveredDateKey(null)}
+                      className={cn(
+                        'flex cursor-default flex-col justify-between gap-1.5 rounded-lg border px-2 py-1.5 transition-colors',
+                        isHovered
+                          ? 'border-black/20 bg-[#eaeaee] dark:border-white/25 dark:bg-[#2a2d37]'
+                          : 'border-black/[0.06] bg-[#f4f4f5]/70 dark:border-white/[0.07] dark:bg-[#23252d]/70'
+                      )}>
                       <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
                         <span>{day.dayLabel}</span>
                         <span className="tabular-nums">{hasLog ? `${calPct}%` : '—'}</span>
                       </div>
                       <div className="font-mono text-xs font-bold tabular-nums text-foreground">
-                        {hasLog ? day.calories.toLocaleString() : '—'}
+                        {hasLog ? (
+                          <>
+                            {day.calories.toLocaleString()}
+                            <span className="ml-0.5 text-[10px] font-medium text-muted-foreground">
+                              cal
+                            </span>
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </div>
                       <div className="grid grid-cols-3 gap-1">
-                        <span
-                          className={cn(
-                            'h-1.5 rounded-[1px]',
-                            proHit
-                              ? 'bg-[#38BDF8]'
-                              : hasLog
-                                ? 'bg-[#38BDF8]/30'
-                                : 'bg-black/10 dark:bg-white/[0.08]'
+                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
+                          {hasLog && (
+                            <div
+                              className="h-full bg-[#38BDF8]"
+                              style={{ width: `${Math.min(100, Math.max(12, proPct))}%` }}
+                            />
                           )}
-                        />
-                        <span
-                          className={cn(
-                            'h-1.5 rounded-[1px]',
-                            carbHit
-                              ? 'bg-[#84E83B]'
-                              : hasLog
-                                ? 'bg-[#84E83B]/30'
-                                : 'bg-black/10 dark:bg-white/[0.08]'
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
+                          {hasLog && (
+                            <div
+                              className="h-full bg-[#84E83B]"
+                              style={{ width: `${Math.min(100, Math.max(12, carbPct))}%` }}
+                            />
                           )}
-                        />
-                        <span className={cn('h-1.5 rounded-[1px]', calSegClass)} />
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
+                          {hasLog && (
+                            <div
+                              className={cn('h-full', calOver ? 'bg-[#FA4B21]' : 'bg-[#FFB000]')}
+                              style={{ width: `${Math.min(100, Math.max(12, calPct))}%` }}
+                            />
+                          )}
+                        </div>
                       </div>
                     </div>
                   )
                 })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+                {hoveredDay ? (
+                  hoveredDay.calories > 0 ? (
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                      <span className="font-semibold text-foreground">
+                        {hoveredDay.dayLabel}, {hoveredDay.shortDate}
+                      </span>
+                      <span className="text-sky-600 dark:text-[#38BDF8]">
+                        {hoveredDay.protein}g protein
+                        {proteinTarget > 0
+                          ? ` (${Math.round((hoveredDay.protein / proteinTarget) * 100)}%)`
+                          : ''}
+                      </span>
+                      <span className="text-emerald-600 dark:text-[#84E83B]">
+                        {hoveredDay.carbs}g carbs
+                        {carbsTarget > 0
+                          ? ` (${Math.round((hoveredDay.carbs / carbsTarget) * 100)}%)`
+                          : ''}
+                      </span>
+                      <span className="text-amber-600 dark:text-[#FFB000]">
+                        {hoveredDay.calories.toLocaleString()} cal
+                        {calorieTarget > 0
+                          ? ` (${Math.round((hoveredDay.calories / calorieTarget) * 100)}%)`
+                          : ''}
+                      </span>
+                    </div>
+                  ) : (
+                    <span>
+                      {hoveredDay.dayLabel}, {hoveredDay.shortDate} · No entry logged
+                    </span>
+                  )
+                ) : (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#38BDF8]" />
+                      Protein
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#84E83B]" />
+                      Carbs
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#FFB000]" />
+                      Calories
+                    </span>
+                    <span className="opacity-70">· Hover a day for exact macros</span>
+                  </div>
+                )}
               </div>
 
               <div>
