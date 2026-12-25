@@ -21,7 +21,7 @@ async function fetchUsdaFoods(query: string): Promise<NormalizedFoodResult[]> {
   const url = new URL(USDA_SEARCH_URL)
   url.searchParams.set('api_key', apiKey)
   url.searchParams.set('query', query)
-  url.searchParams.set('pageSize', '10')
+  url.searchParams.set('pageSize', '25')
   url.searchParams.set('dataType', 'Foundation,SR Legacy')
 
   const res = await fetch(url.toString(), {

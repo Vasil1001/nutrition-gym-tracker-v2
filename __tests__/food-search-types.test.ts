@@ -130,5 +130,34 @@ describe('food-search-types', () => {
     expect(merged[0].externalId).toBe('usda:1')
     expect(merged[1].externalId).toBe('off:2')
   })
+
+  it('ranks primary yogurt matches ahead of noisy babyfood/candy entries', () => {
+    const usda = [
+      {
+        externalId: 'usda:noise1',
+        source: 'usda' as const,
+        name: 'Babyfood (dessert, peach yogurt)',
+        per100g: { calories: 77, protein: 0.9, carbs: 17.6 },
+        portions: [{ label: '100g', grams: 100 }]
+      },
+      {
+        externalId: 'usda:noise2',
+        source: 'usda' as const,
+        name: "Candies (confectioner's coating, yogurt)",
+        per100g: { calories: 522, protein: 5.9, carbs: 63.9 },
+        portions: [{ label: '100g', grams: 100 }]
+      },
+      {
+        externalId: 'usda:greek',
+        source: 'usda' as const,
+        name: 'Yogurt (Greek, plain)',
+        per100g: { calories: 59, protein: 10.2, carbs: 3.6 },
+        portions: [{ label: '100g', grams: 100 }]
+      }
+    ]
+
+    const ranked = mergeAndRankSearchResults(usda, [], 'yogurt')
+    expect(ranked[0].externalId).toBe('usda:greek')
+  })
 })
 

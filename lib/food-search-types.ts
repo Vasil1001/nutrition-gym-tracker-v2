@@ -267,26 +267,54 @@ export function normalizeOffFood(
   }
 }
 
+const NOISE_TERMS = [
+  'babyfood',
+  'infant formula',
+  'candies',
+  'confectioner',
+  'fast foods',
+  'restaurant',
+  'imitation',
+  'frozen yogurt'
+] as const
+
 /**
  * Merges USDA (whole foods first) and Open Food Facts (branded) results,
- * deduplicating near-identical names and capping at maxResults.
+ * prioritizing primary-name matches and demoting noisy categories unless queried.
  */
 export function mergeAndRankSearchResults(
   usdaResults: NormalizedFoodResult[],
   offResults: NormalizedFoodResult[],
   query: string,
-  maxResults = 14
+  maxResults = 15
 ): NormalizedFoodResult[] {
   const q = query.trim().toLowerCase()
+  const queryWords = q.split(/\s+/).filter(Boolean)
   const seen = new Set<string>()
   const merged: NormalizedFoodResult[] = []
 
   const score = (item: NormalizedFoodResult) => {
     const lower = item.name.toLowerCase()
-    let pts = item.source === 'usda' ? 10 : 0
-    if (lower === q) pts += 25
-    else if (lower.startsWith(q)) pts += 15
-    else if (lower.includes(q)) pts += 8
+    const head = lower.split('(')[0].trim()
+    let pts = item.source === 'usda' ? 12 : 0
+
+    if (head === q) pts += 45
+    else if (head.startsWith(q)) pts += 32
+    else if (lower.startsWith(q)) pts += 25
+    else if (queryWords.every((w) => head.includes(w))) pts += 20
+    else if (queryWords.every((w) => lower.includes(w))) pts += 12
+    else if (lower.includes(q)) pts += 6
+
+    if (/\b(greek|plain|raw|cooked|roasted|grilled)\b/.test(lower)) {
+      pts += 5
+    }
+
+    for (const noise of NOISE_TERMS) {
+      if (lower.includes(noise) && !q.includes(noise)) {
+        pts -= 30
+      }
+    }
+
     return pts
   }
 

@@ -118,6 +118,7 @@ export default function FoodList({
   const { session } = useAuth()
   const [activeTab, setActiveTab] = useState<'foods' | 'meals'>('foods')
   const [isListView, setIsListView] = useState(false)
+  const [recentlyAddedKeys, setRecentlyAddedKeys] = useState<Set<string>>(() => new Set())
   const [searchTerm, setSearchTerm] = useState('')
   const [sortBy, setSortBy] = useState<SortOption>('default')
   const [mealSortBy, setMealSortBy] = useState<MealSortOption>('recent')
@@ -154,12 +155,27 @@ export default function FoodList({
 
   const handleAddFoodAndJump = async (newFood: Omit<Food, 'id' | 'user_id'>) => {
     const created = await onAddFood(newFood)
+    const createdKey = getFoodKey(created)
+    setRecentlyAddedKeys((prev) => {
+      const next = new Set(prev)
+      next.add(createdKey)
+      return next
+    })
     // Jump to the page containing the newly added food when not filtered
     if (!searchTerm.trim() && sortBy === 'default') {
       const nextCount = foods.length + 1
       setPage(Math.max(1, Math.ceil(nextCount / pageSize)))
     }
     return created
+  }
+
+  const dismissNewBadge = (key: string) => {
+    setRecentlyAddedKeys((prev) => {
+      if (!prev.has(key)) return prev
+      const next = new Set(prev)
+      next.delete(key)
+      return next
+    })
   }
 
   const handleAddDefaultFoods = () => {
@@ -256,7 +272,7 @@ export default function FoodList({
                 'scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:h-[calc(100vh-19.5rem)] md:min-h-[420px]',
                 isListView
                   ? 'overflow-hidden'
-                  : 'grid grid-cols-1 content-start gap-3.5 pb-1 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
+                  : 'grid grid-cols-1 content-start gap-3.5 px-1.5 pb-1 pt-2 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
               )}>
               {isListView ? (
                 <FoodAsListTable
@@ -271,18 +287,23 @@ export default function FoodList({
                   onSortChange={setSortBy}
                 />
               ) : (
-                paginatedFoods.map((food) => (
-                  <FoodCard
-                    key={food.id ?? food.name}
-                    food={food}
-                    count={foodCounts[getFoodKey(food)] || 0}
-                    onAdd={() => onAdd(food)}
-                    onRemove={() => onRemove(food)}
-                    onRemoveFoodCard={() => onDeleteFood(food)}
-                    onOpenDetail={onOpenFoodDetail ? () => onOpenFoodDetail(food) : undefined}
-                    activeSortMetric={activeSortMetric}
-                  />
-                ))
+                paginatedFoods.map((food) => {
+                  const key = getFoodKey(food)
+                  return (
+                    <FoodCard
+                      key={food.id ?? food.name}
+                      food={food}
+                      count={foodCounts[key] || 0}
+                      onAdd={() => onAdd(food)}
+                      onRemove={() => onRemove(food)}
+                      onRemoveFoodCard={() => onDeleteFood(food)}
+                      onOpenDetail={onOpenFoodDetail ? () => onOpenFoodDetail(food) : undefined}
+                      activeSortMetric={activeSortMetric}
+                      isNew={recentlyAddedKeys.has(key)}
+                      onDismissNew={() => dismissNewBadge(key)}
+                    />
+                  )
+                })
               )}
             </div>
 

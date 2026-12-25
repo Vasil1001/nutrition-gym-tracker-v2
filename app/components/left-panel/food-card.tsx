@@ -40,7 +40,9 @@ export default function FoodCard({
   onRemove,
   onRemoveFoodCard,
   onOpenDetail,
-  activeSortMetric = null
+  activeSortMetric = null,
+  isNew = false,
+  onDismissNew
 }: FoodCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const isSelected = count > 0
@@ -78,12 +80,22 @@ export default function FoodCard({
   return (
     <div>
       <Card
+        onMouseLeave={() => {
+          if (isNew) onDismissNew?.()
+        }}
         className={cn(
           'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border-0 p-3 transition-all duration-150 active:scale-[0.985]',
           isSelected
             ? 'ring-[2px] ring-inset ring-primary dark:bg-[#323540]'
             : 'ring-1 ring-inset ring-black/5 hover:bg-[#eaeaee] dark:ring-transparent dark:hover:bg-[#343742]'
         )}>
+        {isNew && (
+          <span
+            aria-label="Newly added food"
+            className="pointer-events-none absolute -left-1.5 -top-1.5 z-20 -rotate-12 rounded-[4px] bg-[#FF7A00] px-1.5 py-0.5 font-mono text-[9px] font-extrabold uppercase leading-none tracking-wider text-[#0f0f12] shadow-sm transition-opacity duration-200 group-hover:opacity-0">
+            NEW
+          </span>
+        )}
         {/* Uniform 4-corner flex header: name + serving left, xN/Trash stacked over Edit right */}
         <div className="mb-3.5 flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start">
