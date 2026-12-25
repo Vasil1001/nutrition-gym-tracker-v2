@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   Dialog,
   DialogContent,
@@ -8,22 +8,14 @@ import {
   DialogTitle,
   DialogTrigger
 } from '@/components/ui/dialog'
-import { useState } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
-import { SERVING_SIZE_QUICK_CHIPS } from '@/lib/portion-utils'
 import { Food } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { CustomFoodForm, FoodFormState } from './custom-food-form'
+import { FoodSearchTab } from './food-search-tab'
 
 type AddFoodModalProps = {
   onAddFood: (food: Omit<Food, 'id' | 'user_id'>) => Promise<Food>
-}
-
-type FoodFormState = {
-  name: string
-  serving_size: string
-  protein: string
-  calories: string
-  carbs: string
 }
 
 const INITIAL_FOOD_FORM: FoodFormState = {
@@ -37,9 +29,30 @@ const INITIAL_FOOD_FORM: FoodFormState = {
 export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
   const { session } = useAuth()
   const [open, setOpen] = useState(false)
+  const [mode, setMode] = useState<'search' | 'custom'>('search')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [newFood, setNewFood] = useState<FoodFormState>(INITIAL_FOOD_FORM)
+
+  const handleDirectAdd = async (food: Omit<Food, 'id' | 'user_id'>) => {
+    if (!session) {
+      setError('You must be logged in to add food')
+      return
+    }
+    try {
+      setIsSubmitting(true)
+      setError(null)
+      await onAddFood(food)
+      setOpen(false)
+      setNewFood(INITIAL_FOOD_FORM)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to add food'
+      setError(message)
+      console.error('Error adding food:', err)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -81,25 +94,13 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
       return
     }
 
-    try {
-      setIsSubmitting(true)
-      setError(null)
-      await onAddFood({
-        name: trimmedName,
-        serving_size: trimmedServing,
-        protein,
-        calories,
-        carbs
-      })
-      setOpen(false)
-      setNewFood(INITIAL_FOOD_FORM)
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to add food'
-      setError(message)
-      console.error('Error adding food:', err)
-    } finally {
-      setIsSubmitting(false)
-    }
+    await handleDirectAdd({
+      name: trimmedName,
+      serving_size: trimmedServing,
+      protein,
+      calories,
+      carbs
+    })
   }
 
   return (
@@ -116,130 +117,75 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
           Add Food
         </Button>
       </DialogTrigger>
-      <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[440px] sm:rounded-2xl">
+      <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[460px] sm:rounded-2xl">
         <DialogHeader>
-          <DialogTitle className="text-center text-xl font-bold">Add New Food</DialogTitle>
+          <DialogTitle className="text-center text-xl font-bold">Add Food</DialogTitle>
           <DialogDescription className="text-center text-sm text-muted-foreground">
-            Add your custom food with nutritional values
+            Search USDA &amp; branded foods or enter custom macros
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="grid gap-5 py-2">
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
-              {error}
-            </p>
-          )}
-          <div className="grid gap-4">
-            <div className="grid gap-1.5">
-              <label htmlFor="name" className="text-xs font-medium text-muted-foreground">
-                Food Name
-              </label>
-              <Input
-                id="name"
-                value={newFood.name}
-                onChange={(e) => setNewFood({ ...newFood, name: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                placeholder="e.g., Greek Yogurt"
-                required
-              />
-            </div>
-            <div className="grid gap-2">
-              <label htmlFor="serving" className="text-xs font-medium text-muted-foreground">
-                Serving Size
-              </label>
-              <Input
-                id="serving"
-                value={newFood.serving_size}
-                onChange={(e) => setNewFood({ ...newFood, serving_size: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                required
-                placeholder="e.g., 1 large egg (50g), 1 scoop (30g)"
-              />
-              <div className="flex flex-wrap gap-1.5">
-                {SERVING_SIZE_QUICK_CHIPS.map((chip) => {
-                  const isSelected = newFood.serving_size.trim() === chip
-                  return (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => setNewFood({ ...newFood, serving_size: chip })}
-                      className={cn(
-                        'rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors',
-                        isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-black/5 text-muted-foreground hover:bg-black/10 hover:text-foreground dark:bg-[#19191f] dark:hover:bg-[#23252d]'
-                      )}>
-                      {chip}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="calories"
-                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-[#FF9800]" />
-                Calories
-              </label>
-              <Input
-                id="calories"
-                value={newFood.calories}
-                onChange={(e) => setNewFood({ ...newFood, calories: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                required
-                type="number"
-                min="0"
-                placeholder="0"
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="protein"
-                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-[#2196F3]" />
-                Protein (g)
-              </label>
-              <Input
-                id="protein"
-                value={newFood.protein}
-                onChange={(e) => setNewFood({ ...newFood, protein: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                required
-                type="number"
-                min="0"
-                step="0.1"
-                placeholder="0"
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <label
-                htmlFor="carbs"
-                className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-[#4CAF50]" />
-                Carbs (g)
-              </label>
-              <Input
-                id="carbs"
-                value={newFood.carbs}
-                onChange={(e) => setNewFood({ ...newFood, carbs: e.target.value })}
-                className="h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
-                required
-                type="number"
-                min="0"
-                step="0.1"
-                placeholder="0"
-              />
-            </div>
-          </div>
-          <Button type="submit" className="mt-2 h-10 w-full rounded-xl font-semibold" disabled={isSubmitting}>
-            {isSubmitting ? 'Adding...' : 'Add Food'}
-          </Button>
-        </form>
+
+        <div
+          role="tablist"
+          aria-label="Add food mode"
+          className="grid grid-cols-2 gap-1 rounded-xl border border-black/5 bg-black/5 p-1 dark:border-white/[0.09] dark:bg-[#19191f]">
+          {(
+            [
+              { id: 'search', label: 'Search Database' },
+              { id: 'custom', label: 'Custom' }
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === tab.id}
+              onClick={() => {
+                setMode(tab.id)
+                setError(null)
+              }}
+              className={cn(
+                'h-8 rounded-lg text-xs font-semibold transition-colors',
+                mode === tab.id
+                  ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {error && mode === 'search' && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-400">
+            {error}
+          </p>
+        )}
+
+        {mode === 'search' ? (
+          <FoodSearchTab
+            onAddFood={handleDirectAdd}
+            onCustomizeFood={(draft) => {
+              setNewFood(draft)
+              setMode('custom')
+              setError(null)
+            }}
+            onSwitchToCustom={() => {
+              setMode('custom')
+              setError(null)
+            }}
+            isSubmitting={isSubmitting}
+          />
+        ) : (
+          <CustomFoodForm
+            value={newFood}
+            onChange={setNewFood}
+            onSubmit={handleSubmit}
+            error={error}
+            isSubmitting={isSubmitting}
+          />
+        )}
       </DialogContent>
     </Dialog>
   )
