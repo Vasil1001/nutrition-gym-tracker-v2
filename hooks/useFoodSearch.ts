@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { FoodSearchResponse, FoodSearchResponseSchema } from '@/lib/food-search-types'
 
-async function fetchFoodSearch(query: string, signal?: AbortSignal): Promise<FoodSearchResponse> {
-  const res = await fetch(`/api/foods/search?q=${encodeURIComponent(query)}`, {
-    signal
-  })
+async function fetchFoodSearch(
+  query: string,
+  page: number,
+  signal?: AbortSignal
+): Promise<FoodSearchResponse> {
+  const res = await fetch(
+    `/api/foods/search?q=${encodeURIComponent(query)}&page=${encodeURIComponent(String(page))}`,
+    {
+      signal
+    }
+  )
 
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null
@@ -20,7 +27,7 @@ async function fetchFoodSearch(query: string, signal?: AbortSignal): Promise<Foo
   return parsed.data
 }
 
-export function useFoodSearch(rawQuery: string, debounceMs = 280) {
+export function useFoodSearch(rawQuery: string, page = 1, debounceMs = 280) {
   const [debouncedQuery, setDebouncedQuery] = useState('')
 
   useEffect(() => {
@@ -36,9 +43,10 @@ export function useFoodSearch(rawQuery: string, debounceMs = 280) {
   }, [rawQuery, debounceMs])
 
   const query = useQuery({
-    queryKey: ['food-search', debouncedQuery.toLowerCase()],
-    queryFn: ({ signal }) => fetchFoodSearch(debouncedQuery, signal),
+    queryKey: ['food-search', debouncedQuery.toLowerCase(), page],
+    queryFn: ({ signal }) => fetchFoodSearch(debouncedQuery, page, signal),
     enabled: debouncedQuery.length >= 2,
+    placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     retry: false
   })

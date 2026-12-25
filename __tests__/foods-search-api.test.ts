@@ -101,6 +101,26 @@ describe('GET /api/foods/search', () => {
     expect(body.sources).toEqual({ usda: 'degraded', off: 'ok' })
     expect(body.results).toHaveLength(1)
     expect(body.results[0].name).toBe('Greek Yogurt')
+    expect(body.page).toBe(1)
+    expect(body.hasMore).toBe(false)
+  })
+
+  it('forwards page query parameter to USDA and Open Food Facts', async () => {
+    const requestedUrls: string[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      requestedUrls.push(url)
+      return new Response(JSON.stringify({ foods: [], products: [] }), { status: 200 })
+    })
+
+    const req = new NextRequest('http://localhost:3000/api/foods/search?q=yogurt&page=2')
+    const res = await GET(req)
+
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.page).toBe(2)
+    expect(requestedUrls.some((u) => new URL(u).searchParams.get('pageNumber') === '2')).toBe(true)
+    expect(requestedUrls.some((u) => new URL(u).searchParams.get('page') === '2')).toBe(true)
   })
 })
 

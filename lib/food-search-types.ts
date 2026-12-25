@@ -29,6 +29,8 @@ export const NormalizedFoodResultSchema = z.object({
 
 export const FoodSearchResponseSchema = z.object({
   results: z.array(NormalizedFoodResultSchema),
+  page: z.number().int().min(1).default(1),
+  hasMore: z.boolean().default(false),
   sources: z.object({
     usda: z.enum(['ok', 'degraded']),
     off: z.enum(['ok', 'degraded'])

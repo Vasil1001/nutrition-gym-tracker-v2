@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Loader2, Pencil, Search, X } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Pencil, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useFoodSearch } from '@/hooks/useFoodSearch'
@@ -42,11 +42,20 @@ export function FoodSearchTab({
   isSubmitting
 }: FoodSearchTabProps) {
   const [query, setQuery] = useState('')
+  const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<NormalizedFoodResult | null>(null)
   const [selectedLabel, setSelectedLabel] = useState('')
   const [gramsInput, setGramsInput] = useState('100')
 
-  const { data, isFetching, isDebouncing, isError, error, debouncedQuery } = useFoodSearch(query)
+  const { data, isFetching, isDebouncing, isError, error, debouncedQuery } = useFoodSearch(
+    query,
+    page
+  )
+
+  const handleQueryChange = (next: string) => {
+    setQuery(next)
+    setPage(1)
+  }
 
   const handleSelectResult = (item: NormalizedFoodResult) => {
     const firstPortion = item.portions[0] ?? { label: '100g', grams: 100 }
@@ -274,7 +283,7 @@ export function FoodSearchTab({
         <Input
           aria-label="Search USDA and branded foods"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => handleQueryChange(e.target.value)}
           placeholder="Search foods (e.g., chicken breast, banana)..."
           className="h-10 w-full rounded-xl border border-black/10 bg-white px-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]"
         />
@@ -288,7 +297,7 @@ export function FoodSearchTab({
           <button
             type="button"
             aria-label="Clear search"
-            onClick={() => setQuery('')}
+            onClick={() => handleQueryChange('')}
             className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10">
             <X className="h-3.5 w-3.5" />
           </button>
@@ -305,7 +314,7 @@ export function FoodSearchTab({
               <button
                 key={term}
                 type="button"
-                onClick={() => setQuery(term)}
+                onClick={() => handleQueryChange(term)}
                 className="rounded-md border border-black/10 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-black/25 hover:text-foreground dark:border-white/[0.12] dark:bg-[#19191f] dark:text-zinc-200 dark:hover:border-white/30 dark:hover:bg-[#23252d]">
                 {term}
               </button>
@@ -343,44 +352,78 @@ export function FoodSearchTab({
       )}
 
       {results.length > 0 && (
-        <div className="max-h-[340px] min-w-0 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1">
-          {results.map((item) => (
-            <button
-              key={item.externalId}
-              type="button"
-              onClick={() => handleSelectResult(item)}
-              className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-black/5 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-black/[0.02] dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-primary/50 dark:hover:bg-[#23252d]">
-              <div className="min-w-0 flex-1">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate text-xs font-semibold text-foreground">
-                    {item.name}
-                  </span>
-                  {item.brand && (
-                    <span className="truncate text-[11px] text-muted-foreground">
-                      · {item.brand}
+        <div className="space-y-2.5">
+          <div className="max-h-[340px] min-w-0 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1">
+            {results.map((item) => (
+              <button
+                key={item.externalId}
+                type="button"
+                onClick={() => handleSelectResult(item)}
+                className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-black/5 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary/50 hover:bg-black/[0.02] dark:border-white/[0.09] dark:bg-[#19191f] dark:hover:border-primary/50 dark:hover:bg-[#23252d]">
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate text-xs font-semibold text-foreground">
+                      {item.name}
                     </span>
-                  )}
+                    {item.brand && (
+                      <span className="truncate text-[11px] text-muted-foreground">
+                        · {item.brand}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
+                    <span className="text-amber-600/90 dark:text-[#FFB000]/85">
+                      {item.per100g.calories} cal
+                    </span>
+                    {' · '}
+                    <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
+                      {item.per100g.protein}g protein
+                    </span>
+                    {' · '}
+                    <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
+                      {item.per100g.carbs}g carbs
+                    </span>{' '}
+                    <span className="opacity-70">/ 100g</span>
+                  </p>
                 </div>
-                <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
-                  <span className="text-amber-600/90 dark:text-[#FFB000]/85">
-                    {item.per100g.calories} cal
-                  </span>
-                  {' · '}
-                  <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
-                    {item.per100g.protein}g protein
-                  </span>
-                  {' · '}
-                  <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
-                    {item.per100g.carbs}g carbs
-                  </span>{' '}
-                  <span className="opacity-70">/ 100g</span>
-                </p>
-              </div>
-              <span className="shrink-0 rounded-md border border-black/10 bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.04]">
-                {item.source === 'usda' ? 'USDA' : 'OFF'}
+                <span className="shrink-0 rounded-md border border-black/10 bg-black/[0.03] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.04]">
+                  {item.source === 'usda' ? 'USDA' : 'OFF'}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {(page > 1 || data?.hasMore) && (
+            <nav
+              aria-label="Search results pagination"
+              className="flex items-center justify-between border-t border-black/10 pt-2.5 text-xs tabular-nums dark:border-white/[0.09]">
+              <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                Page {page} · {results.length} results
               </span>
-            </button>
-          ))}
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={page <= 1 || isFetching}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="h-7 gap-1 rounded-md border border-black/10 bg-white px-2 text-xs font-medium text-foreground hover:bg-[#eaeaee] disabled:opacity-40 dark:border-white/[0.12] dark:bg-[#19191f] dark:hover:bg-[#23252d]">
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Prev
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={!data?.hasMore || isFetching}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="h-7 gap-1 rounded-md border border-black/10 bg-white px-2 text-xs font-medium text-foreground hover:bg-[#eaeaee] disabled:opacity-40 dark:border-white/[0.12] dark:bg-[#19191f] dark:hover:bg-[#23252d]">
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </nav>
+          )}
         </div>
       )}
     </div>
