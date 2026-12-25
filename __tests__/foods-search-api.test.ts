@@ -15,8 +15,8 @@ describe('GET /api/foods/search', () => {
 
   it('merges USDA and Open Food Facts results and sets edge cache headers', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input)
-      if (url.includes('api.nal.usda.gov')) {
+      const hostname = new URL(String(input)).hostname
+      if (hostname === 'api.nal.usda.gov') {
         return new Response(
           JSON.stringify({
             foods: [
@@ -70,8 +70,8 @@ describe('GET /api/foods/search', () => {
 
   it('degrades gracefully when one upstream fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-      const url = String(input)
-      if (url.includes('api.nal.usda.gov')) {
+      const hostname = new URL(String(input)).hostname
+      if (hostname === 'api.nal.usda.gov') {
         return new Response('Rate limited', { status: 429 })
       }
       return new Response(
