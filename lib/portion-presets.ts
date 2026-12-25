@@ -26,6 +26,7 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\bbanana(s)?\b/.test(n),
     portions: [
+      { label: '1/2 medium', grams: 59 },
       { label: '1 small', grams: 100 },
       { label: '1 medium', grams: 118 },
       { label: '1 large', grams: 136 }
@@ -35,6 +36,7 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\bapple(s)?\b/.test(n),
     portions: [
+      { label: '1/2 medium', grams: 91 },
       { label: '1 small', grams: 149 },
       { label: '1 medium', grams: 182 },
       { label: '1 large', grams: 223 }
@@ -42,8 +44,20 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
     legacy100gHint: '~1/2 medium apple'
   },
   {
+    matches: (n) => /\b(berr(y|ies)|strawberr|blueberr|raspberr|blackberr)\b/.test(n),
+    portions: [
+      { label: '1/4 cup', grams: 38 },
+      { label: '1/3 cup', grams: 50 },
+      { label: '1/2 cup', grams: 75 },
+      { label: '3/4 cup', grams: 112 },
+      { label: '1 cup', grams: 150 }
+    ],
+    legacy100gHint: '~2/3 cup'
+  },
+  {
     matches: (n) => /\bsweet potato(es)?\b/.test(n),
     portions: [
+      { label: '1/2 medium', grams: 75 },
       { label: '1 small', grams: 100 },
       { label: '1 medium', grams: 150 },
       { label: '1 large', grams: 200 }
@@ -53,6 +67,7 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\bpotato(es)?\b/.test(n),
     portions: [
+      { label: '1/2 medium', grams: 87 },
       { label: '1 small', grams: 138 },
       { label: '1 medium', grams: 173 },
       { label: '1 large', grams: 299 }
@@ -62,27 +77,31 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\begg(s)?\b/.test(n),
     portions: [
+      { label: '1 egg white', grams: 33 },
       { label: '1 medium egg', grams: 44 },
       { label: '1 large egg', grams: 50 },
       { label: '2 large eggs', grams: 100 },
-      { label: '3 large eggs', grams: 150 }
+      { label: '3 large eggs', grams: 150 },
+      { label: '4 large eggs', grams: 200 }
     ],
     legacy100gHint: '~2 large eggs'
   },
   {
     matches: (n) => /\b(chicken|turkey|beef|steak|pork|salmon|tuna|cod|shrimp|tilapia)\b/.test(n),
     portions: [
+      { label: '3 oz portion', grams: 85 },
       { label: '1 small fillet', grams: 100 },
       { label: '4 oz portion', grams: 113 },
       { label: '1 medium fillet', grams: 150 },
       { label: '6 oz fillet', grams: 170 },
-      { label: 'Large portion', grams: 200 }
+      { label: '8 oz portion', grams: 227 }
     ],
     legacy100gHint: '~1 palm / small fillet'
   },
   {
     matches: (n) => /\b(protein|whey|casein|collagen|creatine)\b/.test(n),
     portions: [
+      { label: '1/2 scoop', grams: 15 },
       { label: '1 scoop', grams: 30 },
       { label: '1.5 scoops', grams: 45 },
       { label: '2 scoops', grams: 60 }
@@ -92,6 +111,8 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\boat(s|meal)?\b/.test(n),
     portions: [
+      { label: '1/4 cup dry', grams: 20 },
+      { label: '1/3 cup dry', grams: 27 },
       { label: '1/2 cup dry', grams: 40 },
       { label: '3/4 cup dry', grams: 60 },
       { label: '1 cup dry', grams: 80 }
@@ -101,26 +122,35 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\b(rice|pasta|quinoa|lentils|couscous)\b/.test(n),
     portions: [
+      { label: '1/4 cup cooked', grams: 50 },
+      { label: '1/3 cup cooked', grams: 65 },
       { label: '1/2 cup cooked', grams: 100 },
       { label: '3/4 cup cooked', grams: 150 },
-      { label: '1 cup cooked', grams: 195 }
+      { label: '1 cup cooked', grams: 195 },
+      { label: '1.5 cups cooked', grams: 290 }
     ],
     legacy100gHint: '~1/2 cup cooked'
   },
   {
     matches: (n) => /\b(yogurt|skyr|cottage cheese)\b/.test(n),
     portions: [
+      { label: '1/4 cup', grams: 60 },
+      { label: '1/3 cup', grams: 80 },
       { label: '1/2 cup', grams: 115 },
       { label: '3/4 cup tub', grams: 170 },
-      { label: '1 cup', grams: 227 }
+      { label: '1 cup', grams: 227 },
+      { label: '1.5 cups', grams: 340 }
     ],
     legacy100gHint: '~1/2 cup'
   },
   {
     matches: (n) => /\b(milk|almond milk|oat milk|soy milk|juice)\b/.test(n),
     portions: [
-      { label: 'Splash', grams: 60 },
+      { label: 'Splash', grams: 30 },
+      { label: '1/4 cup', grams: 60 },
+      { label: '1/3 cup', grams: 80 },
       { label: '1/2 cup', grams: 120 },
+      { label: '3/4 cup', grams: 180 },
       { label: '1 cup', grams: 240 }
     ],
     legacy100gHint: '~1/2 cup'
@@ -128,8 +158,10 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\b(oil|butter|peanut butter|almond butter|honey|maple syrup|mayo|sauce)\b/.test(n),
     portions: [
+      { label: '1/2 tsp', grams: 3 },
       { label: '1 tsp', grams: 5 },
       { label: '1 tbsp', grams: 15 },
+      { label: '1.5 tbsp', grams: 23 },
       { label: '2 tbsp', grams: 30 }
     ],
     legacy100gHint: '~6.5 tbsp'
@@ -137,17 +169,21 @@ const FALLBACK_CATEGORY_RULES: FallbackCategoryRule[] = [
   {
     matches: (n) => /\b(almond|walnut|cashew|peanut|pecan|pistachio|hazelnut|nut(s)?|seed(s)?)\b/.test(n),
     portions: [
+      { label: '1 tbsp', grams: 10 },
       { label: '1/2 handful', grams: 14 },
       { label: '1 handful (1 oz)', grams: 28 },
-      { label: '2 handfuls', grams: 56 }
+      { label: '1/4 cup', grams: 36 },
+      { label: '1/2 cup', grams: 72 }
     ],
     legacy100gHint: '~3.5 handfuls'
   },
   {
     matches: (n) => /\b(bread|toast|bagel|tortilla|cheese)\b/.test(n),
     portions: [
+      { label: '1/2 slice', grams: 15 },
       { label: '1 slice', grams: 30 },
-      { label: '2 slices', grams: 60 }
+      { label: '2 slices', grams: 60 },
+      { label: '3 slices', grams: 90 }
     ],
     legacy100gHint: '~3 slices'
   }
@@ -229,10 +265,26 @@ const UNIT_SIZE_RULES: Array<{ matches: (n: string) => boolean; rule: UnitSizeRu
 ]
 
 const GENERIC_FALLBACK_PORTIONS: CuratedPortion[] = [
+  { label: '1/4 cup', grams: 60 },
+  { label: '1/3 cup', grams: 80 },
   { label: '100g', grams: 100 },
+  { label: '1/2 cup', grams: 120 },
   { label: '150g', grams: 150 },
-  { label: '200g', grams: 200 }
+  { label: '1 cup', grams: 240 }
 ]
+
+const UNIVERSAL_SERVING_CHIPS = [
+  '100g',
+  '150g',
+  '1/4 cup',
+  '1/3 cup',
+  '1/2 cup',
+  '3/4 cup',
+  '1 cup',
+  '1 tbsp (15g)',
+  '1 scoop (30g)',
+  '1 slice (30g)'
+] as const
 
 /**
  * Deduplicates near-identical gram weights and caps displayed chips to the most
@@ -240,7 +292,7 @@ const GENERIC_FALLBACK_PORTIONS: CuratedPortion[] = [
  */
 export function dedupeAndCapPortions(
   portions: CuratedPortion[],
-  maxCount = 5
+  maxCount = 7
 ): CuratedPortion[] {
   const cleaned: CuratedPortion[] = []
   for (const item of portions) {
@@ -277,7 +329,27 @@ export function getFallbackPortionsForFood(name: string): CuratedPortion[] {
   const normalized = name.toLowerCase()
   const match = FALLBACK_CATEGORY_RULES.find((rule) => rule.matches(normalized))
   if (!match) return [...GENERIC_FALLBACK_PORTIONS]
-  return dedupeAndCapPortions([...match.portions, { label: '100g', grams: 100 }], 5)
+  return dedupeAndCapPortions([...match.portions, { label: '100g', grams: 100 }], 7)
+}
+
+/**
+ * Returns context-aware serving size quick chips for CustomFoodForm based on
+ * the current food name so irrelevant items (e.g. "1 large egg" for yogurt) never appear.
+ */
+export function getServingQuickChipsForName(name: string): string[] {
+  const normalized = name.trim().toLowerCase()
+  if (!normalized) return [...UNIVERSAL_SERVING_CHIPS]
+
+  const match = FALLBACK_CATEGORY_RULES.find((rule) => rule.matches(normalized))
+  if (!match) return [...UNIVERSAL_SERVING_CHIPS]
+
+  const chips = match.portions.map((p) =>
+    p.label.toLowerCase().includes(`${p.grams}g`) ? p.label : `${p.label} (${p.grams}g)`
+  )
+  if (!chips.some((c) => /^100g$/i.test(c) || c.includes('(100g)'))) {
+    chips.push('100g')
+  }
+  return chips
 }
 
 /**

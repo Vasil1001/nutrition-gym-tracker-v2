@@ -71,43 +71,45 @@ export function FoodSearchTab({
     const prepHint = getGrainPrepHint(selected.name, selectedLabel)
     return (
       <div className="w-full min-w-0 space-y-4 py-1">
-        <button
-          type="button"
-          onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to results
-        </button>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to results
+          </button>
 
-        <div className="min-w-0 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
-          <div className="flex min-w-0 items-start justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-foreground">{selected.name}</p>
-              <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
-                {selected.brand ? `${selected.brand} · ` : ''}
-                <span className="text-amber-600/90 dark:text-[#FFB000]/85">
-                  {selected.per100g.calories} cal
+          <div className="min-w-0 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
+            <div className="flex min-w-0 items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground">{selected.name}</p>
+                <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">
+                  {selected.brand ? `${selected.brand} · ` : ''}
+                  <span className="text-amber-600/90 dark:text-[#FFB000]/85">
+                    {selected.per100g.calories} cal
+                  </span>
+                  {' · '}
+                  <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
+                    {selected.per100g.protein}g protein
+                  </span>
+                  {' · '}
+                  <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
+                    {selected.per100g.carbs}g carbs
+                  </span>{' '}
+                  <span className="opacity-70">/ 100g</span>
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {prepHint && (
+                  <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-300">
+                    {prepHint}
+                  </span>
+                )}
+                <span className="rounded-md border border-black/10 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.04]">
+                  {selected.source === 'usda' ? 'USDA' : 'Branded'}
                 </span>
-                {' · '}
-                <span className="text-sky-600/90 dark:text-[#38BDF8]/90">
-                  {selected.per100g.protein}g protein
-                </span>
-                {' · '}
-                <span className="text-emerald-600/90 dark:text-[#4CAF50]/90">
-                  {selected.per100g.carbs}g carbs
-                </span>{' '}
-                <span className="opacity-70">/ 100g</span>
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {prepHint && (
-                <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-300">
-                  {prepHint}
-                </span>
-              )}
-              <span className="rounded-md border border-black/10 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.04]">
-                {selected.source === 'usda' ? 'USDA' : 'Branded'}
-              </span>
+              </div>
             </div>
           </div>
         </div>

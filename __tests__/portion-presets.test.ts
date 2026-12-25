@@ -4,6 +4,7 @@ import {
   displayServingLabel,
   getFallbackPortionsForFood,
   getGrainPrepHint,
+  getServingQuickChipsForName,
   getUnitSizeRule
 } from '@/lib/portion-presets'
 
@@ -16,7 +17,24 @@ describe('portion-presets', () => {
     expect(wheyPortions.some((p) => p.label === '1 scoop' && p.grams === 30)).toBe(true)
 
     const unknownPortions = getFallbackPortionsForFood('Mystery Superfood')
-    expect(unknownPortions.map((p) => p.grams)).toEqual([100, 150, 200])
+    expect(unknownPortions.some((p) => p.label === '1/4 cup')).toBe(true)
+    expect(unknownPortions.some((p) => p.label === '1/3 cup')).toBe(true)
+    expect(unknownPortions.some((p) => p.grams === 100)).toBe(true)
+
+    const yogurtPortions = getFallbackPortionsForFood('Greek Yogurt')
+    expect(yogurtPortions.some((p) => p.label === '1/4 cup')).toBe(true)
+    expect(yogurtPortions.some((p) => p.label === '1/3 cup')).toBe(true)
+  })
+
+  it('returns context-aware serving quick chips for CustomFoodForm', () => {
+    const yogurtChips = getServingQuickChipsForName('Greek Yogurt')
+    expect(yogurtChips.some((c) => c.includes('1/3 cup'))).toBe(true)
+    expect(yogurtChips.some((c) => c.includes('egg'))).toBe(false)
+
+    const fallbackChips = getServingQuickChipsForName('')
+    expect(fallbackChips).toContain('1/4 cup')
+    expect(fallbackChips).toContain('1/3 cup')
+    expect(fallbackChips.some((c) => c.includes('egg'))).toBe(false)
   })
 
   it('deduplicates near-identical gram weights and preserves 100g', () => {

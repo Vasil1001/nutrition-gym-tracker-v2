@@ -1,8 +1,9 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { SERVING_SIZE_QUICK_CHIPS } from '@/lib/portion-utils'
+import { getServingQuickChipsForName } from '@/lib/portion-presets'
 import { cn } from '@/lib/utils'
 
 export type FoodFormState = {
@@ -28,6 +29,11 @@ export function CustomFoodForm({
   error,
   isSubmitting
 }: CustomFoodFormProps) {
+  const servingQuickChips = useMemo(
+    () => getServingQuickChipsForName(value.name),
+    [value.name]
+  )
+
   return (
     <form onSubmit={onSubmit} className="grid gap-5 py-2">
       {error && (
@@ -64,7 +70,7 @@ export function CustomFoodForm({
             placeholder="e.g., 1 large egg (50g), 1 scoop (30g)"
           />
           <div className="flex flex-wrap gap-1.5">
-            {SERVING_SIZE_QUICK_CHIPS.map((chip) => {
+            {servingQuickChips.map((chip) => {
               const isSelected = value.serving_size.trim() === chip
               return (
                 <button

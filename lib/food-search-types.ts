@@ -171,7 +171,7 @@ function extractUsdaPortions(
   }
 
   const fallbacks = getFallbackPortionsForFood(displayName)
-  return dedupeAndCapPortions([...extracted, ...fallbacks], 5)
+  return dedupeAndCapPortions([...extracted, ...fallbacks], 7)
 }
 
 export function normalizeUsdaFood(
@@ -263,7 +263,7 @@ export function normalizeOffFood(
       protein: roundOneDecimal(protein),
       carbs: roundOneDecimal(carbs)
     },
-    portions: dedupeAndCapPortions([...portions, ...fallbacks], 5)
+    portions: dedupeAndCapPortions([...portions, ...fallbacks], 7)
   }
 }
 
