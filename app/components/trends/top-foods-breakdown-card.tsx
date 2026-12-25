@@ -92,7 +92,7 @@ export function TopFoodsBreakdownCard({
             return (
               <div
                 key={entry.key}
-                className="rounded-lg bg-[#f4f4f5]/70 px-3 py-2 dark:bg-[#24262f]">
+                className="rounded-lg bg-[#f4f4f5]/70 px-3 py-2 transition-colors duration-150 hover:bg-[#eaeaee] dark:bg-[#24262f] dark:hover:bg-[#2d303c]">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-black/5 text-[11px] font-semibold tabular-nums text-muted-foreground dark:bg-white/[0.08]">

@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
 import {
@@ -8,6 +9,9 @@ import {
   PixelProteinIcon,
   PixelTargetIcon
 } from '@/app/components/pixel-icons'
+import { FlipMetric } from '@/app/components/ui/flip-metric'
+import { PixelSparkle } from '@/app/components/ui/pixel-sparkle'
+import type { WeeklyCalorieBalanceResult } from '@/lib/nutrition-analytics'
 import { cn } from '@/lib/utils'
 
 export interface StickyMeterItem {
@@ -44,6 +48,7 @@ interface ArchitecturalKpiRowProps {
   isSaving: boolean
   onClear: () => void
   onSaveDay: () => void
+  weeklyBalance?: WeeklyCalorieBalanceResult | null
 }
 
 export function ArchitecturalKpiRow({
@@ -63,12 +68,50 @@ export function ArchitecturalKpiRow({
   hasSelection,
   isSaving,
   onClear,
-  onSaveDay
+  onSaveDay,
+  weeklyBalance = null
 }: ArchitecturalKpiRowProps) {
+  const [hoveredCell, setHoveredCell] = useState<'calories' | 'protein' | 'carbs' | null>(null)
+  const [budgetLens, setBudgetLens] = useState<'today' | 'week'>('today')
+  const [proSparkleKey, setProSparkleKey] = useState(0)
+  const prevProHitRef = useRef(proHit)
+
+  useEffect(() => {
+    if (!prevProHitRef.current && proHit && proTarget > 0) {
+      setProSparkleKey((prev) => prev + 1)
+    }
+    prevProHitRef.current = proHit
+  }, [proHit, proTarget])
+
+  const proRemaining = Math.max(0, Math.round(proTarget - proCurrent))
+  const carbRemaining = Math.max(0, Math.round(carbTarget - carbCurrent))
+
+  const getProgressiveColor = (pct: number, accentHex: string, isOver = false) => {
+    if (isOver) {
+      return `color-mix(in srgb, hsl(var(--foreground)) 15%, #FA4B21 85%)`
+    }
+    if (pct <= 0) return undefined
+    const clamped = Math.min(100, pct)
+    const mix =
+      pct > 100
+        ? 85
+        : pct === 100
+          ? 68
+          : Math.round((clamped / 100) * 50)
+    return `color-mix(in srgb, hsl(var(--foreground)) ${100 - mix}%, ${accentHex} ${mix}%)`
+  }
+
+  const calValueColor = getProgressiveColor(calRawPct, '#FFB000', overCalories)
+  const proValueColor = getProgressiveColor(proRawPct, '#38BDF8')
+  const carbValueColor = getProgressiveColor(carbRawPct, '#84E83B')
+
   return (
     <div className="hidden grid-cols-2 tabular-nums sm:grid xl:grid-cols-4">
       {/* 01 / CALORIES */}
-      <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
+      <div
+        onMouseEnter={() => setHoveredCell('calories')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="border-b border-r border-black/10 py-4 pr-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:pr-5 xl:border-b-0">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="calories">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -81,12 +124,26 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">
-            {calCurrent.toLocaleString()}
+          <span
+            className="transition-colors duration-300"
+            style={calValueColor ? { color: calValueColor } : undefined}>
+            <FlipMetric
+              primary={calCurrent.toLocaleString()}
+              secondary={
+                overCalories
+                  ? `+${calDiff.toLocaleString()} over`
+                  : `${calDiff.toLocaleString()} left`
+              }
+              flipped={hoveredCell === 'calories' && calTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
           </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            / {calTarget.toLocaleString()}
-          </span>
+          <FlipMetric
+            primary={`/ ${calTarget.toLocaleString()}`}
+            secondary={`${calRawPct}% of goal`}
+            flipped={hoveredCell === 'calories' && calTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
@@ -100,7 +157,18 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 02 / PROTEIN */}
-      <div className="border-b border-black/10 p-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
+      <div
+        onMouseEnter={() => setHoveredCell('protein')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="relative border-b border-black/10 p-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:px-5 xl:border-b-0 xl:border-r">
+        {proSparkleKey > 0 && (
+          <div
+            key={proSparkleKey}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-3 z-10">
+            <PixelSparkle size={10} color="#38BDF8" className="animate-gram-sparkle-burst" />
+          </div>
+        )}
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="protein">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -113,8 +181,22 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">{proCurrent}g</span>
-          <span className="font-mono text-xs text-muted-foreground">/ {proTarget}g</span>
+          <span
+            className="transition-colors duration-300"
+            style={proValueColor ? { color: proValueColor } : undefined}>
+            <FlipMetric
+              primary={`${proCurrent}g`}
+              secondary={proHit ? 'Goal hit' : `${proRemaining}g left`}
+              flipped={hoveredCell === 'protein' && proTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
+          </span>
+          <FlipMetric
+            primary={`/ ${proTarget}g`}
+            secondary={`${proRawPct}% of goal`}
+            flipped={hoveredCell === 'protein' && proTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
@@ -125,7 +207,10 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 03 / CARBS */}
-      <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
+      <div
+        onMouseEnter={() => setHoveredCell('carbs')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="border-r border-black/10 py-4 pr-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:pr-5 xl:px-5">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="carbs">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -138,8 +223,22 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">{carbCurrent}g</span>
-          <span className="font-mono text-xs text-muted-foreground">/ {carbTarget}g</span>
+          <span
+            className="transition-colors duration-300"
+            style={carbValueColor ? { color: carbValueColor } : undefined}>
+            <FlipMetric
+              primary={`${carbCurrent}g`}
+              secondary={carbHit ? 'Goal hit' : `${carbRemaining}g left`}
+              flipped={hoveredCell === 'carbs' && carbTarget > 0}
+              className="text-3xl font-bold tracking-tight"
+            />
+          </span>
+          <FlipMetric
+            primary={`/ ${carbTarget}g`}
+            secondary={`${carbRawPct}% of goal`}
+            flipped={hoveredCell === 'carbs' && carbTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
@@ -149,32 +248,75 @@ export function ArchitecturalKpiRow({
         </div>
       </div>
 
-      {/* 04 / BUDGET + Actions */}
+      {/* 04 / BUDGET + Actions (supports Today <-> 7D Weekly Pace toggle) */}
       <div className="flex flex-col justify-between py-4 pl-4 sm:pl-5">
-        <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <PixelTargetIcon width={11} height={11} />
             <span>04 / BUDGET</span>
           </span>
-          <span>KCAL DELTA</span>
+          {weeklyBalance ? (
+            <div
+              role="group"
+              aria-label="Budget timeframe"
+              className="inline-flex items-center rounded border border-black/10 p-0.5 dark:border-white/[0.12]">
+              {(['today', 'week'] as const).map((lens) => (
+                <button
+                  key={lens}
+                  type="button"
+                  aria-pressed={budgetLens === lens}
+                  onClick={() => setBudgetLens(lens)}
+                  className={cn(
+                    'rounded-sm px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none transition-colors',
+                    budgetLens === lens
+                      ? 'bg-black/10 text-foreground dark:bg-white/15 dark:text-zinc-50'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}>
+                  {lens === 'today' ? 'TODAY' : '7D'}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span>KCAL DELTA</span>
+          )}
         </div>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
-          <div className="min-w-0">
-            <div
-              className={cn(
-                'whitespace-nowrap text-2xl font-bold leading-none tracking-tight',
-                overCalories
-                  ? 'text-orange-500 dark:text-[#FA4B21]'
-                  : 'text-emerald-600 dark:text-[#84E83B]'
-              )}>
-              {overCalories
-                ? `+${calDiff.toLocaleString()} OVER`
-                : `${calDiff.toLocaleString()} LEFT`}
+          {budgetLens === 'week' && weeklyBalance ? (
+            <div className="min-w-0 flex-1" title={weeklyBalance.guidance}>
+              <div
+                className={cn(
+                  'whitespace-nowrap text-2xl font-bold leading-none tracking-tight',
+                  weeklyBalance.status === 'on_track'
+                    ? 'text-emerald-600 dark:text-[#84E83B]'
+                    : weeklyBalance.status === 'under'
+                      ? 'text-amber-600 dark:text-[#FFB000]'
+                      : 'text-orange-500 dark:text-[#FA4B21]'
+                )}>
+                {weeklyBalance.balance >= 0 ? '+' : ''}
+                {weeklyBalance.balance.toLocaleString()} PACE
+              </div>
+              <div className="mt-1.5 truncate font-mono text-[11px] uppercase text-muted-foreground">
+                {weeklyBalance.verdictLabel} · {weeklyBalance.loggedDays}/7D
+              </div>
             </div>
-            <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
-              {overCalories ? 'ABOVE DAILY TARGET' : 'KCAL REMAINING TODAY'}
+          ) : (
+            <div className="min-w-0">
+              <div
+                className={cn(
+                  'whitespace-nowrap text-2xl font-bold leading-none tracking-tight',
+                  overCalories
+                    ? 'text-orange-500 dark:text-[#FA4B21]'
+                    : 'text-emerald-600 dark:text-[#84E83B]'
+                )}>
+                {overCalories
+                  ? `+${calDiff.toLocaleString()} OVER`
+                  : `${calDiff.toLocaleString()} LEFT`}
+              </div>
+              <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                {overCalories ? 'ABOVE DAILY TARGET' : 'KCAL REMAINING TODAY'}
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex shrink-0 items-center gap-1.5">
             <Button
               type="button"
@@ -207,6 +349,7 @@ interface PinnedGlassRowProps {
   isSaving: boolean
   onClear: () => void
   onSaveDay: () => void
+  weeklyBalance?: WeeklyCalorieBalanceResult | null
 }
 
 export function PinnedGlassRow({

@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { type CSSProperties, useMemo, useState } from 'react'
 import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { buildMacroEqualizerDays, MacroEqualizerDay } from '@/lib/nutrition-analytics'
@@ -132,13 +132,18 @@ export function MacroEqualizerCard({
                       } else if (rowIdx >= Math.floor(day.segments / 2)) {
                         colorClass = 'bg-[#38BDF8]'
                       }
+                      const riseDelayMs = 80 + colIdx * 52 + rowIdx * 48
+                      const pulseDelayMs = 1100 + colIdx * 240
                       return (
                         <div
                           key={rowIdx}
-                          className={cn('animate-gram-eq h-3 w-full sm:h-3.5', colorClass)}
-                          style={{
-                            animationDelay: `${(colIdx * 0.24).toFixed(2)}s`
-                          }}
+                          className={cn('animate-gram-eq-vu-rise h-3 w-full sm:h-3.5', colorClass)}
+                          style={
+                            {
+                              '--eq-rise-delay': `${riseDelayMs}ms`,
+                              '--eq-pulse-delay': `${pulseDelayMs}ms`
+                            } as CSSProperties
+                          }
                         />
                       )
                     })

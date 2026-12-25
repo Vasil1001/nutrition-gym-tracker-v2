@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { PixelFlameIcon } from '@/app/components/brand-mark'
 
@@ -262,14 +262,19 @@ export function AuthShowcasePanel({ initialSlide = 'cadence' }: { initialSlide?:
                         let color = '#FFB000'
                         if (rowIdx === count - 1 && hit) color = '#84E83B'
                         else if (rowIdx >= Math.floor(count / 2)) color = '#38BDF8'
+                        const riseDelayMs = 160 + colIdx * 52 + rowIdx * 48
+                        const pulseDelayMs = 1180 + colIdx * 220
                         return (
                           <div
                             key={rowIdx}
-                            className="animate-gram-eq h-2.5 w-full"
-                            style={{
-                              backgroundColor: color,
-                              animationDelay: `${(colIdx * 0.22).toFixed(2)}s`
-                            }}
+                            className="animate-gram-eq-vu-rise h-2.5 w-full"
+                            style={
+                              {
+                                backgroundColor: color,
+                                '--eq-rise-delay': `${riseDelayMs}ms`,
+                                '--eq-pulse-delay': `${pulseDelayMs}ms`
+                              } as CSSProperties
+                            }
                           />
                         )
                       })}

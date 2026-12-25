@@ -230,6 +230,7 @@ export function NutritionDashboard() {
       <StickyTotalsBar
         totals={liveTotals}
         foodCounts={activeFoodCounts}
+        summaries={summaries}
         onClear={clearSelectedFoods}
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
@@ -259,6 +260,7 @@ export function NutritionDashboard() {
         <RightPanel
           selectedFoods={foodsArray}
           foodCounts={activeFoodCounts}
+          summaries={summaries}
           onAdd={handleAddFood}
           onAddSuggestion={handleAddFoodWithCount}
           onRemove={handleRemoveFood}

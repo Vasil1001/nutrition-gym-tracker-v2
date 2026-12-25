@@ -39,7 +39,7 @@ interface SelectedFoodListProps {
 function SelectedColGroup() {
   return (
     <colgroup>
-      <col className="w-[42px] xl:w-[46px]" />
+      <col className="w-[54px] xl:w-[58px]" />
       <col />
       <col className="w-[68px] lg:w-[76px] xl:w-[88px]" />
       <col className="w-[54px] lg:w-[60px] xl:w-[68px]" />
@@ -97,7 +97,7 @@ export default function SelectedFoodList({
 
           <Table
             className="table-fixed"
-            containerClassName="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-t-lg bg-white px-1.5 pb-1.5 dark:bg-[#19191f] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
+            containerClassName="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-t-lg bg-white px-1.5 pb-1.5 [scrollbar-gutter:stable] dark:bg-[#19191f] [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
             <SelectedColGroup />
             <TableHeader className="sticky top-0 z-10 bg-white dark:bg-[#19191f]">
               <TableRow className="hover:bg-white dark:hover:bg-[#19191f]">
@@ -137,7 +137,7 @@ export default function SelectedFoodList({
                     <TableCell className="relative border-r px-1.5 py-2">
                       <TruncatedText
                         text={food.name}
-                        subtitle={`${formatHumanPortion(food.serving_size, count)} · ${scaledCal} cal · ${scaledProtein}g P`}
+                        subtitle={`${formatHumanPortion(food.serving_size, count)} · ${scaledCal} cal · ${scaledProtein}g protein`}
                         className="font-medium"
                       />
                       <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-[#f4f4f5] via-[#f4f4f5] to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 dark:from-[#2e3039] dark:via-[#2e3039]">
@@ -171,8 +171,8 @@ export default function SelectedFoodList({
             </TableBody>
           </Table>
 
-          {/* Non-scrolling Totals bar aligned 1:1 with columns above */}
-          <div className="shrink-0 bg-[#f4f4f5] px-1.5 dark:bg-[#2e3039]">
+          {/* Non-scrolling Totals bar aligned 1:1 with columns above (accounts for 10px scrollbar gutter) */}
+          <div className="shrink-0 bg-[#f4f4f5] pl-1.5 pr-4 dark:bg-[#2e3039]">
             <table className="w-full table-fixed text-xs font-medium xl:text-sm">
               <SelectedColGroup />
               <tbody>

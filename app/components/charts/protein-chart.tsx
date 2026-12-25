@@ -350,7 +350,7 @@ export function ProteinChart({
       ) : (
         <div className={compact ? 'h-[220px] w-full' : 'h-[260px] w-full'}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={displayData} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
+            <LineChart data={displayData} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
               <XAxis
                 dataKey="date"
@@ -373,6 +373,7 @@ export function ProteinChart({
                 )}
               />
               <YAxis
+                width={38}
                 stroke="#666"
                 fontSize={12}
                 domain={[
@@ -380,7 +381,10 @@ export function ProteinChart({
                   (dataMax: number) => Math.ceil(Math.max(dataMax || 0, activeTarget) + yHeadroom)
                 ]}
               />
-              <Tooltip content={<CustomTooltip metric={activeMetric} />} />
+              <Tooltip
+                cursor={{ stroke: 'rgba(255,255,255,0.22)', strokeDasharray: '2 3' }}
+                content={<CustomTooltip metric={activeMetric} />}
+              />
               {activeTarget > 0 && (
                 <ReferenceLine
                   y={activeTarget}
@@ -396,6 +400,8 @@ export function ProteinChart({
                 dataKey="value"
                 stroke={config.color}
                 strokeWidth={2.2}
+                animationDuration={750}
+                animationEasing="ease-out"
                 dot={<CustomDot color={config.color} />}
                 activeDot={{ r: 7, fill: config.color, stroke: '#fff', strokeWidth: 2 }}
               />

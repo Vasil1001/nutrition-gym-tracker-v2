@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
@@ -39,6 +39,8 @@ export function AdherenceHeatmapCard({
   referenceDate
 }: AdherenceHeatmapCardProps) {
   const [periodOffset, setPeriodOffset] = useState(0)
+  const [spotlightStreak, setSpotlightStreak] = useState(false)
+  const hasPaginatedRef = useRef(false)
   const effectiveRef = useMemo(
     () => subDays(referenceDate ?? new Date(), periodOffset * 28),
     [referenceDate, periodOffset]
@@ -81,14 +83,36 @@ export function AdherenceHeatmapCard({
       ? `${format(heatmap.cells[0].date, 'MMM d')} – ${format(heatmap.cells[heatmap.cells.length - 1].date, 'MMM d')}`
       : 'Last 28d'
 
+  const activeStreakKeys = useMemo(() => {
+    const keys = new Set<string>()
+    if (streak.currentStreak <= 0 || periodOffset !== 0) return keys
+    const reversed = [...heatmap.cells].reverse()
+    let started = false
+    for (const cell of reversed) {
+      if (cell.status === 'hit') {
+        started = true
+        keys.add(cell.dateKey)
+        if (keys.size >= streak.currentStreak) break
+      } else if (started) {
+        break
+      }
+    }
+    return keys
+  }, [heatmap.cells, streak.currentStreak, periodOffset])
+
+  const shouldAnimateSweep = periodOffset === 0 && !hasPaginatedRef.current
+
   const renderGrid = (cells: HeatmapCell[], label: string, dimmed = false) => (
     <div className="min-w-0 flex-1 space-y-1.5">
       <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
         <span>{label}</span>
       </div>
       <div className={cn('grid grid-cols-7 gap-1.5', dimmed && 'opacity-85')}>
-        {cells.map((cell) => {
+        {cells.map((cell, idx) => {
           const isSelected = activeCell?.dateKey === cell.dateKey
+          const isDimmedBySpotlight = spotlightStreak && !activeStreakKeys.has(cell.dateKey)
+          const colIdx = idx % 7
+          const rowIdx = Math.floor(idx / 7)
           const cellLabel = cell.summary
             ? `${cell.shortDate}: ${cell.protein}g protein (${cell.proteinPct}% of target)`
             : `${cell.shortDate}: No entry`
@@ -100,9 +124,16 @@ export function AdherenceHeatmapCard({
               title={cellLabel}
               onClick={() => setSelectedKey(cell.dateKey)}
               onFocus={() => setSelectedKey(cell.dateKey)}
+              style={
+                shouldAnimateSweep
+                  ? { animationDelay: `${Math.round((colIdx + rowIdx * 1.4) * 20)}ms` }
+                  : undefined
+              }
               className={cn(
-                'flex h-8 w-full flex-col items-center justify-center rounded-[4px] font-mono text-[10px] font-medium tabular-nums transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex h-8 w-full flex-col items-center justify-center rounded-[4px] font-mono text-[10px] font-medium tabular-nums transition-all duration-150 ease-out hover:z-10 hover:scale-[1.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                shouldAnimateSweep && 'animate-gram-matrix-cell-in',
                 getCellClass(cell.status),
+                isDimmedBySpotlight && 'opacity-25',
                 isSelected && 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-background'
               )}>
               <span>{cell.date.getDate()}</span>
@@ -130,7 +161,10 @@ export function AdherenceHeatmapCard({
             <button
               type="button"
               aria-label="Previous month"
-              onClick={() => setPeriodOffset((prev) => prev + 1)}
+              onClick={() => {
+                hasPaginatedRef.current = true
+                setPeriodOffset((prev) => prev + 1)
+              }}
               className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground dark:hover:bg-white/10">
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -138,13 +172,19 @@ export function AdherenceHeatmapCard({
               type="button"
               aria-label="Next month"
               disabled={periodOffset === 0}
-              onClick={() => setPeriodOffset((prev) => Math.max(0, prev - 1))}
+              onClick={() => {
+                hasPaginatedRef.current = true
+                setPeriodOffset((prev) => Math.max(0, prev - 1))
+              }}
               className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10">
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
           {streak.currentStreak >= 2 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-600 dark:text-amber-400">
+            <span
+              onMouseEnter={() => periodOffset === 0 && setSpotlightStreak(true)}
+              onMouseLeave={() => setSpotlightStreak(false)}
+              className="inline-flex cursor-default items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-600 transition-colors hover:bg-amber-500/25 dark:text-amber-400">
               <PixelFlameIcon width={10} height={11} className="animate-gram-flame" />
               {streak.currentStreak}d
             </span>

@@ -135,10 +135,10 @@
   @keyframes gram-eq-pulse {
     0%,
     100% {
-      transform: translateY(0px);
+      transform: translate3d(0, 0, 0);
     }
     50% {
-      transform: translateY(-4px);
+      transform: translate3d(0, -4px, 0);
     }
   }
 
@@ -284,6 +284,32 @@
 
   .animate-gram-eq {
     animation: gram-eq-pulse 3.6s ease-in-out infinite;
+  }
+
+  @keyframes gram-eq-vu-rise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scaleY(0.35);
+    }
+    35% {
+      opacity: 1;
+    }
+    78% {
+      opacity: 1;
+      transform: translate3d(0, -2px, 0) scaleY(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scaleY(1);
+    }
+  }
+
+  .animate-gram-eq-vu-rise {
+    will-change: transform, opacity;
+    transform-origin: center bottom;
+    animation:
+      gram-eq-vu-rise 300ms cubic-bezier(0.16, 1, 0.3, 1) var(--eq-rise-delay, 0ms) both,
+      gram-eq-pulse 3.6s ease-in-out var(--eq-pulse-delay, 1050ms) infinite;
   }
 
   .animate-gram-badge {
@@ -538,6 +564,7 @@
     .animate-gram-bar-2,
     .animate-gram-bar-3,
     .animate-gram-eq,
+    .animate-gram-eq-vu-rise,
     .animate-gram-badge,
     .animate-gram-wave,
     .animate-gram-wave-roll,
