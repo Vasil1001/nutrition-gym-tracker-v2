@@ -291,14 +291,14 @@ const Navbar = () => {
               </nav>
             )}
 
-            {isAuthenticated && (
+            {isAuthenticated && !user?.is_anonymous && (
               <div className="flex min-w-0 flex-1 items-stretch">
                 <NavbarTargetsCta />
               </div>
             )}
 
             {user?.is_anonymous && (
-              <div className="hidden items-center border-l border-black/10 px-2.5 dark:border-white/[0.09] lg:flex xl:border-l-0">
+              <div className="hidden flex-1 items-center justify-center border-l border-black/10 px-2.5 dark:border-white/[0.09] lg:flex xl:border-l-0">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#FF9800]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
                   <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
                   DEMO MODE
