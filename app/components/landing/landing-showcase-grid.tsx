@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { LandingCapabilityStrip } from './landing-capability-strip'
 import { LandingDailyEnergyCard } from './landing-daily-energy-card'
 import { LandingStreakCard } from './landing-streak-card'
@@ -77,15 +77,20 @@ export function HeroMacroEqualizer() {
                 let color = '#FFB000'
                 if (rowIdx === count - 1 && hit) color = '#84E83B'
                 else if (rowIdx >= Math.floor(count / 2)) color = '#38BDF8'
+                const dropDelayMs = 60 + colIdx * 55 + rowIdx * 48
+                const pulseDelayMs = 1050 + colIdx * 240
                 return (
                   <div
                     key={rowIdx}
-                    className="animate-gram-eq h-3 w-full transition-shadow duration-150 sm:h-3.5"
-                    style={{
-                      backgroundColor: color,
-                      animationDelay: `${(colIdx * 0.24).toFixed(2)}s`,
-                      boxShadow: isHovered ? `0 0 10px ${color}33` : undefined
-                    }}
+                    className="animate-gram-eq-drop h-3 w-full transition-shadow duration-150 sm:h-3.5"
+                    style={
+                      {
+                        backgroundColor: color,
+                        '--eq-drop-delay': `${dropDelayMs}ms`,
+                        '--eq-pulse-delay': `${pulseDelayMs}ms`,
+                        boxShadow: isHovered ? `0 0 10px ${color}33` : undefined
+                      } as CSSProperties
+                    }
                   />
                 )
               })}
