@@ -94,8 +94,13 @@ export function FoodSearchTab({
 
   if (selected) {
     const prepHint = getGrainPrepHint(selected.name, selectedLabel)
+    const isCustomGramsActive =
+      selectedLabel === '' ||
+      !selected.portions.some(
+        (p) => Math.round(parsedGrams) === Math.round(p.grams) && selectedLabel === p.label
+      )
     return (
-      <div className="w-full min-w-0 space-y-4 py-1">
+      <div className="w-full min-w-0 space-y-3">
         <div className="space-y-1.5">
           <button
             type="button"
@@ -139,38 +144,16 @@ export function FoodSearchTab({
           </div>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
+        <div className="space-y-2.5 rounded-xl border border-black/10 bg-white p-3.5 dark:border-white/[0.09] dark:bg-[#19191f]">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-600 dark:text-zinc-300">
               Portion Size
             </span>
-            <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="search-custom-grams"
-                className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Exact
-              </label>
-              <div className="flex items-center rounded-md border border-black/10 bg-[#f4f4f5] px-2 dark:border-white/15 dark:bg-[#23252d]">
-                <Input
-                  id="search-custom-grams"
-                  type="number"
-                  min="1"
-                  max="2000"
-                  step="1"
-                  value={gramsInput}
-                  onChange={(e) => {
-                    setGramsInput(e.target.value)
-                    setSelectedLabel('')
-                  }}
-                  className="h-7 w-14 border-0 bg-transparent px-0 text-right font-mono text-xs font-semibold tabular-nums text-foreground shadow-none focus-visible:ring-0"
-                />
-                <span className="ml-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                  g
-                </span>
-              </div>
-            </div>
+            <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+              {formattedServingSize}
+            </span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {selected.portions.map((portion) => {
               const isActive =
                 Math.round(parsedGrams) === Math.round(portion.grams) &&
@@ -184,7 +167,7 @@ export function FoodSearchTab({
                     setGramsInput(String(portion.grams))
                   }}
                   className={cn(
-                    'rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    'h-8 rounded-md border px-2.5 text-xs font-medium transition-colors',
                     isActive
                       ? 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:border-[#84E83B] dark:bg-[#84E83B]/15 dark:text-[#84E83B]'
                       : 'border-black/10 bg-[#f4f4f5] text-zinc-900 hover:border-black/25 hover:bg-[#eaeaee] dark:border-white/[0.12] dark:bg-[#23252d] dark:text-zinc-100 dark:hover:border-white/30 dark:hover:bg-[#2b2e38]'
@@ -202,10 +185,36 @@ export function FoodSearchTab({
                 </button>
               )
             })}
+            <label
+              htmlFor="search-custom-grams"
+              className={cn(
+                'inline-flex h-8 cursor-text items-center rounded-md border px-2.5 transition-colors',
+                isCustomGramsActive
+                  ? 'border-emerald-500 bg-emerald-500/15 dark:border-[#84E83B] dark:bg-[#84E83B]/15'
+                  : 'border-black/10 bg-[#f4f4f5] focus-within:border-emerald-500 dark:border-white/[0.12] dark:bg-[#23252d] dark:focus-within:border-[#84E83B]'
+              )}>
+              <Input
+                id="search-custom-grams"
+                aria-label="Custom grams"
+                type="number"
+                min="1"
+                max="2000"
+                step="1"
+                value={gramsInput}
+                onChange={(e) => {
+                  setGramsInput(e.target.value)
+                  setSelectedLabel('')
+                }}
+                className="h-6 w-12 border-0 bg-transparent px-0 text-right font-mono text-xs font-semibold tabular-nums text-foreground shadow-none focus-visible:ring-0"
+              />
+              <span className="ml-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-300/80">
+                g
+              </span>
+            </label>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 tabular-nums dark:border-white/[0.09] dark:bg-[#19191f]">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-4 py-3.5 tabular-nums dark:border-white/[0.09] dark:bg-[#19191f]">
           {[
             { label: 'Calories', value: `${scaled.calories}`, color: '#FF9800', align: 'items-start text-left' },
             { label: 'Protein', value: `${scaled.protein}g`, color: '#2196F3', align: 'items-center text-center' },
@@ -257,7 +266,7 @@ export function FoodSearchTab({
   const bothDegraded = data?.sources.usda === 'degraded' && data?.sources.off === 'degraded'
 
   return (
-    <div className="w-full min-w-0 space-y-3 py-1">
+    <div className="w-full min-w-0 space-y-3">
       <div className="relative min-w-0">
         <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center justify-center">
           <Search className="h-4 w-4 text-muted-foreground" />

@@ -118,7 +118,7 @@ export function AddFoodModal({ onAddFood }: AddFoodModalProps) {
           Add Food
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto overflow-x-hidden border border-black/10 bg-[#f4f4f5] shadow-2xl dark:border-white/[0.09] dark:bg-[#2e3039] sm:max-w-[540px] sm:rounded-2xl">
+      <DialogContent className="max-h-[90vh] gap-3.5 overflow-y-auto overflow-x-hidden border border-black/10 bg-[#f4f4f5] p-5 shadow-2xl dark:border-white/[0.09] dark:bg-[#2e3039] sm:max-w-[540px] sm:rounded-2xl">
         <DialogHeader className="min-w-0 space-y-1">
           <DialogTitle className="text-center text-xl font-bold tracking-tight text-foreground">
             Add Food
