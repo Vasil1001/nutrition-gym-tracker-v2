@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
+import { FlipMetric } from '@/app/components/ui/flip-metric'
 import { PixelSparkle } from '@/app/components/ui/pixel-sparkle'
 
 interface ProgressMetricsCardProps {
@@ -156,27 +157,22 @@ export function DashboardSemiGauge({
               }}
             />
           )}
-
-          <text
-            x={cx}
-            y="46.5"
-            textAnchor="middle"
-            fontSize="15.5"
-            fontWeight="700"
-            style={{ letterSpacing: '-0.02em' }}
-            className="fill-foreground font-bold tabular-nums">
-            {isHovered && target > 0 ? hoverPrimary : displayCurrent}
-          </text>
-          <text
-            x={cx}
-            y="60"
-            textAnchor="middle"
-            fontSize="10.5"
-            fontWeight="500"
-            className="fill-muted-foreground font-medium tabular-nums">
-            {isHovered && target > 0 ? hoverSecondary : displayTarget}
-          </text>
         </svg>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center leading-none">
+          <FlipMetric
+            primary={displayCurrent}
+            secondary={hoverPrimary}
+            flipped={isHovered && target > 0}
+            className="text-[13px] font-bold tracking-[-0.02em] text-foreground xl:text-[14px]"
+          />
+          <FlipMetric
+            primary={displayTarget}
+            secondary={hoverSecondary}
+            flipped={isHovered && target > 0}
+            className="mt-0.5 text-[9.5px] font-medium text-muted-foreground xl:text-[10px]"
+          />
+        </div>
       </div>
     </div>
   )

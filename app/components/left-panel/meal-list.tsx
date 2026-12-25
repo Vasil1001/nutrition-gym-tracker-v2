@@ -171,14 +171,10 @@ export function MealList({
               <Card
                 key={meal.id}
                 className={cn(
-                  'group relative flex flex-col justify-between gap-3.5 overflow-hidden rounded-xl border border-transparent p-4 transition-all duration-150 hover:bg-[#eaeaee] dark:hover:bg-[#343742]',
+                  'flex flex-col justify-between gap-3.5 rounded-xl border border-transparent p-4 transition-all duration-150 hover:bg-[#eaeaee] dark:hover:bg-[#363946]',
                   flashedMealId === meal.id &&
                     'border-emerald-500/60 bg-emerald-500/[0.06] dark:border-[#84E83B]/70 dark:bg-[#84E83B]/[0.07]'
                 )}>
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-3 left-0 w-[2.5px] rounded-r bg-emerald-500 opacity-0 transition-opacity duration-150 group-hover:opacity-100 dark:bg-[#84E83B]"
-                />
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">

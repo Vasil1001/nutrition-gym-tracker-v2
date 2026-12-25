@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { MacroKey, MacroTooltip } from '@/app/components/macro-tooltip'
 import {
@@ -8,6 +9,8 @@ import {
   PixelProteinIcon,
   PixelTargetIcon
 } from '@/app/components/pixel-icons'
+import { FlipMetric } from '@/app/components/ui/flip-metric'
+import { PixelSparkle } from '@/app/components/ui/pixel-sparkle'
 import { cn } from '@/lib/utils'
 
 export interface StickyMeterItem {
@@ -65,10 +68,28 @@ export function ArchitecturalKpiRow({
   onClear,
   onSaveDay
 }: ArchitecturalKpiRowProps) {
+  const [hoveredCell, setHoveredCell] = useState<'calories' | 'protein' | 'carbs' | null>(null)
+  const [proSparkleKey, setProSparkleKey] = useState(0)
+  const prevProHitRef = useRef(proHit)
+
+  useEffect(() => {
+    if (!prevProHitRef.current && proHit && proTarget > 0) {
+      setProSparkleKey((prev) => prev + 1)
+    }
+    prevProHitRef.current = proHit
+  }, [proHit, proTarget])
+
+  const calHit = !overCalories && calTarget > 0 && calRawPct >= 85
+  const proRemaining = Math.max(0, Math.round(proTarget - proCurrent))
+  const carbRemaining = Math.max(0, Math.round(carbTarget - carbCurrent))
+
   return (
     <div className="hidden grid-cols-2 tabular-nums sm:grid xl:grid-cols-4">
       {/* 01 / CALORIES */}
-      <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
+      <div
+        onMouseEnter={() => setHoveredCell('calories')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="border-b border-r border-black/10 py-4 pr-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:pr-5 xl:border-b-0">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="calories">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -81,12 +102,29 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">
-            {calCurrent.toLocaleString()}
-          </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            / {calTarget.toLocaleString()}
-          </span>
+          <FlipMetric
+            primary={calCurrent.toLocaleString()}
+            secondary={
+              overCalories
+                ? `+${calDiff.toLocaleString()} over`
+                : `${calDiff.toLocaleString()} left`
+            }
+            flipped={hoveredCell === 'calories' && calTarget > 0}
+            className={cn(
+              'text-3xl font-bold tracking-tight transition-colors duration-200',
+              overCalories
+                ? 'text-red-600 dark:text-[#FF7A66]'
+                : calHit
+                  ? 'text-amber-700 dark:text-[#FFF3D6]'
+                  : 'text-foreground'
+            )}
+          />
+          <FlipMetric
+            primary={`/ ${calTarget.toLocaleString()}`}
+            secondary={`${calRawPct}% of goal`}
+            flipped={hoveredCell === 'calories' && calTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
@@ -100,7 +138,18 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 02 / PROTEIN */}
-      <div className="border-b border-black/10 p-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
+      <div
+        onMouseEnter={() => setHoveredCell('protein')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="relative border-b border-black/10 p-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:px-5 xl:border-b-0 xl:border-r">
+        {proSparkleKey > 0 && (
+          <div
+            key={proSparkleKey}
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 top-3 z-10">
+            <PixelSparkle size={10} color="#38BDF8" className="animate-gram-sparkle-burst" />
+          </div>
+        )}
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="protein">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -113,8 +162,21 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">{proCurrent}g</span>
-          <span className="font-mono text-xs text-muted-foreground">/ {proTarget}g</span>
+          <FlipMetric
+            primary={`${proCurrent}g`}
+            secondary={proHit ? 'Goal hit' : `${proRemaining}g left`}
+            flipped={hoveredCell === 'protein' && proTarget > 0}
+            className={cn(
+              'text-3xl font-bold tracking-tight transition-colors duration-200',
+              proHit ? 'text-sky-700 dark:text-[#DFF4FF]' : 'text-foreground'
+            )}
+          />
+          <FlipMetric
+            primary={`/ ${proTarget}g`}
+            secondary={`${proRawPct}% of goal`}
+            flipped={hoveredCell === 'protein' && proTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
@@ -125,7 +187,10 @@ export function ArchitecturalKpiRow({
       </div>
 
       {/* 03 / CARBS */}
-      <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
+      <div
+        onMouseEnter={() => setHoveredCell('carbs')}
+        onMouseLeave={() => setHoveredCell(null)}
+        className="border-r border-black/10 py-4 pr-4 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.09] dark:hover:bg-white/[0.02] sm:pr-5 xl:px-5">
         <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
           <MacroTooltip macro="carbs">
             <span className="inline-flex cursor-help items-center gap-1.5">
@@ -138,8 +203,21 @@ export function ArchitecturalKpiRow({
           </span>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-3xl font-bold tracking-tight text-foreground">{carbCurrent}g</span>
-          <span className="font-mono text-xs text-muted-foreground">/ {carbTarget}g</span>
+          <FlipMetric
+            primary={`${carbCurrent}g`}
+            secondary={carbHit ? 'Goal hit' : `${carbRemaining}g left`}
+            flipped={hoveredCell === 'carbs' && carbTarget > 0}
+            className={cn(
+              'text-3xl font-bold tracking-tight transition-colors duration-200',
+              carbHit ? 'text-emerald-700 dark:text-[#E6FDD9]' : 'text-foreground'
+            )}
+          />
+          <FlipMetric
+            primary={`/ ${carbTarget}g`}
+            secondary={`${carbRawPct}% of goal`}
+            flipped={hoveredCell === 'carbs' && carbTarget > 0}
+            className="font-mono text-xs text-muted-foreground"
+          />
         </div>
         <div className="mt-3 h-1 w-full bg-black/10 dark:bg-white/10">
           <div
