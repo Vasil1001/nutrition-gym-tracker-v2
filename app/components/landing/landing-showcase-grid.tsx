@@ -33,7 +33,7 @@ export function HeroMacroEqualizer() {
   }, [])
 
   return (
-    <div className="relative z-20 mx-auto mt-11 w-full max-w-[740px]">
+    <div className="relative z-20 mx-auto mt-[130px] w-full max-w-[740px]">
       <div className="mb-10 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
         <span className="tracking-wider text-zinc-500">7-DAY MACRO CADENCE</span>
         <div className="flex items-center gap-3.5 text-zinc-400">
@@ -53,7 +53,7 @@ export function HeroMacroEqualizer() {
       </div>
 
       <div
-        className="flex h-[108px] items-end justify-between gap-2 sm:gap-4"
+        className="flex h-[118px] items-end justify-between gap-2 sm:gap-4"
         onMouseLeave={() => setHoveredIdx(null)}>
         {EQUALIZER_ROWS.map((count, colIdx) => {
           const protein = PROTEIN_SERIES[colIdx]

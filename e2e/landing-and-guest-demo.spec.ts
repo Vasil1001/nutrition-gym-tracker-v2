@@ -7,15 +7,15 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await page.goto('/')
 
     await expect(page.getByRole('heading', { name: /Every gram, locked in\./i })).toBeVisible()
-    await expect(page.getByRole('button', { name: /Try Live Demo/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Try Demo Account/i })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible()
     await expect(page.getByRole('link', { name: /Create account/i }).first()).toBeVisible()
     await expect(page.getByRole('region', { name: 'Product preview' })).toBeVisible()
 
-    // Click Try Live Demo -> anonymous Supabase sign-in + auto-seeded foods, targets, and 77-day history
-    await page.getByRole('button', { name: /Try Live Demo/i }).click()
+    // Click Try Demo Account -> anonymous Supabase sign-in + auto-seeded foods, targets, and 77-day history
+    await page.getByRole('button', { name: /Try Demo Account/i }).click()
 
-    await expect(page.getByText('DEMO MODE').first()).toBeVisible()
+    await expect(page.getByText(/^DEMO( MODE)?$/).first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Chicken Breast' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Salmon' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'White Rice' })).toBeVisible()

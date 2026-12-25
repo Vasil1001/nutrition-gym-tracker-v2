@@ -10,7 +10,7 @@ import { PixelFlameIcon, PixelProteinIcon } from '@/app/components/pixel-icons'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { cn } from '@/lib/utils'
 
-export function NavbarMomentum() {
+export function NavbarMomentum({ hideFirstBorderOnXl = false }: { hideFirstBorderOnXl?: boolean } = {}) {
   const { session, user } = useAuth()
   const { summaries, isLoadingSummaries } = useFoodSummaries(session)
   const { targets, isLoading: isLoadingTargets } = useUserTargets(session)
@@ -59,9 +59,12 @@ export function NavbarMomentum() {
           <HoverCardTrigger asChild>
             <Link
               href="/trends"
-              className="flex items-center gap-1.5 whitespace-nowrap border-l border-black/10 px-3 font-mono text-xs tabular-nums text-foreground transition-colors hover:bg-black/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04]">
+              className={cn(
+                'flex items-center gap-1.5 whitespace-nowrap border-l border-black/10 px-2.5 font-mono text-[11px] tabular-nums text-foreground transition-colors hover:bg-black/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04] min-[1400px]:text-[13px]',
+                hideFirstBorderOnXl && 'xl:border-l-0'
+              )}>
               <PixelFlameIcon width={10} height={11} />
-              <span className="text-xs font-semibold text-foreground/85">7D</span>
+              <span className="text-[11px] font-semibold text-foreground/85 min-[1400px]:text-[13px]">7D</span>
               <span className={cn('font-semibold', weeklyToneClass)}>
                 {weekly.balance >= 0 ? '+' : ''}
                 {weekly.balance.toLocaleString()}
@@ -113,8 +116,11 @@ export function NavbarMomentum() {
           <HoverCardTrigger asChild>
             <Link
               href="/history"
-              className="flex items-center gap-1.5 whitespace-nowrap border-l border-black/10 px-3 font-mono text-xs tabular-nums text-foreground transition-colors hover:bg-black/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04]">
-              <PixelProteinIcon width={11} height={11} />
+              className={cn(
+                'flex items-center gap-1.5 whitespace-nowrap border-l border-black/10 px-2.5 font-mono text-[11px] tabular-nums text-foreground transition-colors hover:bg-black/[0.03] dark:border-white/[0.09] dark:hover:bg-white/[0.04] min-[1400px]:text-[13px]',
+                hideFirstBorderOnXl && !weekly && 'xl:border-l-0'
+              )}>
+              <PixelProteinIcon width={10} height={10} />
               <span className="text-[10px] font-semibold text-sky-600 dark:text-[#38BDF8]">
                 PROTEIN
               </span>

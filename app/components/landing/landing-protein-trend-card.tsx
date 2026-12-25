@@ -8,7 +8,7 @@ const PROTEIN_TARGET = 155
 
 const W = 440
 const H = 92
-const PX = 20
+const PX = 6
 const PY = 14
 const MIN_VAL = 125
 const MAX_VAL = 180
@@ -72,10 +72,12 @@ export function LandingProteinTrendCard({ revealed }: { revealed: boolean }) {
 
       <svg
         ref={svgRef}
+        width={W}
+        height={H + 26}
         viewBox={`0 0 ${W} ${H + 26}`}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setActiveIdx(null)}
-        className="h-[130px] w-full cursor-crosshair overflow-visible"
+        className="block h-auto w-full cursor-crosshair overflow-visible"
         aria-label="7-day protein trend chart">
         <defs>
           <linearGradient id="gramSkyFill" x1="0" y1="0" x2="0" y2="1">
@@ -212,9 +214,9 @@ export function LandingProteinTrendCard({ revealed }: { revealed: boolean }) {
                 {p.val}
               </text>
               <text
-                x={p.x.toFixed(1)}
+                x={idx === 0 ? 0 : idx === 6 ? W : p.x.toFixed(1)}
                 y={H + 17}
-                textAnchor="middle"
+                textAnchor={idx === 0 ? 'start' : idx === 6 ? 'end' : 'middle'}
                 fill={isActive || idx === 6 ? '#ffffff' : '#71717a'}
                 fontSize="10"
                 fontFamily="ui-monospace,monospace">
