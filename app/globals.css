@@ -584,38 +584,3 @@
     }
   }
 }
-
-/* Corner radius preview modes (cycled from navbar: rounded -> soft -> crisp -> blocky) */
-:root[data-corner-mode='soft'] .rounded-2xl {
-  border-radius: 0.625rem !important;
-}
-:root[data-corner-mode='soft'] .rounded-xl {
-  border-radius: 0.5rem !important;
-}
-:root[data-corner-mode='soft'] .rounded-lg {
-  border-radius: 0.375rem !important;
-}
-:root[data-corner-mode='soft'] .rounded-md {
-  border-radius: 0.25rem !important;
-}
-
-:root[data-corner-mode='crisp'] .rounded-2xl {
-  border-radius: 0.375rem !important;
-}
-:root[data-corner-mode='crisp'] .rounded-xl {
-  border-radius: 0.25rem !important;
-}
-:root[data-corner-mode='crisp'] .rounded-lg {
-  border-radius: 0.1875rem !important;
-}
-:root[data-corner-mode='crisp'] .rounded-md {
-  border-radius: 0.125rem !important;
-}
-
-:root[data-corner-mode='blocky'] .rounded-2xl,
-:root[data-corner-mode='blocky'] .rounded-xl,
-:root[data-corner-mode='blocky'] .rounded-lg,
-:root[data-corner-mode='blocky'] .rounded-md,
-:root[data-corner-mode='blocky'] .rounded {
-  border-radius: 0px !important;
-}

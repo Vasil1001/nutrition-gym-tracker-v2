@@ -66,7 +66,7 @@ export function LandingQuickMealsCard({ revealed }: { revealed: boolean }) {
                 transitionDelay: !revealed ? '0ms' : hoveredIdx === null ? `${idx * 90}ms` : '0ms'
               }}
               className={[
-                'relative flex w-full cursor-pointer select-none items-center justify-between border px-3.5 py-2.5 text-left outline-none transition-all duration-200 ease-out focus-visible:ring-1 focus-visible:ring-[#84E83B]/50',
+                'relative flex w-full cursor-pointer select-none items-center justify-between gap-2 border px-3.5 py-2.5 text-left outline-none transition-all duration-200 ease-out focus-visible:ring-1 focus-visible:ring-[#84E83B]/50',
                 !revealed ? 'translate-y-2.5 opacity-0' : '',
                 isFlashed
                   ? 'border-[#84E83B]/65 bg-[#84E83B]/[0.08]'
@@ -87,22 +87,22 @@ export function LandingQuickMealsCard({ revealed }: { revealed: boolean }) {
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   className={[
-                    'font-mono font-bold text-[#84E83B] transition-transform duration-200',
+                    'shrink-0 font-mono font-bold text-[#84E83B] transition-transform duration-200',
                     isHovered ? 'scale-110' : ''
                   ].join(' ')}>
                   {quantities[idx]}×
                 </span>
                 <span className="truncate font-medium text-white">{meal.name}</span>
-                <span className="hidden font-mono text-zinc-500 sm:inline">
+                <span className="hidden shrink-0 whitespace-nowrap font-mono text-zinc-500 sm:inline md:hidden xl:inline">
                   · {meal.serving}
                 </span>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3.5 font-mono tabular-nums">
+              <div className="flex shrink-0 items-center gap-2.5 font-mono tabular-nums lg:gap-3.5">
                 <span
                   aria-hidden={!isHovered}
                   className={[
-                    'hidden rounded border border-[#84E83B]/35 bg-[#84E83B]/10 px-1.5 py-0.5 text-[10px] tracking-wider text-[#84E83B] transition-all duration-200 sm:inline-block',
+                    'hidden rounded border border-[#84E83B]/35 bg-[#84E83B]/10 px-1.5 py-0.5 text-[10px] tracking-wider text-[#84E83B] transition-all duration-200 lg:inline-block',
                     isHovered ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0'
                   ].join(' ')}>
                   + LOG

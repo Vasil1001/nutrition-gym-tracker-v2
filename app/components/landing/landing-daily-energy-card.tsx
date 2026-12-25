@@ -179,12 +179,12 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
   return (
     <div
       id="targets"
-      className="flex flex-col justify-between border-b border-white/[0.09] p-5 transition-colors duration-200 hover:bg-white/[0.012] sm:p-6 md:col-span-5 md:border-b-0 md:border-r">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col justify-between gap-5">
+      className="flex min-w-0 flex-col justify-between overflow-hidden border-b border-white/[0.09] p-5 transition-colors duration-200 hover:bg-white/[0.012] sm:p-6 md:col-span-5 md:border-b-0 md:border-r">
+      <div className="flex flex-col items-start gap-5 min-[580px]:flex-row min-[580px]:items-start min-[580px]:justify-between min-[580px]:gap-4 md:flex-col md:justify-start lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex w-full min-w-0 flex-col justify-between gap-5 min-[580px]:w-auto md:w-full lg:w-auto">
           <span className="font-mono text-xs text-zinc-400">01 / DAILY ENERGY</span>
 
-          <div className="flex items-baseline gap-2.5 tabular-nums">
+          <div className="flex flex-wrap items-baseline justify-center gap-x-2.5 gap-y-1 tabular-nums min-[580px]:justify-start md:justify-center lg:justify-start">
             <div
               onMouseEnter={() => {
                 setKcalHovered(true)
@@ -249,7 +249,7 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
             lastSweepRef.current = 0
             triggerArcSweep()
           }}
-          className="flex shrink-0 cursor-pointer flex-col items-center gap-3">
+          className="flex shrink-0 cursor-pointer flex-col items-center gap-3 self-center min-[580px]:self-auto md:self-center lg:self-auto">
           <span className="whitespace-nowrap font-mono text-xs tabular-nums text-[#FFB000]">
             410 kcal left · 84%
           </span>
@@ -258,7 +258,7 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
       </div>
 
       <div
-        className="mt-4 grid grid-cols-2 gap-4 border-t border-white/[0.09] pt-3.5 tabular-nums"
+        className="mt-4 grid grid-cols-1 gap-3 border-t border-white/[0.09] pt-3.5 tabular-nums min-[440px]:grid-cols-2 min-[440px]:gap-4 md:grid-cols-1 md:gap-3 lg:grid-cols-2 lg:gap-4"
         onMouseLeave={() => setHoveredMacro(null)}>
         <div
           onMouseEnter={() => setHoveredMacro('protein')}
@@ -266,9 +266,9 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
             'cursor-default transition-opacity duration-200',
             hoveredMacro === 'carbs' ? 'opacity-40' : 'opacity-100'
           ].join(' ')}>
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="text-zinc-400">Protein</span>
-            <span className="inline-block h-[1.35em] overflow-hidden text-right font-mono leading-[1.35] text-[#38BDF8]">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+            <span className="shrink-0 text-zinc-400">Protein</span>
+            <span className="inline-block h-[1.35em] shrink-0 overflow-hidden whitespace-nowrap text-right font-mono leading-[1.35] text-[#38BDF8]">
               <span
                 className="flex flex-col transition-transform duration-300"
                 style={{
@@ -276,12 +276,12 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
                   transform: hoveredMacro === 'protein' ? 'translateY(-50%)' : 'translateY(0%)'
                 }}>
                 <span
-                  className="flex h-[1.35em] items-center justify-end transition-opacity duration-200"
+                  className="flex h-[1.35em] items-center justify-end whitespace-nowrap transition-opacity duration-200"
                   style={{ opacity: hoveredMacro === 'protein' ? 0 : 1 }}>
                   148 / 155g
                 </span>
                 <span
-                  className="flex h-[1.35em] items-center justify-end transition-opacity duration-200"
+                  className="flex h-[1.35em] items-center justify-end whitespace-nowrap transition-opacity duration-200"
                   style={{ opacity: hoveredMacro === 'protein' ? 1 : 0 }}>
                   7g left · 95%
                 </span>
@@ -310,9 +310,9 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
             'cursor-default transition-opacity duration-200',
             hoveredMacro === 'protein' ? 'opacity-40' : 'opacity-100'
           ].join(' ')}>
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="text-zinc-400">Carbs</span>
-            <span className="inline-block h-[1.35em] overflow-hidden text-right font-mono leading-[1.35] text-[#84E83B]">
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+            <span className="shrink-0 text-zinc-400">Carbs</span>
+            <span className="inline-block h-[1.35em] shrink-0 overflow-hidden whitespace-nowrap text-right font-mono leading-[1.35] text-[#84E83B]">
               <span
                 className="flex flex-col transition-transform duration-300"
                 style={{
@@ -320,12 +320,12 @@ export function LandingDailyEnergyCard({ revealed }: { revealed: boolean }) {
                   transform: hoveredMacro === 'carbs' ? 'translateY(-50%)' : 'translateY(0%)'
                 }}>
                 <span
-                  className="flex h-[1.35em] items-center justify-end transition-opacity duration-200"
+                  className="flex h-[1.35em] items-center justify-end whitespace-nowrap transition-opacity duration-200"
                   style={{ opacity: hoveredMacro === 'carbs' ? 0 : 1 }}>
                   238 / 295g
                 </span>
                 <span
-                  className="flex h-[1.35em] items-center justify-end transition-opacity duration-200"
+                  className="flex h-[1.35em] items-center justify-end whitespace-nowrap transition-opacity duration-200"
                   style={{ opacity: hoveredMacro === 'carbs' ? 1 : 0 }}>
                   57g left · 81%
                 </span>

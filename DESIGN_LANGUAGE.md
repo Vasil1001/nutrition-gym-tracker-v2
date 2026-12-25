@@ -95,7 +95,13 @@ All custom icons live in [`app/components/pixel-icons.tsx`](./app/components/pix
    - Floating giant `PixelBoltIcon` with twinkling pixel sparkles above 5 layered, horizontally rolling sunset-orange SVG waves (`#23232c`, `#FACC15`, `#FFB000`, `#FF7A00`, `#EA580C`, `#C2410C`) with pixel macro sprites riding the wave crests.
 
 ### Authenticated Main Dashboard (`/`)
-- **Navbar (`min-h-[46px]`, `max-w-7xl`)**: Clean `BrandMark | Today | History | Trends` left cluster; momentum/streak pill, Goals CTA, theme toggle (`PixelSunIcon` / `PixelMoonIcon`), and account dropdown (`PixelUserIcon`) on the right.
+- **Navbar (`min-h-[46px]`, `max-w-7xl`) — Strict 4-Column Rail Alignment Invariant**:
+  - On `xl`, the navbar MUST use `xl:grid xl:grid-cols-4` matching the 4-column KPI strip below (`01 / CALORIES`, `02 / PROTEIN`, `03 / CARBS`, `04 / BUDGET`).
+  - **Left rail (25% / end of Col 1)**: The right vertical border of `TRENDS` MUST align pixel-for-pixel with the vertical divider between `01 / CALORIES` and `02 / PROTEIN`.
+  - **Right rail (75% / end of Col 3 = start of Col 4)**: The vertical divider entering Col 4 MUST align pixel-for-pixel with the vertical divider between `03 / CARBS` and `04 / BUDGET`.
+  - **Guest / Demo Mode**: Col 2–3 right-aligns `NavbarMomentum` (`7D` + `PROTEIN X/Y HIT`); Col 4 holds `DEMO MODE | CREATE ACCOUNT | Profile | Theme`.
+  - **Regular (non-demo) account**: Col 4 replaces `DEMO MODE` + `CREATE ACCOUNT` with `NavbarMomentum` (`7D` + `PROTEIN X/Y HIT`, or `NavbarTargetsCta` if no targets saved) directly left of `Profile | Theme`. Col 2–3 remains empty while keeping its `xl:border-r` rail intact.
+  - **Icon buttons (Profile & Theme)**: Use `border-l` only (never `border-y` or `border-r`) — watch out for `Button` base `border` + `dark:border-*` which overrides `border-transparent` on all four sides.
 - **Two-Column Split Layout** (`app/components/dashboard/nutrition-dashboard.tsx`):
   - **Left Panel (`Foods | Meals`)**: Search/sort toolbar, grid or compact list table (`#19191f`), 1-click `+` logging, and `FoodDetailSheet` / `EditFoodForm` / `EditMealModal` for deeper edits.
   - **Right Panel**: `ProgressMetricsCard` (3 semi-circular gradient gauges for Calories, Protein, Carbs with soft glow layer), `BMIDailyGoals`, `SelectedFoodList` (live today log + Save Meal + Save Day), and `RemainingMacroCoach` ("What fits right now?").

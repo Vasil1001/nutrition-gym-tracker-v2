@@ -3,15 +3,10 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Loader2, Play } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
 import { getAuthErrorMessage } from '@/lib/auth-errors'
 import { BrandMark, PixelBoltIcon } from '@/app/components/brand-mark'
-import {
-  PixelCarbIcon,
-  PixelFlameIcon,
-  PixelProteinIcon
-} from '@/app/components/pixel-icons'
 import { HeroMacroEqualizer, LandingShowcaseGrid } from './landing-showcase-grid'
 import { LandingHorizonFooter } from './landing-horizon-footer'
 
@@ -61,16 +56,6 @@ export function LandingPage() {
                 className="hidden items-center justify-center whitespace-nowrap border-r border-white/[0.09] px-4 uppercase text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white disabled:opacity-60 sm:flex md:w-[96px] md:px-0">
                 Live Demo
               </button>
-              <a
-                href="#features"
-                className="hidden items-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white sm:flex">
-                Features
-              </a>
-              <a
-                href="#targets"
-                className="hidden items-center whitespace-nowrap border-r border-white/[0.09] px-4 text-zinc-300 transition-colors hover:bg-white/[0.03] hover:text-white md:flex">
-                Targets
-              </a>
             </div>
 
             <nav aria-label="Landing actions" className="flex shrink-0 items-stretch">
@@ -134,7 +119,7 @@ export function LandingPage() {
           {/* Left: Mini Protein Line Chart (L-axis + dashed target + square nodes) */}
           <div
             aria-hidden="true"
-            className="animate-gram-hero-spark-float pointer-events-none absolute left-[204px] top-[39%] z-20 hidden lg:block">
+            className="animate-gram-hero-spark-float pointer-events-none absolute left-[168px] top-[47%] z-20 hidden lg:block">
             <svg
               viewBox="0 0 96 42"
               className="h-10 w-[96px] overflow-visible">
@@ -235,32 +220,62 @@ export function LandingPage() {
               <span className="text-[#84E83B]/90">carbs</span> in seconds.
             </p>
 
-            {/* Primary Live Demo Pill CTA + Sign in / Create free account */}
+            {/* Primary Curtain-Lift Chalk CTA + Sign in / Create free account */}
             <div className="mt-8 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={handleTryDemo}
-                disabled={isGuestLoading}
-                className="animate-gram-badge group inline-flex items-center gap-3.5 rounded-lg border border-white/15 bg-[#121216] py-2 pl-2.5 pr-5 text-sm font-medium text-white transition-colors hover:border-white/35 hover:bg-[#17171d] focus:outline-none focus:ring-2 focus:ring-[#84E83B]/40 disabled:cursor-not-allowed disabled:opacity-70">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#84E83B]/35 bg-[#84E83B]/10">
-                  {isGuestLoading ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#84E83B]" />
-                  ) : (
-                    <Play
-                      aria-hidden="true"
-                      className="ml-0.5 h-3.5 w-3.5 fill-[#84E83B] text-[#84E83B] transition-transform duration-150 group-hover:scale-110"
-                    />
-                  )}
-                </span>
-                <span className="font-mono tracking-tight">
-                  {isGuestLoading ? 'Launching Live Demo...' : 'Try Live Demo · Guest account'}
-                </span>
-                <span
+              <span className="group/cta relative inline-flex">
+                {/* Twin Gram PixelSparkle charms popping on hover */}
+                <svg
+                  width={11}
+                  height={11}
+                  viewBox="0 0 5 5"
                   aria-hidden="true"
-                  className="text-base leading-none text-zinc-400 transition-transform group-hover:translate-x-0.5">
-                  →
-                </span>
-              </button>
+                  style={{
+                    shapeRendering: 'crispEdges',
+                    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                  }}
+                  className="pointer-events-none absolute right-[-7px] top-[-7px] z-30 -rotate-12 scale-50 opacity-0 transition-all duration-200 group-hover/cta:rotate-0 group-hover/cta:scale-110 group-hover/cta:opacity-100">
+                  <rect x="2" y="0" width="1" height="5" fill="#84E83B" />
+                  <rect x="0" y="2" width="5" height="1" fill="#FFB000" />
+                  <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+                <svg
+                  width={8}
+                  height={8}
+                  viewBox="0 0 5 5"
+                  aria-hidden="true"
+                  style={{
+                    shapeRendering: 'crispEdges',
+                    transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                  }}
+                  className="pointer-events-none absolute bottom-[-5px] left-[-6px] z-30 rotate-12 scale-50 opacity-0 transition-all delay-75 duration-200 group-hover/cta:rotate-0 group-hover/cta:scale-100 group-hover/cta:opacity-90">
+                  <rect x="2" y="0" width="1" height="5" fill="#38BDF8" />
+                  <rect x="0" y="2" width="5" height="1" fill="#84E83B" />
+                  <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+
+                <button
+                  type="button"
+                  onClick={handleTryDemo}
+                  disabled={isGuestLoading}
+                  style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  className="relative inline-flex h-[41px] items-center justify-center gap-2 overflow-hidden rounded-lg border border-white/90 bg-[#f4f4f5] px-[21px] text-[13.5px] font-semibold tracking-[-0.015em] text-[#0f0f12] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#84E83B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#84E83B]/50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70">
+                  {/* Bottom-up electric-lime curtain lift */}
+                  <span
+                    aria-hidden="true"
+                    style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+                    className="pointer-events-none absolute inset-0 z-0 translate-y-[102%] bg-[#84E83B] transition-transform duration-300 group-hover/cta:translate-y-0"
+                  />
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {isGuestLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0f0f12]" />}
+                    <span>{isGuestLoading ? 'Launching Demo...' : 'Try Demo Account'}</span>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block transition-transform duration-200 group-hover/cta:translate-x-0.5">
+                      →
+                    </span>
+                  </span>
+                </button>
+              </span>
 
               <div className="flex items-center gap-3 text-xs text-zinc-500">
                 <Link

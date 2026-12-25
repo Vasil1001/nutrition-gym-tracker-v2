@@ -40,16 +40,6 @@ const APP_NAV_ITEMS = [
   { href: '/trends', label: 'Trends' }
 ] as const
 
-const CORNER_MODES = [
-  { id: 'rounded', label: 'Rounded', radiusClass: 'rounded-[5px]' },
-  { id: 'soft', label: 'Soft', radiusClass: 'rounded-[3px]' },
-  { id: 'crisp', label: 'Crisp', radiusClass: 'rounded-[1.5px]' },
-  { id: 'blocky', label: 'Blocky', radiusClass: 'rounded-none' }
-] as const
-
-type CornerModeId = (typeof CORNER_MODES)[number]['id']
-const CORNER_MODE_STORAGE_KEY = 'gram-corner-mode'
-
 const Navbar = () => {
   const { resolvedTheme, setTheme } = useTheme()
   const pathname = usePathname()
@@ -58,45 +48,10 @@ const Navbar = () => {
   const openTargetsModal = useTargetsModalStore((state) => state.openModal)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
-  const [cornerMode, setCornerMode] = useState<CornerModeId>('rounded')
 
   useEffect(() => {
     setPendingHref(null)
   }, [pathname])
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(CORNER_MODE_STORAGE_KEY) as CornerModeId | null
-      if (saved && CORNER_MODES.some((m) => m.id === saved)) {
-        setCornerMode(saved)
-        if (saved === 'rounded') {
-          document.documentElement.removeAttribute('data-corner-mode')
-        } else {
-          document.documentElement.setAttribute('data-corner-mode', saved)
-        }
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [])
-
-  const cycleCornerMode = () => {
-    const idx = CORNER_MODES.findIndex((m) => m.id === cornerMode)
-    const next = CORNER_MODES[(idx + 1) % CORNER_MODES.length].id
-    setCornerMode(next)
-    if (next === 'rounded') {
-      document.documentElement.removeAttribute('data-corner-mode')
-    } else {
-      document.documentElement.setAttribute('data-corner-mode', next)
-    }
-    try {
-      window.localStorage.setItem(CORNER_MODE_STORAGE_KEY, next)
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-
-  const activeCornerMeta = CORNER_MODES.find((m) => m.id === cornerMode) ?? CORNER_MODES[0]
 
   if (AUTH_ROUTES.some((route) => pathname === route || pathname?.startsWith(`${route}/`))) {
     return null
@@ -133,7 +88,7 @@ const Navbar = () => {
             'flex min-h-[46px] w-full items-stretch justify-between text-xs',
             isAuthenticated && 'xl:grid xl:grid-cols-4'
           )}>
-          {/* Col 1 (exact 25% on xl, aligned to 01 / CALORIES): Brand | TODAY | HISTORY | TRENDS */}
+          {/* Col 1 (exact 25% on xl): Brand | TODAY | HISTORY | TRENDS (right border aligns to 01 | 02) */}
           <div
             className={cn(
               'flex items-stretch',
@@ -202,8 +157,8 @@ const Navbar = () => {
 
             <Link
               href="/"
-              className="group/brand mr-3 flex shrink-0 items-center pr-2 transition-colors xl:mr-0 xl:pr-2">
-              <BrandMark label="Gram" labelClassName="text-sm sm:text-base" />
+              className="group/brand mr-2 flex shrink-0 items-center pr-1.5 transition-colors xl:mr-0 xl:pr-2">
+              <BrandMark label="Gram" labelClassName="text-sm min-[1400px]:text-base" />
             </Link>
 
             {isAuthenticated && (
@@ -222,7 +177,7 @@ const Navbar = () => {
                       aria-current={active ? 'page' : undefined}
                       data-save-target={item.href === '/history' ? 'history-nav-link' : undefined}
                       className={cn(
-                        'relative flex items-center whitespace-nowrap border-r border-black/10 px-3 font-mono text-xs uppercase transition-colors dark:border-white/[0.09]',
+                        'relative flex items-center whitespace-nowrap border-r border-black/10 px-2.5 font-mono text-[11px] uppercase tracking-[0.03em] transition-colors dark:border-white/[0.09] min-[1400px]:text-xs',
                         idx === 0 && 'border-l',
                         isLast && 'xl:border-r-0',
                         active
@@ -245,35 +200,18 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Col 2–3 (exact 50% on xl, right edge aligned to 04 / BUDGET): Corner Mode | Momentum */}
+          {/* Col 2–3 (exact 50% on xl): right border aligns to 03 | 04. Holds Momentum cleanly right-aligned */}
           {isAuthenticated && (
-            <div className="hidden items-stretch justify-between md:flex xl:col-span-2 xl:border-r xl:border-black/10 xl:dark:border-white/[0.09]">
-              <button
-                type="button"
-                onClick={cycleCornerMode}
-                title={`Card corners: ${activeCornerMeta.label} (click to cycle Rounded → Soft → Crisp → Blocky)`}
-                aria-label={`Corner style: ${activeCornerMeta.label}`}
-                className="flex items-center gap-1.5 whitespace-nowrap border-r border-black/10 px-3 font-mono text-[11px] uppercase text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:border-white/[0.09] dark:hover:bg-white/[0.04]">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'inline-block h-3 w-3 border-[1.5px] border-current',
-                    activeCornerMeta.radiusClass
-                  )}
-                />
-                <span>{activeCornerMeta.label}</span>
-              </button>
-              <div className="ml-auto flex items-stretch">
-                <NavbarMomentum />
-              </div>
+            <div className="hidden min-w-0 items-stretch justify-end md:flex md:flex-1 xl:col-span-2 xl:border-r xl:border-black/10 xl:dark:border-white/[0.09]">
+              <NavbarMomentum />
             </div>
           )}
 
-          {/* Col 4 (exact 25% on xl): Targets CTA / DEMO MODE | Create account | Account & Theme */}
+          {/* Col 4 (exact 25% on xl): Demo -> DEMO | Create account | Account & Theme; Regular -> Targets CTA (if unset) | Account & Theme */}
           <div
             className={cn(
               'flex items-stretch justify-end',
-              isAuthenticated && 'xl:min-w-0 xl:justify-between'
+              isAuthenticated && 'xl:min-w-0 xl:justify-end'
             )}>
             {guestAuthRoutes.length > 0 && (
               <nav className="hidden items-stretch md:flex">
@@ -292,16 +230,16 @@ const Navbar = () => {
             )}
 
             {isAuthenticated && !user?.is_anonymous && (
-              <div className="flex min-w-0 flex-1 items-stretch">
+              <div className="flex items-stretch">
                 <NavbarTargetsCta />
               </div>
             )}
 
             {user?.is_anonymous && (
-              <div className="hidden flex-1 items-center justify-center border-l border-black/10 px-2.5 dark:border-white/[0.09] lg:flex xl:border-l-0">
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded bg-[#FF9800]/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
-                  <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
-                  DEMO MODE
+              <div className="hidden items-center justify-center px-1.5 xl:flex">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded bg-[#FF9800]/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
+                  <PixelDemoIcon width={10} height={10} className="animate-gram-float" />
+                  DEMO
                 </span>
               </div>
             )}
@@ -309,7 +247,7 @@ const Navbar = () => {
             {user?.is_anonymous && (
               <Link
                 href="/register"
-                className="hidden items-center whitespace-nowrap border-l border-black/10 px-3 font-mono text-xs font-medium uppercase text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white lg:flex">
+                className="hidden items-center justify-center whitespace-nowrap border-l border-black/10 px-2 font-mono text-[11px] font-medium uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white xl:flex xl:flex-1 min-[1400px]:text-xs">
                 Create account
               </Link>
             )}
@@ -318,7 +256,7 @@ const Navbar = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label="Account menu"
-                  className="flex w-10 items-center justify-center text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:hover:bg-white/[0.04]">
+                  className="flex w-9 items-center justify-center text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:hover:bg-white/[0.04]">
                   <PixelUserIcon width={15} height={15} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -368,7 +306,7 @@ const Navbar = () => {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Theme"
-                className="relative h-auto w-10 rounded-none border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-white/[0.09] dark:hover:bg-white/[0.04]"
+                className="relative h-auto w-9 rounded-none border-0 border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-l-white/[0.09] dark:hover:bg-white/[0.04]"
                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
                 <PixelSunIcon
                   width={15}
@@ -385,12 +323,14 @@ const Navbar = () => {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Compact Mobile Primary Nav Strip */}
-        {isAuthenticated && (
+      {/* Full-bleed Compact Mobile Primary Nav Strip */}
+      {isAuthenticated && (
+        <div className="border-t border-black/10 dark:border-white/[0.09] md:hidden">
           <nav
             aria-label="Mobile navigation"
-            className="grid grid-cols-3 gap-1 border-t border-black/10 py-1.5 dark:border-white/[0.09] md:hidden">
+            className="mx-auto grid max-w-7xl grid-cols-3 gap-1 px-3 py-1.5 sm:px-4">
             {APP_NAV_ITEMS.map((item) => {
               const active = isRouteActive(item.href)
               const isPending = pendingHref === item.href && !active
@@ -415,14 +355,16 @@ const Navbar = () => {
               )
             })}
           </nav>
-        )}
+        </div>
+      )}
 
-        {/* Compact Guest Demo Strip (below lg) */}
-        {user?.is_anonymous && (
-          <div className="flex items-center justify-center gap-2 border-t border-black/10 py-1.5 font-mono text-xs dark:border-white/[0.09] lg:hidden">
+      {/* Full-bleed Compact Guest Demo Strip (below xl so row 1 stays spacious and icons stay flush right) */}
+      {user?.is_anonymous && (
+        <div className="border-t border-black/10 dark:border-white/[0.09] xl:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-3 py-1.5 font-mono text-xs sm:px-4">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#FF9800]/15 px-2 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
               <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
-              DEMO MODE
+              DEMO
             </span>
             <span aria-hidden="true" className="text-muted-foreground/40">
               ·
@@ -433,8 +375,8 @@ const Navbar = () => {
               Create account →
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   )
 }

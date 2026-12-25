@@ -22,11 +22,11 @@ const SPRING_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 function CapabilityMiniWidget({ id, active }: { id: CapabilityId; active: boolean }) {
   if (id === 'log') {
     return (
-      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#84E83B]">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-[#84E83B]">
         <span className="rounded border border-[#84E83B]/40 bg-[#84E83B]/10 px-1.5 py-0.5 text-[10px] leading-none">
           +1 LOG
         </span>
-        <span className="text-zinc-400">0.4s</span>
+        <span className="text-zinc-400">1 tap</span>
       </span>
     )
   }
@@ -126,9 +126,9 @@ function CapabilityMiniWidget({ id, active }: { id: CapabilityId; active: boolea
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#84E83B]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#84E83B] shadow-[0_0_8px_#84E83B]" />
-      <span>Instant sandbox</span>
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] text-[#84E83B]">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#84E83B] shadow-[0_0_8px_#84E83B]" />
+      <span>Demo Account</span>
     </span>
   )
 }
@@ -184,7 +184,7 @@ export function LandingCapabilityStrip() {
               key={cap.id}
               onMouseEnter={() => setHoveredId(cap.id)}
               className={[
-                'relative flex cursor-default flex-col items-center justify-center gap-1 overflow-hidden border-white/[0.09] px-3 py-4 transition-colors duration-200 sm:py-5',
+                'relative flex min-w-0 cursor-default flex-col items-center justify-center gap-1 overflow-hidden border-white/[0.09] px-2 py-4 transition-colors duration-200 sm:py-5 lg:px-3',
                 isHovered ? 'bg-white/[0.025]' : '',
                 idx < 4 ? 'border-b sm:border-b-0' : 'col-span-2 sm:col-span-1',
                 idx === 0 || idx === 2 ? 'border-r' : '',
