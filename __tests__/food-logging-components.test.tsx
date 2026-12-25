@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { defaultFoods } from '@/lib/foods'
 import type { Food, FoodSummary } from '@/lib/types'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
-import { makeMockSession } from './helpers/query-wrapper'
+import { createQueryWrapper, makeMockSession } from './helpers/query-wrapper'
 
 const { toastMock } = vi.hoisted(() => ({
   toastMock: Object.assign(vi.fn(), {
@@ -201,10 +201,12 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
         carbs: 6
       })
 
-    render(<AddFoodModal onAddFood={onAddFood} />)
+    const { Wrapper } = createQueryWrapper()
+    render(<AddFoodModal onAddFood={onAddFood} />, { wrapper: Wrapper })
 
     await user.click(screen.getByRole('button', { name: 'Add Food' }))
     const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('tab', { name: 'Custom' }))
 
     await user.type(within(dialog).getByLabelText('Food Name'), '  Skyr  ')
     await user.type(within(dialog).getByLabelText('Serving Size'), ' 150g ')

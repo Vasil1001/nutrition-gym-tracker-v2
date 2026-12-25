@@ -88,8 +88,8 @@ export function HistoryKpiRow({
                 idx === 2 && 'border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5',
                 idx === 3 && 'pl-4 sm:pl-5'
               )}>
-              <div className="h-3 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-              <div className="mt-2.5 h-8 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              <div className="h-4 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+              <div className="mt-2 h-9 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
               <div className="mt-3 h-1 w-full animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
             </div>
           ))}

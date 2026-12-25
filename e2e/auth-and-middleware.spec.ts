@@ -77,7 +77,10 @@ test.describe('Authentication, Middleware Routing & Cross-User Isolation', () =>
     await page.getByRole('button', { name: 'Create account' }).click()
 
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByText('Personalize your daily macro targets')).toBeVisible()
+    const onboardingDialogA = page.getByRole('dialog', { name: 'Set macro targets' })
+    await expect(onboardingDialogA).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(onboardingDialogA).toBeHidden()
     await expect(page.getByRole('heading', { name: 'Chicken Breast' })).toBeVisible()
 
     // Authenticated non-anonymous user visiting /login or /register is redirected by middleware back to /
@@ -97,13 +100,17 @@ test.describe('Authentication, Middleware Routing & Cross-User Isolation', () =>
     await expect(page.getByRole('heading', { name: /Every gram, locked in\./i })).toBeVisible()
 
     // Register User B -> must start completely clean with no leaked food selection from User A
-    await page.getByRole('link', { name: /Sign up/i }).click()
+    await page.getByRole('link', { name: /Create account/i }).first().click()
     await page.getByLabel('Email address').fill(userB)
     await page.getByLabel('Password', { exact: true }).fill('secret123')
     await page.getByLabel('Confirm password', { exact: true }).fill('secret123')
     await page.getByRole('button', { name: 'Create account' }).click()
 
     await expect(page).toHaveURL(/\/$/)
+    const onboardingDialogB = page.getByRole('dialog', { name: 'Set macro targets' })
+    await expect(onboardingDialogB).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(onboardingDialogB).toBeHidden()
     await expect(page.getByText('No foods selected')).toBeVisible()
   })
 })
