@@ -214,14 +214,14 @@ export function LandingPage() {
               <span>locked in.</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-md font-mono text-xs tracking-wide text-zinc-400 sm:text-[13px]">
+            <p className="mx-auto mt-2 max-w-md font-[Menlo,ui-monospace,monospace] text-xs font-normal tracking-[0.02em] text-zinc-400 sm:text-[13.5px]">
               Log <span className="text-[#FFB000]/90">calories</span>,{' '}
               <span className="text-[#38BDF8]/90">protein</span>, and{' '}
               <span className="text-[#84E83B]/90">carbs</span> in seconds.
             </p>
 
             {/* Primary Curtain-Lift Chalk CTA + Sign in / Create free account */}
-            <div className="mt-8 flex flex-col items-center gap-3">
+            <div className="mt-16 flex flex-col items-center gap-3">
               <span className="group/cta relative inline-flex">
                 {/* Twin Gram PixelSparkle charms popping on hover */}
                 <svg
