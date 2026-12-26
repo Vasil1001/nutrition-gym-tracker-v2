@@ -692,12 +692,21 @@ export function buildWeeklyCalorieBalance(
         ? `Right on pace across ${loggedDays} logged ${loggedDays === 1 ? 'day' : 'days'} — keep aiming near ${dailyTarget.toLocaleString()} cal/day.`
         : `Great week — finished within ${Math.abs(balance).toLocaleString()} cal of your weekly target. No changes needed.`
   } else if (remainingDays > 0 && adjustmentPerRemainingDay !== null) {
-    const absAdj = Math.abs(adjustmentPerRemainingDay).toLocaleString()
+    const rawAbsAdj = Math.abs(adjustmentPerRemainingDay)
     const dayWord = remainingDays === 1 ? 'day' : 'days'
-    if (balance > 0) {
-      guidance = `Ease back ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+    if (rawAbsAdj > 500) {
+      if (balance > 0) {
+        guidance = `No crash cuts — return to ~${dailyTarget.toLocaleString()} cal/day over the remaining ${remainingDays} ${dayWord} and reset next week.`
+      } else {
+        guidance = `No need to cram it in — aim near your usual ${dailyTarget.toLocaleString()} cal/day and reset next week.`
+      }
     } else {
-      guidance = `Add ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+      const absAdj = rawAbsAdj.toLocaleString()
+      if (balance > 0) {
+        guidance = `Ease back ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+      } else {
+        guidance = `Add ~${absAdj} cal/day over the remaining ${remainingDays} ${dayWord} to land on your weekly target.`
+      }
     }
   } else if (balance > 0) {
     guidance = `Finished ${balance.toLocaleString()} cal over (${Math.abs(avgDailyDelta).toLocaleString()} cal/day avg). Trim portions slightly next week if cutting.`

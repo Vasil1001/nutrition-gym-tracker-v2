@@ -24,15 +24,18 @@ import {
   PixelFlameIcon,
   PixelProteinIcon
 } from '@/app/components/pixel-icons'
-import { ChartKpiStrip, ChartMetric } from './chart-kpi-strip'
+import { ChartMetric } from './chart-kpi-strip'
+import { MacroEqualizerPanel } from './macro-equalizer-panel'
+
+type ChartView = 'line' | 'equalizer'
 
 const METRIC_CONFIG: Record<
   ChartMetric,
   { label: string; unit: string; color: string; badgeFill: string }
 > = {
-  protein: { label: 'Protein', unit: 'g', color: '#2196F3', badgeFill: '#1e3a5f' },
-  calories: { label: 'Calories', unit: ' cal', color: '#FF9800', badgeFill: '#4a2e0b' },
-  carbs: { label: 'Carbs', unit: 'g', color: '#4CAF50', badgeFill: '#173f24' }
+  protein: { label: 'Protein', unit: 'g', color: '#38BDF8', badgeFill: '#12304a' },
+  calories: { label: 'Calories', unit: ' cal', color: '#FFB000', badgeFill: '#452b08' },
+  carbs: { label: 'Carbs', unit: 'g', color: '#84E83B', badgeFill: '#1b3514' }
 }
 
 interface ProteinChartProps {
@@ -50,12 +53,15 @@ function getSummaryMetricValue(summary: FoodSummary, metric: ChartMetric): numbe
   return Number(summary.totalProtein || 0)
 }
 
-function formatMetricValue(value: number, metric: ChartMetric): string {
-  if (metric === 'calories') return `${Math.round(value).toLocaleString()} cal`
-  return `${Number(value.toFixed(1))}g`
+function formatYAxisTick(value: number, metric: ChartMetric): string {
+  if (metric === 'calories') {
+    if (value >= 1000) return `${(value / 1000).toFixed(value % 1000 === 0 ? 0 : 1)}k`
+    return `${Math.round(value)}`
+  }
+  return `${Math.round(value)}g`
 }
 
-const CustomDot = ({
+const PixelNodeDot = ({
   cx,
   cy,
   payload,
@@ -67,17 +73,18 @@ const CustomDot = ({
   color: string
 }) => {
   if (cx === undefined || cy === undefined) return <g />
-  if (payload?.isSelected) {
-    return (
-      <svg x={cx - 6} y={cy - 6} width="12" height="12" fill="currentColor">
-        <circle cx="6" cy="6" r="6" fill={color} stroke="white" strokeWidth="2" />
-      </svg>
-    )
-  }
+  const size = payload?.isSelected ? 10 : 7
   return (
-    <svg x={cx - 4} y={cy - 4} width="8" height="8" fill="currentColor">
-      <circle cx="4" cy="4" r="4" fill={color} />
-    </svg>
+    <rect
+      x={cx - size / 2}
+      y={cy - size / 2}
+      width={size}
+      height={size}
+      fill={color}
+      stroke={payload?.isSelected ? '#ffffff' : '#19191f'}
+      strokeWidth={payload?.isSelected ? 2 : 1}
+      style={{ shapeRendering: 'crispEdges' }}
+    />
   )
 }
 
@@ -100,14 +107,16 @@ const CustomTooltip = ({
       ? Math.round(rawValue).toLocaleString()
       : Number(rawValue.toFixed(1)).toString()
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="mb-1 text-xs text-muted-foreground">{label}</p>
-      <p className="font-medium tabular-nums">
+    <div className="rounded-lg border border-black/10 bg-popover px-3 py-2 font-mono text-xs shadow-lg dark:border-white/[0.12]">
+      <p className="mb-0.5 text-[11px] text-muted-foreground">{label}</p>
+      <p className="font-semibold tabular-nums">
         <span style={{ color: config.color }}>
           {formatted}
           {config.unit}
         </span>
-        <span className="ml-1.5 text-xs text-muted-foreground">{config.label.toLowerCase()}</span>
+        <span className="ml-1.5 font-normal text-muted-foreground">
+          {config.label.toLowerCase()}
+        </span>
       </p>
     </div>
   )
@@ -124,6 +133,7 @@ export function ProteinChart({
   const { session } = useAuth()
   const { targets, isLoading: isLoadingTargets } = useUserTargets(session)
   const [metric, setMetric] = useState<ChartMetric>('protein')
+  const [view, setView] = useState<ChartView>('line')
   const [pageOffset, setPageOffset] = useState(0)
   const [rangeOffset, setRangeOffset] = useState(0)
   const entriesPerPage = 7
@@ -168,41 +178,6 @@ export function ProteinChart({
     isSelected: summary.id === selectedSummaryId
   }))
 
-  const latestSummary = allSortedData[allSortedData.length - 1]
-  const previousSummary = allSortedData[allSortedData.length - 2]
-  const latestValue = latestSummary ? getSummaryMetricValue(latestSummary, activeMetric) : 0
-  const prevValue = previousSummary ? getSummaryMetricValue(previousSummary, activeMetric) : 0
-  const rawLatestVsPrevPct =
-    previousSummary && prevValue > 0 ? ((latestValue - prevValue) / prevValue) * 100 : undefined
-  const roundedLatestVsPrevPct =
-    rawLatestVsPrevPct !== undefined ? Math.round(rawLatestVsPrevPct) || 0 : undefined
-
-  const windowAverage =
-    displayData.length > 0
-      ? displayData.reduce((sum, item) => sum + item.value, 0) / displayData.length
-      : 0
-  const rawAvgVsTargetPct =
-    activeTarget > 0 && displayData.length > 0
-      ? ((windowAverage - activeTarget) / activeTarget) * 100
-      : undefined
-  const roundedAvgVsTargetPct =
-    rawAvgVsTargetPct !== undefined ? Math.round(rawAvgVsTargetPct) || 0 : undefined
-
-  const isAvgOnTarget =
-    roundedAvgVsTargetPct !== undefined &&
-    (activeMetric === 'calories'
-      ? Math.abs(roundedAvgVsTargetPct) <= 15
-      : roundedAvgVsTargetPct >= 0)
-
-  const isGoalHit = (val: number) => {
-    if (activeTarget <= 0) return false
-    if (activeMetric === 'calories') {
-      return val >= activeTarget * 0.85 && val <= activeTarget * 1.15
-    }
-    return val >= activeTarget
-  }
-  const hitDays = displayData.filter((d) => isGoalHit(d.value)).length
-
   const renderTargetLabel = ({
     viewBox
   }: {
@@ -211,24 +186,30 @@ export function ProteinChart({
     if (!viewBox || viewBox.y === undefined || viewBox.width === undefined) return <g />
     const x = (viewBox.x ?? 0) + viewBox.width / 2
     const y = viewBox.y
-    const labelValue = `Target ${
+    const labelValue = `TARGET ${
       activeMetric === 'calories' ? activeTarget.toLocaleString() : activeTarget
-    }${config.unit}`
-    const rectWidth = labelValue.length * 7.4 + 18
-
+    }${config.unit.toUpperCase()}`
+    const rectWidth = labelValue.length * 6.8 + 16
     return (
       <g>
         <rect
           x={x - rectWidth / 2}
-          y={y - 11}
+          y={y - 10}
           width={rectWidth}
-          height={22}
+          height={20}
           fill={config.badgeFill}
           stroke={config.color}
           strokeWidth={1}
-          rx={5}
+          rx={3}
         />
-        <text x={x} y={y + 4} textAnchor="middle" fill="#ffffff" fontSize={12} fontWeight={500}>
+        <text
+          x={x}
+          y={y + 3.5}
+          textAnchor="middle"
+          fill="#ffffff"
+          fontSize={10}
+          fontFamily="ui-monospace, SFMono-Regular, monospace"
+          fontWeight={600}>
           {labelValue}
         </text>
       </g>
@@ -237,24 +218,30 @@ export function ProteinChart({
 
   const dateRange =
     displayData.length > 0
-      ? `${displayData[0].date} - ${displayData[displayData.length - 1].date}`
+      ? `${displayData[0].date} – ${displayData[displayData.length - 1].date}`
       : 'No data in this range'
   const yHeadroom = activeMetric === 'calories' ? 250 : 20
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={cn('w-full', className)}>
       <div
         className={cn(
-          'flex flex-wrap items-center justify-between gap-3',
-          compact ? 'mx-4 mb-2 mt-3' : 'mb-4'
+          'flex flex-wrap items-center justify-between gap-2.5',
+          compact ? 'mx-4 mb-2 mt-3' : 'mb-3.5'
         )}>
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-foreground">
-              <span>{compact ? 'Protein History' : 'Metric Trend'}</span>
-              {!compact && <PixelBarsIcon width={15} height={15} animated />}
-            </h4>
-            {!compact && range !== 'all' && (
+            <h2 className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <PixelBarsIcon width={14} height={14} animated={!compact} />
+              <span>
+                {compact
+                  ? 'Protein History'
+                  : view === 'equalizer'
+                    ? '7-Day Macro Cadence'
+                    : `${config.label} Trend`}
+              </span>
+            </h2>
+            {!compact && view === 'line' && range !== 'all' && (
               <div className="inline-flex items-center gap-0.5">
                 <button
                   type="button"
@@ -274,67 +261,94 @@ export function ProteinChart({
               </div>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {effectiveLoading ? 'Loading history...' : dateRange}
-          </p>
+          {!compact && (
+            <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
+              {effectiveLoading
+                ? 'Loading history...'
+                : view === 'equalizer'
+                  ? 'Stacked daily macro cadence · click prev/next to browse weeks'
+                  : `${dateRange} · ${displayData.length} logged ${displayData.length === 1 ? 'day' : 'days'}`}
+            </p>
+          )}
         </div>
 
         {!compact && (
-          <div
-            role="group"
-            aria-label="Select nutrition metric"
-            className="inline-flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-[#19191f]">
-            {(['protein', 'calories', 'carbs'] as const).map((key) => {
-              const item = METRIC_CONFIG[key]
-              const active = activeMetric === key
-              return (
+          <div className="flex flex-wrap items-center gap-2">
+            {view === 'line' && (
+              <div
+                role="group"
+                aria-label="Select nutrition metric"
+                className="inline-flex items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+                {(['protein', 'calories', 'carbs'] as const).map((key) => {
+                  const item = METRIC_CONFIG[key]
+                  const active = activeMetric === key
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setMetric(key)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-[4px] px-2 py-1 font-mono text-[11px] font-medium transition-colors',
+                        active
+                          ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}>
+                      {key === 'protein' ? (
+                        <PixelProteinIcon width={11} height={11} />
+                      ) : key === 'calories' ? (
+                        <PixelFlameIcon width={10} height={11} />
+                      ) : (
+                        <PixelCarbIcon width={11} height={11} />
+                      )}
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            <div
+              role="group"
+              aria-label="Select chart view"
+              className="inline-flex items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+              {(
+                [
+                  { key: 'line', label: 'Line' },
+                  { key: 'equalizer', label: 'Equalizer' }
+                ] as const
+              ).map((option) => (
                 <button
-                  key={key}
+                  key={option.key}
                   type="button"
-                  aria-pressed={active}
-                  onClick={() => setMetric(key)}
+                  aria-pressed={view === option.key}
+                  onClick={() => setView(option.key)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
-                    active
+                    'rounded-[4px] px-2 py-1 font-mono text-[11px] font-medium transition-colors',
+                    view === option.key
                       ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
                       : 'text-muted-foreground hover:text-foreground'
                   )}>
-                  {key === 'protein' ? (
-                    <PixelProteinIcon width={12} height={12} />
-                  ) : key === 'calories' ? (
-                    <PixelFlameIcon width={11} height={12} />
-                  ) : (
-                    <PixelCarbIcon width={12} height={12} />
-                  )}
-                  {item.label}
+                  {option.label}
                 </button>
-              )
-            })}
+              ))}
+            </div>
           </div>
         )}
       </div>
 
-      {!compact && (
-        <ChartKpiStrip
-          activeMetric={activeMetric}
-          color={config.color}
-          activeTarget={activeTarget}
-          latestSummary={latestSummary}
-          latestValue={latestValue}
-          roundedLatestVsPrevPct={roundedLatestVsPrevPct}
-          displayData={displayData}
-          windowAverage={windowAverage}
-          roundedAvgVsTargetPct={roundedAvgVsTargetPct}
-          isAvgOnTarget={isAvgOnTarget}
-          hitDays={hitDays}
-          isGoalHit={isGoalHit}
+      {!compact && view === 'equalizer' ? (
+        <MacroEqualizerPanel
+          summaries={data}
+          targets={{
+            calories: targets.calories.target,
+            protein: targets.protein.target
+          }}
           isLoading={effectiveLoading}
-          formatMetricValue={formatMetricValue}
+          showHeader={false}
         />
-      )}
-
-      {effectiveLoading ? (
-        <div className="flex h-[240px] items-end gap-4 overflow-hidden rounded-xl bg-black/5 px-4 pb-6 pt-8 dark:bg-[#19191f]">
+      ) : effectiveLoading ? (
+        <div className="flex h-[240px] items-end gap-4 overflow-hidden rounded-lg border border-black/[0.06] bg-white px-4 pb-6 pt-8 dark:border-white/[0.07] dark:bg-[#19191f]">
           {[45, 70, 55, 85, 60, 75, 50].map((height, index) => (
             <div
               key={index}
@@ -344,38 +358,50 @@ export function ProteinChart({
           ))}
         </div>
       ) : displayData.length === 0 ? (
-        <div className="flex h-[240px] items-center justify-center rounded-xl bg-black/5 px-4 text-center text-sm text-muted-foreground dark:bg-[#19191f]">
+        <div className="flex h-[240px] items-center justify-center rounded-lg border border-black/[0.06] bg-white px-4 text-center font-mono text-xs text-muted-foreground dark:border-white/[0.07] dark:bg-[#19191f]">
           No saved days in this range yet.
         </div>
       ) : (
-        <div className={compact ? 'h-[220px] w-full' : 'h-[260px] w-full'}>
+        <div
+          className={cn(
+            compact
+              ? 'h-[220px] w-full'
+              : 'h-[250px] w-full rounded-lg border border-black/[0.06] bg-white px-2 pb-2 pt-3 dark:border-white/[0.07] dark:bg-[#19191f]'
+          )}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={displayData} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.12} />
+            <LineChart data={displayData} margin={{ top: 14, right: 12, left: 0, bottom: 2 }}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} vertical={false} />
               <XAxis
                 dataKey="date"
                 stroke="#666"
-                fontSize={12}
+                axisLine={{ stroke: 'rgba(255,255,255,0.09)' }}
+                tickLine={false}
+                fontSize={11}
                 interval="preserveStartEnd"
-                minTickGap={16}
+                minTickGap={18}
                 tick={({ x, y, payload }) => (
                   <g transform={`translate(${x},${y})`}>
                     <text
                       x={0}
                       y={0}
-                      dy={16}
+                      dy={15}
                       textAnchor="middle"
+                      fontFamily="ui-monospace, SFMono-Regular, monospace"
                       fill={displayData[payload.index]?.isSelected ? config.color : '#888'}
-                      fontSize={12}>
+                      fontSize={11}>
                       {payload.value}
                     </text>
                   </g>
                 )}
               />
               <YAxis
-                width={38}
+                width={44}
                 stroke="#666"
-                fontSize={12}
+                axisLine={false}
+                tickLine={false}
+                fontSize={11}
+                tickFormatter={(val: number) => formatYAxisTick(val, activeMetric)}
+                tick={{ fontFamily: 'ui-monospace, SFMono-Regular, monospace', fill: '#888' }}
                 domain={[
                   0,
                   (dataMax: number) => Math.ceil(Math.max(dataMax || 0, activeTarget) + yHeadroom)
@@ -389,8 +415,8 @@ export function ProteinChart({
                 <ReferenceLine
                   y={activeTarget}
                   stroke={config.color}
-                  strokeDasharray="3 3"
-                  isFront={true}
+                  strokeDasharray="4 4"
+                  isFront
                   ifOverflow="extendDomain"
                   label={renderTargetLabel}
                 />
@@ -399,11 +425,11 @@ export function ProteinChart({
                 type="monotone"
                 dataKey="value"
                 stroke={config.color}
-                strokeWidth={2.2}
-                animationDuration={750}
+                strokeWidth={2}
+                animationDuration={650}
                 animationEasing="ease-out"
-                dot={<CustomDot color={config.color} />}
-                activeDot={{ r: 7, fill: config.color, stroke: '#fff', strokeWidth: 2 }}
+                dot={<PixelNodeDot color={config.color} />}
+                activeDot={{ r: 5, fill: config.color, stroke: '#fff', strokeWidth: 2 }}
               />
             </LineChart>
           </ResponsiveContainer>

@@ -1,8 +1,6 @@
 'use client'
 
 import { useMemo } from 'react'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import {
   PixelCarbIcon,
   PixelFlameIcon,
@@ -200,33 +198,16 @@ export function HistoryKpiRow({
             </span>
             <span>{stats.count} LOGGED</span>
           </div>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
-            <div className="min-w-0">
-              <div className="whitespace-nowrap text-2xl font-bold leading-none tracking-tight text-emerald-600 dark:text-[#84E83B]">
-                {stats.streak.currentStreak >= 1
-                  ? `${stats.streak.currentStreak}D STREAK`
-                  : `${stats.count} ${stats.count === 1 ? 'DAY' : 'DAYS'}`}
-              </div>
-              <div className="mt-1.5 font-mono text-[11px] uppercase text-muted-foreground">
-                {stats.streak.longestStreak > 0
-                  ? `Best ${stats.streak.longestStreak}d streak`
-                  : 'Protein goal log'}
-              </div>
+          <div className="mt-2">
+            <div className="whitespace-nowrap text-2xl font-bold leading-none tracking-tight text-emerald-600 dark:text-[#84E83B]">
+              {stats.streak.currentStreak >= 1
+                ? `${stats.streak.currentStreak}D STREAK`
+                : `${stats.count} ${stats.count === 1 ? 'DAY' : 'DAYS'}`}
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-8 px-2.5 font-mono text-[11px] font-medium">
-                <Link href="/">Today</Link>
-              </Button>
-              <Button
-                asChild
-                size="sm"
-                className="h-8 px-3 font-mono text-[11px] font-semibold">
-                <Link href="/trends">Trends</Link>
-              </Button>
+            <div className="mt-1.5 font-mono text-[11px] uppercase text-muted-foreground">
+              {stats.streak.longestStreak > 0
+                ? `Best ${stats.streak.longestStreak}d streak · All time`
+                : 'Protein goal log · All time'}
             </div>
           </div>
         </div>

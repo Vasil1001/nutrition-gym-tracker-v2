@@ -75,7 +75,7 @@ export default function FoodSummaryCard({
             ? 'ring-[2px] ring-inset ring-primary dark:bg-[#323540]'
             : isProteinTargetHit
               ? 'ring-[2px] ring-inset ring-emerald-500 dark:bg-[#323540] dark:ring-[#84E83B]'
-              : 'ring-1 ring-inset ring-black/5 dark:ring-transparent',
+              : 'ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.08]',
           isJustSaved && 'animate-history-card-arrive'
         )}
         onClick={onClick}
