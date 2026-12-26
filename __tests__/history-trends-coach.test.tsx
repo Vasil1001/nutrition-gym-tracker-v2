@@ -44,6 +44,7 @@ import { WeeklyCalorieBalanceCard } from '@/app/components/trends/weekly-calorie
 import { TopFoodsBreakdownCard } from '@/app/components/trends/top-foods-breakdown-card'
 import { ConsistencyMatrixCard } from '@/app/components/food-history/consistency-matrix-card'
 import { MacroEqualizerCard } from '@/app/components/trends/macro-equalizer-card'
+import { ProteinChart } from '@/app/components/charts/protein-chart'
 
 const REF_DATE = new Date(2026, 11, 20, 14, 0, 0)
 
@@ -316,5 +317,25 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getAllByText('1,900 cal')).toHaveLength(2)
     expect(screen.getByText('of 2,000 cal pace')).toBeInTheDocument()
     expect(screen.getByText('-100 cal')).toBeInTheDocument()
+  })
+
+  it('toggles ProteinChart between Line and Equalizer views', async () => {
+    const user = userEvent.setup()
+
+    render(<ProteinChart data={sampleSummaries} range="7d" />)
+
+    expect(screen.getByRole('button', { name: 'Line' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Equalizer' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
+    expect(screen.getByText('Protein Trend')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Equalizer' }))
+    expect(screen.getByRole('button', { name: 'Equalizer' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(screen.getByText('7-Day Macro Cadence')).toBeInTheDocument()
   })
 })

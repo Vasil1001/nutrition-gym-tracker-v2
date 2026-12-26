@@ -3,14 +3,11 @@
 import { useMemo, useState } from 'react'
 import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import {
-  buildMacroEqualizerDays,
-  buildWeeklyCalorieBalance,
-  WeeklyBalanceStatus
-} from '@/lib/nutrition-analytics'
+import { buildWeeklyCalorieBalance, WeeklyBalanceStatus } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { PixelFlameIcon } from '@/app/components/pixel-icons'
+import { WeeklyDailyTilesStrip } from './weekly-daily-tiles-strip'
 
 interface WeeklyCalorieBalanceCardProps {
   summaries: FoodSummary[]
@@ -57,7 +54,6 @@ export function WeeklyCalorieBalanceCard({
   referenceDate
 }: WeeklyCalorieBalanceCardProps) {
   const [weekOffset, setWeekOffset] = useState(0)
-  const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null)
   const effectiveRef = useMemo(
     () => subDays(referenceDate ?? new Date(), weekOffset * 7),
     [referenceDate, weekOffset]
@@ -68,26 +64,9 @@ export function WeeklyCalorieBalanceCard({
     [summaries, calorieTarget, effectiveRef]
   )
 
-  const dailyTiles = useMemo(
-    () =>
-      buildMacroEqualizerDays(
-        summaries,
-        { calories: calorieTarget, protein: proteinTarget },
-        7,
-        effectiveRef
-      ).days,
-    [summaries, calorieTarget, proteinTarget, effectiveRef]
-  )
-
-  const hoveredDay = useMemo(
-    () => dailyTiles.find((d) => d.dateKey === hoveredDateKey) ?? null,
-    [dailyTiles, hoveredDateKey]
-  )
-
   const weekStartLabel = format(subDays(effectiveRef, 6), 'MMM d')
   const weekEndLabel = format(effectiveRef, 'MMM d')
 
-  // Scale the bar so 100% of logged pace budget sits at ~77% width (cap display at 130%)
   const barWidthPct =
     summary.loggedBudget > 0
       ? Math.min(100, Math.max(0, (summary.pctOfBudget / 130) * 100))
@@ -97,12 +76,12 @@ export function WeeklyCalorieBalanceCard({
   return (
     <section
       aria-label="7-day calorie balance"
-      className="rounded-xl border border-black/5 bg-[#f4f4f5] p-4 dark:border-transparent dark:bg-[#2e3039]">
-      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
+      className="rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-4 dark:border-white/[0.09] dark:bg-[#2e3039]">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-base font-semibold tracking-tight text-foreground">
-              <PixelFlameIcon width={12} height={13} className="animate-gram-flame" />
+            <h2 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
               <span>7-Day Calorie Balance</span>
             </h2>
             <div className="inline-flex items-center gap-0.5">
@@ -123,7 +102,7 @@ export function WeeklyCalorieBalanceCard({
               </button>
             </div>
           </div>
-          <p className="text-xs tabular-nums text-muted-foreground">
+          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground">
             {weekStartLabel} – {weekEndLabel} · {summary.loggedDays}/7 days logged
           </p>
         </div>
@@ -131,7 +110,7 @@ export function WeeklyCalorieBalanceCard({
         {!isLoading && (
           <span
             className={cn(
-              'rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums',
+              'rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tabular-nums tracking-wider',
               STATUS_STYLES[summary.status]
             )}>
             {summary.verdictLabel}
@@ -140,22 +119,18 @@ export function WeeklyCalorieBalanceCard({
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div key={idx} className="h-[74px] animate-pulse rounded-xl bg-white dark:bg-[#19191f]" />
-          ))}
-        </div>
+        <div className="h-[220px] animate-pulse rounded-lg border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#19191f]" />
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div className="rounded-xl bg-white p-3 dark:bg-[#19191f]">
-              <p className="text-xs text-muted-foreground">
+        <div className="overflow-hidden rounded-lg border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#19191f]">
+          <div className="grid grid-cols-1 divide-y divide-black/[0.06] tabular-nums dark:divide-white/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                 Logged Total ({summary.loggedDays}d)
               </p>
-              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
+              <p className="mt-1 text-xl font-bold text-foreground">
                 {summary.loggedDays > 0 ? `${summary.totalCalories.toLocaleString()} cal` : '—'}
               </p>
-              <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                 {summary.loggedBudget > 0
                   ? `of ${summary.loggedBudget.toLocaleString()} cal pace`
                   : summary.weeklyTarget > 0
@@ -164,23 +139,27 @@ export function WeeklyCalorieBalanceCard({
               </p>
             </div>
 
-            <div className="rounded-xl bg-white p-3 dark:bg-[#19191f]">
-              <p className="text-xs text-muted-foreground">7-Day Avg / Day</p>
-              <p className="mt-1 text-xl font-bold tabular-nums text-foreground">
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                7-Day Avg / Day
+              </p>
+              <p className="mt-1 text-xl font-bold text-foreground">
                 {summary.loggedDays > 0 ? `${summary.avgCalories.toLocaleString()} cal` : '—'}
               </p>
-              <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                 {summary.dailyTarget > 0
                   ? `Target ${summary.dailyTarget.toLocaleString()} cal/day`
                   : 'Set a daily calorie target'}
               </p>
             </div>
 
-            <div className="rounded-xl bg-white p-3 dark:bg-[#19191f]">
-              <p className="text-xs text-muted-foreground">Net vs Pace</p>
+            <div className="p-3.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                Net vs Pace
+              </p>
               <p
                 className={cn(
-                  'mt-1 text-xl font-bold tabular-nums',
+                  'mt-1 text-xl font-bold',
                   summary.status === 'on_track'
                     ? 'text-emerald-600 dark:text-[#84E83B]'
                     : summary.status === 'over'
@@ -195,7 +174,7 @@ export function WeeklyCalorieBalanceCard({
                   ? formatSignedCalories(summary.balance)
                   : '—'}
               </p>
-              <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
                 {summary.loggedDays > 0 && summary.dailyTarget > 0
                   ? `${formatSignedCalories(summary.avgDailyDelta)} / day avg`
                   : 'Compare logged days to target'}
@@ -204,152 +183,38 @@ export function WeeklyCalorieBalanceCard({
           </div>
 
           {summary.loggedDays > 0 && summary.loggedBudget > 0 && (
-            <div className="mt-3 space-y-2.5 rounded-xl bg-white p-3 dark:bg-[#19191f]">
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-7">
-                {dailyTiles.map((day) => {
-                  const hasLog = day.calories > 0
-                  const calPct =
-                    calorieTarget > 0 ? Math.round((day.calories / calorieTarget) * 100) : 0
-                  const proPct =
-                    proteinTarget > 0 ? Math.round((day.protein / proteinTarget) * 100) : 0
-                  const carbPct =
-                    carbsTarget > 0 ? Math.round((day.carbs / carbsTarget) * 100) : 0
-                  const calOver = calorieTarget > 0 && day.calories > calorieTarget * 1.1
-                  const isHovered = hoveredDateKey === day.dateKey
-                  return (
-                    <div
-                      key={day.dateKey}
-                      onMouseEnter={() => setHoveredDateKey(day.dateKey)}
-                      onMouseLeave={() => setHoveredDateKey(null)}
-                      className={cn(
-                        'flex cursor-default flex-col justify-between gap-1.5 rounded-lg border px-2 py-1.5 transition-colors',
-                        isHovered
-                          ? 'border-black/20 bg-[#eaeaee] dark:border-white/25 dark:bg-[#2a2d37]'
-                          : 'border-black/[0.06] bg-[#f4f4f5]/70 dark:border-white/[0.07] dark:bg-[#23252d]/70'
-                      )}>
-                      <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
-                        <span>{day.dayLabel}</span>
-                        <span className="tabular-nums">{hasLog ? `${calPct}%` : '—'}</span>
-                      </div>
-                      <div className="font-mono text-xs font-bold tabular-nums text-foreground">
-                        {hasLog ? (
-                          <>
-                            {day.calories.toLocaleString()}
-                            <span className="ml-0.5 text-[10px] font-medium text-muted-foreground">
-                              cal
-                            </span>
-                          </>
-                        ) : (
-                          '—'
-                        )}
-                      </div>
-                      <div className="grid grid-cols-3 gap-1">
-                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
-                          {hasLog && (
-                            <div
-                              className="h-full bg-[#38BDF8]"
-                              style={{ width: `${Math.min(100, Math.max(12, proPct))}%` }}
-                            />
-                          )}
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
-                          {hasLog && (
-                            <div
-                              className="h-full bg-[#84E83B]"
-                              style={{ width: `${Math.min(100, Math.max(12, carbPct))}%` }}
-                            />
-                          )}
-                        </div>
-                        <div className="h-1.5 overflow-hidden rounded-[1px] bg-black/10 dark:bg-white/[0.08]">
-                          {hasLog && (
-                            <div
-                              className={cn('h-full', calOver ? 'bg-[#FA4B21]' : 'bg-[#FFB000]')}
-                              style={{ width: `${Math.min(100, Math.max(12, calPct))}%` }}
-                            />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-muted-foreground">
-                {hoveredDay ? (
-                  hoveredDay.calories > 0 ? (
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                      <span className="font-semibold text-foreground">
-                        {hoveredDay.dayLabel}, {hoveredDay.shortDate}
-                      </span>
-                      <span className="text-sky-600 dark:text-[#38BDF8]">
-                        {hoveredDay.protein}g protein
-                        {proteinTarget > 0
-                          ? ` (${Math.round((hoveredDay.protein / proteinTarget) * 100)}%)`
-                          : ''}
-                      </span>
-                      <span className="text-emerald-600 dark:text-[#84E83B]">
-                        {hoveredDay.carbs}g carbs
-                        {carbsTarget > 0
-                          ? ` (${Math.round((hoveredDay.carbs / carbsTarget) * 100)}%)`
-                          : ''}
-                      </span>
-                      <span className="text-amber-600 dark:text-[#FFB000]">
-                        {hoveredDay.calories.toLocaleString()} cal
-                        {calorieTarget > 0
-                          ? ` (${Math.round((hoveredDay.calories / calorieTarget) * 100)}%)`
-                          : ''}
-                      </span>
-                    </div>
-                  ) : (
-                    <span>
-                      {hoveredDay.dayLabel}, {hoveredDay.shortDate} · No entry logged
-                    </span>
-                  )
-                ) : (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#38BDF8]" />
-                      Protein
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#84E83B]" />
-                      Carbs
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-1.5 w-2.5 rounded-[1px] bg-[#FFB000]" />
-                      Calories
-                    </span>
-                    <span className="opacity-70">· Hover a day for exact macros</span>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <div className="relative h-2 w-full overflow-hidden rounded-full bg-black/10 dark:bg-[#2e3039]">
+            <div className="border-t border-black/[0.06] dark:border-white/[0.07]">
+              <div className="border-b border-black/[0.06] px-3.5 py-3 dark:border-white/[0.07]">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tabular-nums text-muted-foreground">
+                  <span className="font-medium text-foreground/80">
+                    {summary.pctOfBudget}% of logged-day pace
+                  </span>
+                  <span>{summary.guidance}</span>
+                </div>
+                <div className="relative h-2 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#2e3039]">
                   <div
-                    className={cn(
-                      'h-full rounded-full transition-all duration-300',
-                      BAR_COLORS[summary.status]
-                    )}
+                    className={cn('h-full transition-all duration-300', BAR_COLORS[summary.status])}
                     style={{ width: `${barWidthPct}%` }}
                   />
                   <div
                     aria-hidden="true"
                     title={`Pace target: ${summary.loggedBudget.toLocaleString()} cal`}
-                    className="absolute top-0 h-full w-0.5 bg-foreground/60"
+                    className="absolute top-0 h-full w-0.5 bg-foreground/70"
                     style={{ left: `${targetMarkerPct}%` }}
                   />
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] tabular-nums text-muted-foreground">
-                  <span>{summary.pctOfBudget}% of logged-day pace</span>
-                  <span>Target mark ({summary.loggedDays}d)</span>
-                </div>
               </div>
+
+              <WeeklyDailyTilesStrip
+                summaries={summaries}
+                calorieTarget={calorieTarget}
+                proteinTarget={proteinTarget}
+                carbsTarget={carbsTarget}
+                referenceDate={effectiveRef}
+              />
             </div>
           )}
-
-          <p className="mt-2.5 text-xs text-muted-foreground">{summary.guidance}</p>
-        </>
+        </div>
       )}
     </section>
   )
