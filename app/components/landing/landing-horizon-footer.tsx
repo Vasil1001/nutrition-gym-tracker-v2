@@ -91,28 +91,9 @@ export function LandingHorizonFooter() {
   return (
     <section
       aria-label="Gram brand horizon"
-      className="group/horizon relative overflow-x-clip bg-[#0f0f12] pt-[228px] sm:pt-[276px]">
+      className="group/horizon relative overflow-x-clip bg-[#0f0f12] pt-12 sm:pt-16">
       {/* Full Giant Gram Pixel Bolt sitting cleanly above the curved waves */}
       <div className="relative mx-auto mb-8 flex h-36 max-w-[1360px] items-center justify-center sm:mb-10 sm:h-44">
-        {/* Wide panoramic feathered lime mist — center stays pure #0f0f12 black (at rest & hover) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[350px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-90 blur-[44px] transition-all duration-700 group-hover/horizon:scale-[1.07] group-hover/horizon:opacity-100"
-          style={{
-            transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            background:
-              'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(132,232,59,0) 0%, rgba(132,232,59,0) 18%, rgba(132,232,59,0.05) 30%, rgba(132,232,59,0.13) 44%, rgba(132,232,59,0.14) 54%, rgba(132,232,59,0.08) 67%, rgba(132,232,59,0.03) 81%, rgba(132,232,59,0.01) 91%, rgba(132,232,59,0) 100%)'
-          }}
-        />
-        {/* Diagonal -45° pure #0f0f12 core nudged up (top: 43%) to cleanly cover the top blue bar */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[50.5%] top-[43%] h-[178px] w-[295px] -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full blur-[16px]"
-          style={{
-            background:
-              'radial-gradient(ellipse 50% 50% at 50% 50%, #0f0f12 0%, #0f0f12 48%, rgba(15,15,18,0.9) 64%, rgba(15,15,18,0.42) 82%, rgba(15,15,18,0) 100%)'
-          }}
-        />
         {SPARKLES.map((sp, idx) => (
           <PixelSparkle
             key={idx}

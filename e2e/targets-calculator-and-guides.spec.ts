@@ -61,7 +61,7 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     page
   }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: /Try Demo Account/i }).click()
+    await page.getByRole('button', { name: /Try Demo Account/i }).first().click()
 
     const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' })
     await primaryNav.getByRole('link', { name: 'Trends' }).click()
