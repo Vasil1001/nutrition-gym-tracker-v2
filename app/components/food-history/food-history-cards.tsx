@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { ChevronLeft, ChevronRight, LayoutGrid, List, Search } from 'lucide-react'
+import { LayoutGrid, List, Search } from 'lucide-react'
 import { FoodSummary } from '@/lib/types'
 import { parseSummaryDate } from '@/lib/food-summary-utils'
+import { groupHistorySummaries } from '@/lib/history-groups'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { cn } from '@/lib/utils'
@@ -19,11 +20,10 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
-import FoodSummaryCard from './food-summary-card'
 import SummaryModal from './summary-modal'
 import { ConsistencyMatrixCard } from './consistency-matrix-card'
 import { HistoryKpiRow } from './history-kpi-row'
-import { HistoryListTable } from './history-list-table'
+import { HistoryGroupSection } from './history-group-section'
 
 type HistoryFilter = 'all' | 'hit' | 'under'
 type HistoryView = 'cards' | 'list'
@@ -33,8 +33,6 @@ interface FoodHistoryCardsProps {
   onDeleteSummary: (summaryId: string) => void
   isLoading?: boolean
 }
-
-const PAGE_SIZE = 15
 
 export default function FoodHistoryCards({
   summaries,
@@ -47,7 +45,7 @@ export default function FoodHistoryCards({
   const [filter, setFilter] = useState<HistoryFilter>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [viewMode, setViewMode] = useState<HistoryView>('cards')
-  const [page, setPage] = useState(1)
+  const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({})
   const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null)
   const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null)
 
@@ -75,11 +73,32 @@ export default function FoodHistoryCards({
   }, [summaries, filter, searchTerm, userTargets.protein])
 
   const hasActiveFilters = filter !== 'all' || searchTerm.trim().length > 0
-  const totalPages = Math.max(1, Math.ceil(filteredSummaries.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const startIndex = (currentPage - 1) * PAGE_SIZE
-  const endIndex = Math.min(startIndex + PAGE_SIZE, filteredSummaries.length)
-  const paginatedSummaries = filteredSummaries.slice(startIndex, endIndex)
+
+  const groups = useMemo(
+    () => groupHistorySummaries(filteredSummaries, userTargets.protein),
+    [filteredSummaries, userTargets.protein]
+  )
+
+  const isGroupExpanded = (groupId: string, defaultExpanded: boolean) => {
+    if (groupId in expandedOverrides) return expandedOverrides[groupId]
+    if (hasActiveFilters) return true
+    return defaultExpanded
+  }
+
+  const toggleGroup = (groupId: string, currentlyExpanded: boolean) => {
+    setExpandedOverrides((prev) => ({ ...prev, [groupId]: !currentlyExpanded }))
+  }
+
+  const hasCollapsibleGroups = groups.some((g) => !g.defaultExpanded)
+  const allExpanded = groups.every((g) => isGroupExpanded(g.id, g.defaultExpanded))
+
+  const handleToggleAllPastMonths = () => {
+    const next: Record<string, boolean> = {}
+    for (const g of groups) {
+      next[g.id] = allExpanded ? g.defaultExpanded : true
+    }
+    setExpandedOverrides(next)
+  }
 
   const handleConfirmDelete = () => {
     if (deleteConfirmation) {
@@ -124,10 +143,7 @@ export default function FoodHistoryCards({
                   key={option.value}
                   type="button"
                   aria-pressed={filter === option.value}
-                  onClick={() => {
-                    setFilter(option.value)
-                    setPage(1)
-                  }}
+                  onClick={() => setFilter(option.value)}
                   className={cn(
                     'h-full rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
                     filter === option.value
@@ -143,10 +159,7 @@ export default function FoodHistoryCards({
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchTerm}
-                onChange={(e) => {
-                  setSearchTerm(e.target.value)
-                  setPage(1)
-                }}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by food or date..."
                 aria-label="Search food history"
                 className="h-8 rounded-md border border-black/10 bg-white pl-8 font-mono text-xs shadow-none dark:border-white/10 dark:bg-[#19191f]"
@@ -154,36 +167,47 @@ export default function FoodHistoryCards({
             </div>
           </div>
 
-          <div
-            role="group"
-            aria-label="History view mode"
-            className="inline-flex h-8 items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
-            <button
-              type="button"
-              aria-pressed={viewMode === 'cards'}
-              onClick={() => setViewMode('cards')}
-              className={cn(
-                'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
-                viewMode === 'cards'
-                  ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}>
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Cards
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'list'}
-              onClick={() => setViewMode('list')}
-              className={cn(
-                'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
-                viewMode === 'list'
-                  ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}>
-              <List className="h-3.5 w-3.5" />
-              List
-            </button>
+          <div className="flex items-center gap-2">
+            {!hasActiveFilters && hasCollapsibleGroups && (
+              <button
+                type="button"
+                onClick={handleToggleAllPastMonths}
+                className="h-8 rounded-md border border-black/10 bg-white px-2.5 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground dark:border-white/10 dark:bg-[#19191f]">
+                {allExpanded ? 'Collapse older' : 'Expand all'}
+              </button>
+            )}
+
+            <div
+              role="group"
+              aria-label="History view mode"
+              className="inline-flex h-8 items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+              <button
+                type="button"
+                aria-pressed={viewMode === 'cards'}
+                onClick={() => setViewMode('cards')}
+                className={cn(
+                  'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
+                  viewMode === 'cards'
+                    ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}>
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Cards
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                className={cn(
+                  'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
+                  viewMode === 'list'
+                    ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}>
+                <List className="h-3.5 w-3.5" />
+                List
+              </button>
+            </div>
           </div>
         </div>
 
@@ -245,73 +269,31 @@ export default function FoodHistoryCards({
                 onClick={() => {
                   setFilter('all')
                   setSearchTerm('')
-                  setPage(1)
                 }}>
                 Clear filters
               </Button>
             )}
           </div>
-        ) : viewMode === 'cards' ? (
-          <div
-            data-save-target="history-grid"
-            className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {paginatedSummaries.map((summary) => {
-              const summaryDateKey = format(parseSummaryDate(summary.date), 'yyyy-MM-dd')
+        ) : (
+          <div data-save-target="history-grid" className="space-y-5">
+            {groups.map((group) => {
+              const expanded = isGroupExpanded(group.id, group.defaultExpanded)
               return (
-                <FoodSummaryCard
-                  key={summary.id}
-                  summary={summary}
+                <HistoryGroupSection
+                  key={group.id}
+                  group={group}
+                  isExpanded={expanded}
+                  onToggle={() => toggleGroup(group.id, expanded)}
+                  viewMode={viewMode}
                   userTargets={userTargets}
-                  isSelected={summary.id === selectedSummary?.id}
-                  onClick={() => setSelectedSummary(summary)}
-                  onDelete={onDeleteSummary}
-                  onHoverChange={(hovering) =>
-                    setHoveredDateKey(hovering ? summaryDateKey : null)
-                  }
+                  selectedSummaryId={selectedSummary?.id}
+                  onSelectSummary={setSelectedSummary}
+                  onDeleteSummary={onDeleteSummary}
+                  onRequestListDelete={setDeleteConfirmation}
+                  onHoverDateChange={setHoveredDateKey}
                 />
               )
             })}
-          </div>
-        ) : (
-          <HistoryListTable
-            summaries={paginatedSummaries}
-            userTargets={userTargets}
-            onSelect={setSelectedSummary}
-            onHoverDateChange={setHoveredDateKey}
-            onRequestDelete={setDeleteConfirmation}
-          />
-        )}
-
-        {!isLoading && filteredSummaries.length > PAGE_SIZE && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/[0.08] bg-[#f4f4f5] px-3 py-2 font-mono text-xs text-muted-foreground dark:border-white/[0.09] dark:bg-[#2e3039]">
-            <span className="tabular-nums">
-              Showing {startIndex + 1}–{endIndex} of {filteredSummaries.length} days
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={currentPage <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="h-7 gap-1 border border-black/10 bg-white px-2.5 text-xs hover:bg-black/5 dark:border-white/10 dark:bg-[#19191f] dark:hover:bg-[#343742]">
-                <ChevronLeft className="h-3.5 w-3.5" />
-                Prev
-              </Button>
-              <span className="min-w-[78px] text-center text-[11px] tabular-nums text-foreground">
-                Page {currentPage} / {totalPages}
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={currentPage >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="h-7 gap-1 border border-black/10 bg-white px-2.5 text-xs hover:bg-black/5 dark:border-white/10 dark:bg-[#19191f] dark:hover:bg-[#343742]">
-                Next
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Button>
-            </div>
           </div>
         )}
 

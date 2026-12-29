@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowUpDown, Check, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowUpDown, Check, ChevronDown, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -123,9 +123,7 @@ export default function FoodList({
   const [sortBy, setSortBy] = useState<SortOption>('default')
   const [mealSortBy, setMealSortBy] = useState<MealSortOption>('recent')
   const [isCreatingMealOpen, setIsCreatingMealOpen] = useState(false)
-  const [page, setPage] = useState(1)
-
-  const pageSize = isListView ? 8 : 12
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
 
   const missingDefaultFoods = useMemo(() => {
     const existingFoodNames = new Set(foods.map((f) => f.name))
@@ -141,18 +139,6 @@ export default function FoodList({
     return sortFoods(query ? foods.filter((food) => food.name.toLowerCase().includes(query)) : foods, sortBy)
   }, [foods, searchTerm, sortBy])
 
-  const totalPages = Math.max(1, Math.ceil(filteredAndSortedFoods.length / pageSize))
-  const currentPage = Math.min(page, totalPages)
-
-  const paginatedFoods = useMemo(() => {
-    const start = (currentPage - 1) * pageSize
-    return filteredAndSortedFoods.slice(start, start + pageSize)
-  }, [filteredAndSortedFoods, currentPage, pageSize])
-
-  useEffect(() => {
-    setPage(1)
-  }, [searchTerm, sortBy, isListView])
-
   const handleAddFoodAndJump = async (newFood: Omit<Food, 'id' | 'user_id'>) => {
     const created = await onAddFood(newFood)
     const createdKey = getFoodKey(created)
@@ -161,10 +147,18 @@ export default function FoodList({
       next.add(createdKey)
       return next
     })
-    // Jump to the page containing the newly added food when not filtered
+    // Scroll to the newly appended food after React paints it when unfiltered and on default order
     if (!searchTerm.trim() && sortBy === 'default') {
-      const nextCount = foods.length + 1
-      setPage(Math.max(1, Math.ceil(nextCount / pageSize)))
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const container = scrollContainerRef.current
+          const scrollTarget =
+            (isListView
+              ? container?.querySelector<HTMLElement>('[data-food-list-scroll]')
+              : container) ?? null
+          scrollTarget?.scrollTo?.({ top: scrollTarget.scrollHeight, behavior: 'smooth' })
+        })
+      })
     }
     return created
   }
@@ -266,85 +260,44 @@ export default function FoodList({
             {Array.from({ length: 9 }).map((_, index) => <FoodCardSkeleton key={index} />)}
           </div>
         ) : filteredAndSortedFoods.length > 0 ? (
-          <div className="flex flex-col">
-            <div
-              className={cn(
-                'scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:h-[calc(100vh-19.5rem)] md:min-h-[420px]',
-                isListView
-                  ? 'overflow-hidden'
-                  : 'grid grid-cols-1 content-start gap-3.5 pb-1 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
-              )}>
-              {isListView ? (
-                <FoodAsListTable
-                  foods={paginatedFoods}
-                  foodCounts={foodCounts}
-                  onAdd={onAdd}
-                  onRemove={onRemove}
-                  onDeleteFood={onDeleteFood}
-                  onOpenDetail={onOpenFoodDetail}
-                  activeSortMetric={activeSortMetric}
-                  sortBy={sortBy}
-                  onSortChange={setSortBy}
-                />
-              ) : (
-                paginatedFoods.map((food) => {
-                  const key = getFoodKey(food)
-                  return (
-                    <FoodCard
-                      key={food.id ?? food.name}
-                      food={food}
-                      count={foodCounts[key] || 0}
-                      onAdd={() => onAdd(food)}
-                      onRemove={() => onRemove(food)}
-                      onRemoveFoodCard={() => onDeleteFood(food)}
-                      onOpenDetail={onOpenFoodDetail ? () => onOpenFoodDetail(food) : undefined}
-                      activeSortMetric={activeSortMetric}
-                      isNew={recentlyAddedKeys.has(key)}
-                      onDismissNew={() => dismissNewBadge(key)}
-                    />
-                  )
-                })
-              )}
-            </div>
-
-            {totalPages > 1 && (
-              <nav
-                aria-label="Foods pagination"
-                className="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5 text-xs tabular-nums dark:border-white/[0.09]">
-                <span className="font-mono text-muted-foreground">
-                  {(currentPage - 1) * pageSize + 1}–
-                  {Math.min(currentPage * pageSize, filteredAndSortedFoods.length)} of{' '}
-                  {filteredAndSortedFoods.length}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    aria-label="Previous page"
-                    className="h-8 gap-1 rounded-lg bg-[#f4f4f5] px-2.5 text-xs font-medium text-foreground hover:bg-[#eaeaee] disabled:opacity-40 dark:bg-[#2e3039] dark:hover:bg-[#363944]">
-                    <ChevronLeft className="h-3.5 w-3.5" />
-                    Prev
-                  </Button>
-                  <span className="px-2 font-mono text-muted-foreground">
-                    {currentPage} / {totalPages}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    aria-label="Next page"
-                    className="h-8 gap-1 rounded-lg bg-[#f4f4f5] px-2.5 text-xs font-medium text-foreground hover:bg-[#eaeaee] disabled:opacity-40 dark:bg-[#2e3039] dark:hover:bg-[#363944]">
-                    Next
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </nav>
+          <div
+            ref={scrollContainerRef}
+            className={cn(
+              'scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:h-[calc(100vh-15.25rem)] md:min-h-[420px]',
+              isListView
+                ? 'overflow-hidden'
+                : 'grid grid-cols-1 content-start gap-3.5 pb-1 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
+            )}>
+            {isListView ? (
+              <FoodAsListTable
+                foods={filteredAndSortedFoods}
+                foodCounts={foodCounts}
+                onAdd={onAdd}
+                onRemove={onRemove}
+                onDeleteFood={onDeleteFood}
+                onOpenDetail={onOpenFoodDetail}
+                activeSortMetric={activeSortMetric}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+              />
+            ) : (
+              filteredAndSortedFoods.map((food) => {
+                const key = getFoodKey(food)
+                return (
+                  <FoodCard
+                    key={food.id ?? food.name}
+                    food={food}
+                    count={foodCounts[key] || 0}
+                    onAdd={() => onAdd(food)}
+                    onRemove={() => onRemove(food)}
+                    onRemoveFoodCard={() => onDeleteFood(food)}
+                    onOpenDetail={onOpenFoodDetail ? () => onOpenFoodDetail(food) : undefined}
+                    activeSortMetric={activeSortMetric}
+                    isNew={recentlyAddedKeys.has(key)}
+                    onDismissNew={() => dismissNewBadge(key)}
+                  />
+                )
+              })
             )}
           </div>
         ) : (
