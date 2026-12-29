@@ -91,13 +91,13 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
       'aria-pressed',
       'true'
     )
-    await expect(page.getByText('Within ±15%')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Calories Trend' })).toBeVisible()
 
     await metricGroup.getByRole('button', { name: 'Carbs' }).click()
     await expect(metricGroup.getByRole('button', { name: 'Carbs' })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
-    await expect(page.getByText('On or above')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Carbs Trend' })).toBeVisible()
   })
 })
