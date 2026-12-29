@@ -100,15 +100,17 @@ export default function FoodAsListTable({
     <>
       <div className="flex h-full flex-col rounded-xl border border-black/5 bg-[#f4f4f5] p-2 dark:border-transparent dark:bg-[#2e3039]">
         <div className="flex-1 overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
-          <div className="h-full overflow-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
-            <table className="w-full min-w-[600px] table-fixed caption-bottom text-sm">
+          <div
+            data-food-list-scroll
+            className="h-full overflow-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
+            <table className="w-full min-w-[660px] table-fixed caption-bottom text-sm">
               <colgroup>
-                <col className="w-[26%]" />
-                <col className="w-[15%]" />
-                <col className="w-[12%]" />
-                <col className="w-[11%]" />
-                <col className="w-[11%]" />
-                <col className="w-[168px]" />
+                <col className="w-[24%]" />
+                <col />
+                <col className="w-[96px]" />
+                <col className="w-[84px]" />
+                <col className="w-[82px]" />
+                <col className="w-[156px]" />
               </colgroup>
               <thead className="sticky top-0 z-10 bg-[#f4f4f5] text-xs dark:bg-[#2e3039]">
                 <tr>
@@ -118,7 +120,7 @@ export default function FoodAsListTable({
                       <th
                         key={col.label}
                         aria-sort={col.key ? getAriaSort(col.key) : undefined}
-                        className={cn(col.pad, 'pb-2 pt-1 text-left text-xs font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                        className={cn(col.pad, 'whitespace-nowrap pb-2 pt-1 text-left text-xs font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
                         {col.key && onSortChange ? (
                           <button
                             type="button"
@@ -182,13 +184,13 @@ export default function FoodAsListTable({
                         </TableCell>
                       ))}
                       <TableCell className="whitespace-nowrap px-2.5 py-3 text-right align-middle">
-                        <div className="inline-flex items-center justify-end gap-1">
+                        <div className="inline-flex items-center justify-end gap-0.5">
                           {onOpenDetail && (
                             <button
                               type="button"
                               aria-label={`Edit or adjust portion for ${food.name}`}
                               onClick={() => onOpenDetail(food)}
-                              className="rounded-md p-1.5 text-muted-foreground opacity-100 transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                              className="rounded-md p-1 text-muted-foreground opacity-100 transition-opacity hover:text-foreground focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                               <SlidersHorizontal className="h-3.5 w-3.5" />
                             </button>
                           )}
@@ -196,7 +198,7 @@ export default function FoodAsListTable({
                             type="button"
                             aria-label={`Delete ${food.name}`}
                             onClick={() => setFoodToDelete(food)}
-                            className="rounded-md p-1.5 text-muted-foreground opacity-100 transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+                            className="rounded-md p-1 text-muted-foreground opacity-100 transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                           {isSelected ? (
