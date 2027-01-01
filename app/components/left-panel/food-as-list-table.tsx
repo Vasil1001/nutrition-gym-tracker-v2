@@ -103,14 +103,14 @@ export default function FoodAsListTable({
           <div
             data-food-list-scroll
             className="h-full overflow-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
-            <table className="w-full min-w-[540px] table-fixed caption-bottom text-sm">
+            <table className="w-full min-w-[560px] table-fixed caption-bottom text-sm lg:min-w-0">
               <colgroup>
-                <col className="w-[26%]" />
+                <col className="w-[24%] xl:w-[25%]" />
                 <col />
-                <col className="w-[82px]" />
-                <col className="w-[70px]" />
-                <col className="w-[68px]" />
-                <col className="w-[144px]" />
+                <col className="w-[92px] xl:w-[106px]" />
+                <col className="w-[84px] xl:w-[96px]" />
+                <col className="w-[80px] xl:w-[92px]" />
+                <col className="w-[148px] xl:w-[160px]" />
               </colgroup>
               <thead className="sticky top-0 z-10 bg-white text-xs shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:bg-[#19191f] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
                 <tr>
@@ -183,7 +183,7 @@ export default function FoodAsListTable({
                           </span>
                         </TableCell>
                       ))}
-                      <TableCell className="whitespace-nowrap px-2.5 py-3 text-right align-middle">
+                      <TableCell className="whitespace-nowrap px-2 py-3 text-right align-middle">
                         <div className="inline-flex items-center justify-end gap-0.5">
                           {onOpenDetail && (
                             <button
@@ -202,7 +202,7 @@ export default function FoodAsListTable({
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                           {isSelected ? (
-                            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white p-0.5 dark:bg-[#19191f]">
+                            <div className="ml-0.5 inline-flex items-center gap-0.5 rounded-lg bg-white p-0.5 dark:bg-[#19191f]">
                               <button
                                 type="button"
                                 aria-label={`Remove one ${food.name}`}
@@ -210,7 +210,7 @@ export default function FoodAsListTable({
                                 className="flex h-6 w-6 items-center justify-center rounded-md border border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-red-500 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-red-400">
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="min-w-[22px] px-0.5 text-center text-xs font-semibold tabular-nums">
+                              <span className="min-w-[20px] px-0.5 text-center text-xs font-semibold tabular-nums">
                                 {formatPortionCount(count)}
                               </span>
                               <button
@@ -226,7 +226,7 @@ export default function FoodAsListTable({
                               type="button"
                               aria-label={`Add ${food.name}`}
                               onClick={() => onAdd(food)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-black/5 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/10 dark:bg-[#2e3039] dark:hover:bg-[#383b46]">
+                              className="ml-0.5 inline-flex items-center gap-1 rounded-lg bg-black/5 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/10 dark:bg-[#2e3039] dark:hover:bg-[#383b46]">
                               <Plus className="h-3 w-3" />
                               Add
                             </button>
