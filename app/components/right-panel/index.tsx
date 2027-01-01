@@ -22,6 +22,8 @@ interface RightPanelProps {
   onOpenFoodDetail?: (food: Food) => void
   onSaveMeal?: (name: string) => Promise<void>
   onSaveDay: () => void
+  saveDate?: string
+  onSaveDateChange?: (nextDateKey: string) => void
   isSaving?: boolean
 }
 
@@ -35,6 +37,8 @@ export default function RightPanel({
   onOpenFoodDetail,
   onSaveMeal,
   onSaveDay,
+  saveDate,
+  onSaveDateChange,
   isSaving = false
 }: RightPanelProps) {
   const { session } = useAuth()
@@ -80,11 +84,14 @@ export default function RightPanel({
         <SelectedFoodList
           selectedFoods={selectedFoods}
           foodCounts={foodCounts}
+          summaries={summaries}
           onAdd={onAdd}
           onRemove={onRemove}
           onOpenFoodDetail={onOpenFoodDetail}
           onSaveMeal={onSaveMeal}
           onSaveDay={onSaveDay}
+          saveDate={saveDate}
+          onSaveDateChange={onSaveDateChange}
           isSaving={isSaving}
           totals={totals}
           renderTopSlot={(openExpandModal) => (

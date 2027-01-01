@@ -292,6 +292,29 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(within(rows[1]).getByText('152g')).toBeInTheDocument()
   })
 
+  it('FoodHistoryCards opens SummaryModal with Log day again action', async () => {
+    const user = userEvent.setup()
+    const onLogDayAgain = vi.fn().mockReturnValue(true)
+
+    render(
+      <FoodHistoryCards
+        summaries={sampleSummaries}
+        onDeleteSummary={vi.fn()}
+        onLogDayAgain={onLogDayAgain}
+        isLoading={false}
+      />
+    )
+
+    // Open the first summary card
+    await user.click(screen.getByText('160g'))
+    const dialog = await screen.findByRole('dialog')
+    const logAgainBtn = within(dialog).getByRole('button', { name: 'Log day again' })
+    await user.click(logAgainBtn)
+
+    expect(onLogDayAgain).toHaveBeenCalledTimes(1)
+    expect(onLogDayAgain).toHaveBeenCalledWith(sampleSummaries[0])
+  })
+
   it('renders AdherenceHeatmapCard, WeeklyComparisonCard, and TopFoodsBreakdownCard interactively', async () => {
     const user = userEvent.setup()
 

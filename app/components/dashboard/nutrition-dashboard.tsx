@@ -16,6 +16,7 @@ import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { buildMealFromSelection, resolveMealToFoodEntries } from '@/lib/meal-utils'
+import { getTodayDateInputValue } from '@/lib/food-summary-utils'
 import { getFoodKey } from '@/lib/portion-utils'
 import { Food, SavedMeal } from '@/lib/types'
 import RightPanelSkeleton from '@/app/components/right-panel/right-panel-skeleton'
@@ -40,6 +41,7 @@ export function NutritionDashboard() {
 
   const [detailFoodKey, setDetailFoodKey] = useState<string | null>(null)
   const [flightPayload, setFlightPayload] = useState<SaveFlightPayload | null>(null)
+  const [saveDate, setSaveDate] = useState<string>(() => getTodayDateInputValue())
 
   useEffect(() => {
     void useFoodSelectionStore.persist.rehydrate()
@@ -98,14 +100,20 @@ export function NutritionDashboard() {
   const handleDeleteFood = useCallback(
     (food: Food) => {
       const key = getFoodKey(food)
+      const previousCount = useFoodSelectionStore.getState().foodCounts[key] || 0
       deleteFood(food, {
         onSuccess: () => {
           removeFoodEntry(key)
           setDetailFoodKey((prev) => (prev === key ? null : prev))
+        },
+        onUndo: () => {
+          if (previousCount > 0) {
+            setFoodCountInSelection(key, previousCount)
+          }
         }
       })
     },
-    [removeFoodEntry, deleteFood]
+    [removeFoodEntry, setFoodCountInSelection, deleteFood]
   )
 
   const handleSaveMeal = useCallback(
@@ -211,8 +219,10 @@ export function NutritionDashboard() {
       }
     }
 
-    saveFoodSummary(foodsArray, activeFoodCounts)
-  }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals])
+    saveFoodSummary(foodsArray, activeFoodCounts, saveDate, {
+      onSaved: () => setSaveDate(getTodayDateInputValue())
+    })
+  }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals, saveDate])
 
   return (
     <div className="pb-4 pt-0">
@@ -256,6 +266,8 @@ export function NutritionDashboard() {
           onOpenFoodDetail={handleOpenFoodDetail}
           onSaveMeal={handleSaveMeal}
           onSaveDay={handleSaveDay}
+          saveDate={saveDate}
+          onSaveDateChange={setSaveDate}
           isSaving={isSavingSummary}
         />
       </div>

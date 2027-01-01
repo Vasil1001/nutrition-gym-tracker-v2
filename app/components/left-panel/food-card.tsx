@@ -213,7 +213,7 @@ export default function FoodCard({
           <DialogHeader>
             <DialogTitle>Delete Food Card</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete {food.name}? This action cannot be undone.
+              Are you sure you want to delete {food.name}? You can undo this right after deleting.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

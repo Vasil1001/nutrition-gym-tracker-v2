@@ -204,7 +204,7 @@ export default function FoodSummaryCard({
             <DialogTitle>Delete Food Summary</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete this food summary from{' '}
-              {format(parseSummaryDate(summary.date), 'MMMM dd, yyyy')}? This action cannot be undone.
+              {format(parseSummaryDate(summary.date), 'MMMM dd, yyyy')}? You can undo this right after deleting.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

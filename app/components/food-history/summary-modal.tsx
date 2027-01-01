@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic'
 import { format } from 'date-fns'
+import { RotateCcw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { FoodSummary } from '@/lib/types'
 import { parseSummaryDate } from '@/lib/food-summary-utils'
@@ -25,13 +27,17 @@ interface SummaryModalProps {
   setSelectedSummary: (summary: FoodSummary | null) => void
   summaries: FoodSummary[]
   onDeleteSummary: (summaryId: string) => void
+  onLogDayAgain?: (summary: FoodSummary) => void
+  isLoadingFoods?: boolean
 }
 
 export default function SummaryModal({
   selectedSummary,
   userTargets,
   setSelectedSummary,
-  summaries
+  summaries,
+  onLogDayAgain,
+  isLoadingFoods = false
 }: SummaryModalProps) {
   const proteinPct =
     selectedSummary && userTargets.protein > 0
@@ -157,6 +163,25 @@ export default function SummaryModal({
                   </div>
                 </div>
               </div>
+
+              {onLogDayAgain && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/10 bg-white px-4 py-3 dark:border-white/[0.08] dark:bg-[#19191f]">
+                  <p className="text-xs text-muted-foreground">
+                    Load {selectedSummary.foods.length}{' '}
+                    {selectedSummary.foods.length === 1 ? 'food' : 'foods'} back into Today&apos;s
+                    log
+                  </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isLoadingFoods || selectedSummary.foods.length === 0}
+                    onClick={() => onLogDayAgain(selectedSummary)}
+                    className="h-9 gap-1.5 rounded-lg px-3.5 text-xs font-semibold shadow-none">
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Log day again
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>

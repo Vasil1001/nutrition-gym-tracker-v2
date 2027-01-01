@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
+import { addDays, format, subDays } from 'date-fns'
 import type { Food, FoodSummary } from '@/lib/types'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
 import { createQueryWrapper, makeMockSession } from './helpers/query-wrapper'
 
-const { fromMock, toastSuccessMock, toastErrorMock } = vi.hoisted(() => ({
+const { fromMock, toastSuccessMock, toastErrorMock, toastDismissMock } = vi.hoisted(() => ({
   fromMock: vi.fn(),
   toastSuccessMock: vi.fn(),
-  toastErrorMock: vi.fn()
+  toastErrorMock: vi.fn(),
+  toastDismissMock: vi.fn()
 }))
 
 vi.mock('@/lib/supabaseClient', () => ({
@@ -19,7 +21,8 @@ vi.mock('@/lib/supabaseClient', () => ({
 vi.mock('react-hot-toast', () => {
   const toastFn = Object.assign(vi.fn(), {
     success: toastSuccessMock,
-    error: toastErrorMock
+    error: toastErrorMock,
+    dismiss: toastDismissMock
   })
   return { toast: toastFn, default: toastFn }
 })
@@ -372,5 +375,171 @@ describe('useFoodSummaries', () => {
     expect(result.current.summaries[0].foods).toHaveLength(2)
     expect(updateMock).toHaveBeenCalledTimes(1)
     expect(deleteMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves and merges past-day summaries via targetDate, clamps future dates, and keeps newest-first order', async () => {
+    const userId = 'user-past-date-save'
+    localStorage.setItem(`summaries_seeded_${userId}`, 'true')
+
+    const today = new Date()
+    const twoDaysAgoKey = format(subDays(today, 2), 'yyyy-MM-dd')
+    const twoDaysAgoLabel = format(subDays(today, 2), 'MMM d')
+    const tomorrowKey = format(addDays(today, 1), 'yyyy-MM-dd')
+
+    const existingToday: FoodSummary = {
+      id: 'today-row',
+      user_id: userId,
+      date: today.toISOString(),
+      totalProtein: 31,
+      totalCalories: 165,
+      totalCarbs: 0,
+      foods: [{ food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 }]
+    }
+
+    let dbRows: FoodSummary[] = [existingToday]
+    const insertMock = vi.fn(async (row: FoodSummary) => {
+      dbRows = [...dbRows, row]
+      return { error: null }
+    })
+    const updateSingleMock = vi.fn().mockResolvedValue({ data: { id: 'updated' }, error: null })
+    const updateMock = vi.fn((patch: Partial<FoodSummary>) => ({
+      eq: vi.fn((_col: string, id: string) => {
+        dbRows = dbRows.map((row) => (row.id === id ? { ...row, ...patch } : row))
+        return {
+          eq: vi.fn().mockReturnValue({
+            select: vi.fn().mockReturnValue({ single: updateSingleMock })
+          })
+        }
+      })
+    }))
+
+    fromMock.mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockImplementation(async () => ({ data: dbRows, error: null }))
+        })
+      }),
+      insert: insertMock,
+      update: updateMock
+    }))
+
+    const { Wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
+      wrapper: Wrapper
+    })
+
+    await waitFor(() => expect(result.current.summaries).toHaveLength(1))
+
+    // 1. Insert new summary for 2 days ago
+    const onSaved = vi.fn()
+    act(() => {
+      result.current.saveFoodSummary(sampleFoods, { '1': 1 }, twoDaysAgoKey, { onSaved })
+    })
+
+    await waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith(
+        `Saved food summary for ${twoDaysAgoLabel}.`
+      )
+    })
+    expect(onSaved).toHaveBeenCalledTimes(1)
+    expect(insertMock).toHaveBeenCalledTimes(1)
+    // Sorted newest-first: today first, 2 days ago second
+    expect(result.current.summaries).toHaveLength(2)
+    expect(result.current.summaries[0].id).toBe('today-row')
+
+    // 2. Save again to the same past date -> merges via update instead of inserting a duplicate
+    toastSuccessMock.mockClear()
+    act(() => {
+      result.current.saveFoodSummary(sampleFoods, { '3': 1 }, twoDaysAgoKey)
+    })
+
+    await waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith(
+        `Added to ${twoDaysAgoLabel} food summary.`
+      )
+    })
+    expect(insertMock).toHaveBeenCalledTimes(1)
+    expect(updateMock).toHaveBeenCalledTimes(1)
+    expect(result.current.summaries).toHaveLength(2)
+    expect(result.current.summaries[1].totalCalories).toBe(254)
+
+    // 3. Passing a future date clamps to Today and merges into existingToday
+    toastSuccessMock.mockClear()
+    act(() => {
+      result.current.saveFoodSummary(sampleFoods, { '3': 1 }, tomorrowKey)
+    })
+
+    await waitFor(() => {
+      expect(toastSuccessMock).toHaveBeenCalledWith("Added to today's food summary.")
+    })
+    expect(result.current.summaries).toHaveLength(2)
+    expect(result.current.summaries[0].totalCalories).toBe(254)
+  })
+
+  it('shows Undo toast when deleting a summary and restores it cleanly when Undo is clicked', async () => {
+    const userId = 'user-undo-summary'
+    localStorage.setItem(`summaries_seeded_${userId}`, 'true')
+
+    const existingPast: FoodSummary = {
+      id: 'past-undo-1',
+      user_id: userId,
+      date: '2026-12-10T12:00:00.000Z',
+      totalProtein: 31,
+      totalCalories: 165,
+      totalCarbs: 0,
+      foods: [{ food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 }]
+    }
+
+    let dbRows: FoodSummary[] = [existingPast]
+    const insertMock = vi.fn(async (row: FoodSummary) => {
+      dbRows = [row, ...dbRows]
+      return { error: null }
+    })
+
+    fromMock.mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockImplementation(async () => ({ data: dbRows, error: null }))
+        })
+      }),
+      delete: vi.fn().mockReturnValue({
+        eq: vi.fn((_col: string, id: string) => ({
+          eq: vi.fn(async () => {
+            dbRows = dbRows.filter((row) => row.id !== id)
+            return { error: null }
+          })
+        }))
+      }),
+      insert: insertMock
+    }))
+
+    const { Wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useFoodSummaries(makeMockSession(userId)), {
+      wrapper: Wrapper
+    })
+
+    await waitFor(() => expect(result.current.summaries).toHaveLength(1))
+
+    act(() => {
+      result.current.deleteFoodSummary('past-undo-1')
+    })
+
+    await waitFor(() => {
+      expect(result.current.summaries).toEqual([])
+      expect(toastSuccessMock).toHaveBeenCalledTimes(1)
+    })
+
+    const toastRenderer = toastSuccessMock.mock.calls[0][0]
+    expect(typeof toastRenderer).toBe('function')
+    const { getByRole } = render(toastRenderer({ id: 't-summary' }))
+    fireEvent.click(getByRole('button', { name: 'Undo' }))
+
+    await waitFor(() => {
+      expect(result.current.summaries).toHaveLength(1)
+      expect(result.current.summaries[0].id).toBe('past-undo-1')
+      expect(toastSuccessMock).toHaveBeenCalledWith('Food summary restored')
+    })
+    expect(toastDismissMock).toHaveBeenCalledWith('t-summary')
+    expect(insertMock).toHaveBeenCalledWith(expect.objectContaining({ id: 'past-undo-1' }))
   })
 })

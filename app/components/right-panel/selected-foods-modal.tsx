@@ -10,9 +10,11 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog'
+import { getTodayDateInputValue, resolveSummaryTargetDate } from '@/lib/food-summary-utils'
 import { formatHumanPortion, formatPortionCount } from '@/lib/portion-utils'
-import type { Food } from '@/lib/types'
+import type { Food, FoodSummary } from '@/lib/types'
 import { PixelSaveIcon } from '@/app/components/pixel-icons'
+import { SaveDayDatePicker } from './save-day-date-picker'
 import { SaveMealModal } from './save-meal-modal'
 
 interface SelectedFoodsModalProps {
@@ -24,11 +26,14 @@ interface SelectedFoodsModalProps {
     calories: number
     carbs: number
   }
+  summaries?: FoodSummary[]
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
   onOpenFoodDetail?: (food: Food) => void
   onSaveMeal?: (name: string) => Promise<void>
   onSaveDay: () => void
+  saveDate?: string
+  onSaveDateChange?: (nextDateKey: string) => void
   isSaving?: boolean
 }
 
@@ -41,13 +46,18 @@ export function SelectedFoodsModal({
   onOpenChange,
   selectedEntries,
   totals,
+  summaries = [],
   onAdd,
   onRemove,
   onOpenFoodDetail,
   onSaveMeal,
   onSaveDay,
+  saveDate,
+  onSaveDateChange,
   isSaving = false
 }: SelectedFoodsModalProps) {
+  const effectiveSaveDate = saveDate ?? getTodayDateInputValue()
+  const resolvedSaveDate = resolveSummaryTargetDate(effectiveSaveDate)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[540px] sm:rounded-2xl">
@@ -144,13 +154,15 @@ export function SelectedFoodsModal({
 
         <DialogFooter className="gap-2 sm:gap-2">
           {selectedEntries.length > 0 && (
-            <div className={onSaveMeal ? 'grid w-full grid-cols-2 items-stretch gap-2' : 'w-full'}>
+            <div className="flex w-full items-stretch gap-1.5">
               {onSaveMeal && (
-                <SaveMealModal
-                  selectedEntries={selectedEntries}
-                  totals={totals}
-                  onSaveMeal={onSaveMeal}
-                />
+                <div className="min-w-0 flex-1">
+                  <SaveMealModal
+                    selectedEntries={selectedEntries}
+                    totals={totals}
+                    onSaveMeal={onSaveMeal}
+                  />
+                </div>
               )}
               <Button
                 type="button"
@@ -159,10 +171,22 @@ export function SelectedFoodsModal({
                   onOpenChange(false)
                 }}
                 disabled={isSaving}
-                className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+                className="h-10 min-w-0 flex-1 gap-2 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
                 <PixelSaveIcon width={15} height={15} />
-                {isSaving ? 'Saving...' : 'Save Day'}
+                {isSaving
+                  ? 'Saving...'
+                  : resolvedSaveDate.isToday
+                    ? 'Save Day'
+                    : `Save ${resolvedSaveDate.shortLabel}`}
               </Button>
+              {onSaveDateChange && (
+                <SaveDayDatePicker
+                  value={effectiveSaveDate}
+                  onChange={onSaveDateChange}
+                  summaries={summaries}
+                  disabled={isSaving}
+                />
+              )}
             </div>
           )}
         </DialogFooter>

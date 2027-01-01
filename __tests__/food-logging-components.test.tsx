@@ -1,5 +1,6 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { format, subDays } from 'date-fns'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { defaultFoods } from '@/lib/foods'
@@ -396,6 +397,98 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
     // Clicking the portion badge jumps to FoodDetailSheet
     await user.click(within(dialog).getByRole('button', { name: /150g/i }))
     expect(onOpenFoodDetail).toHaveBeenCalledWith(sampleFoods[0])
+  })
+
+  it('FoodList focuses search on / shortcut, clears and blurs on Escape, and ignores / inside open dialogs', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <FoodList
+        foods={sampleFoods}
+        foodCounts={{}}
+        onAdd={vi.fn()}
+        onRemove={vi.fn()}
+        onAddFood={vi.fn()}
+        onAddDefaultFoods={vi.fn()}
+        onDeleteFood={vi.fn()}
+        isLoading={false}
+      />
+    )
+
+    const searchInput = screen.getByPlaceholderText('Search for food...')
+    expect(searchInput).not.toHaveFocus()
+
+    await user.keyboard('/')
+    expect(searchInput).toHaveFocus()
+
+    await user.keyboard('rice')
+    expect(searchInput).toHaveValue('rice')
+    expect(screen.getByText('White Rice')).toBeInTheDocument()
+    expect(screen.queryByText('Broccoli')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(searchInput).toHaveValue('')
+    expect(searchInput).not.toHaveFocus()
+    expect(screen.getByText('Broccoli')).toBeInTheDocument()
+
+    // Open Delete dialog -> pressing / must not steal focus to search input
+    await user.click(screen.getByRole('button', { name: 'Delete Broccoli' }))
+    await screen.findByRole('dialog')
+    await user.keyboard('/')
+    expect(searchInput).not.toHaveFocus()
+  })
+
+  it('SelectedFoodList renders SaveDayDatePicker with max=today and updates Save Day button for past dates', async () => {
+    const user = userEvent.setup()
+    const todayKey = format(new Date(), 'yyyy-MM-dd')
+    const yesterday = subDays(new Date(), 1)
+    const yesterdayKey = format(yesterday, 'yyyy-MM-dd')
+    const yesterdayShort = format(yesterday, 'MMM d')
+
+    function Harness() {
+      const [saveDate, setSaveDate] = React.useState(todayKey)
+      return (
+        <SelectedFoodList
+          selectedFoods={sampleFoods}
+          foodCounts={{ '1': 1 }}
+          summaries={[
+            {
+              id: 'yest-1',
+              user_id: 'u1',
+              date: yesterday.toISOString(),
+              totalCalories: 200,
+              totalProtein: 20,
+              totalCarbs: 10,
+              foods: []
+            }
+          ]}
+          onAdd={vi.fn()}
+          onRemove={vi.fn()}
+          onSaveDay={vi.fn()}
+          saveDate={saveDate}
+          onSaveDateChange={setSaveDate}
+          totals={{ protein: 31, calories: 165, carbs: 0 }}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    expect(screen.getByRole('button', { name: 'Save Day' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Choose save date (Today)' }))
+    const dateInput = screen.getByLabelText('Pick save date')
+    expect(dateInput).toHaveAttribute('max', todayKey)
+
+    await user.click(screen.getByRole('button', { name: /Yesterday/i }))
+    expect(screen.getByRole('button', { name: `Save ${yesterdayShort}` })).toBeInTheDocument()
+    expect(screen.getByText(`Logging for ${yesterdayShort} · merges`)).toBeInTheDocument()
+
+    // Reset back to Today
+    await user.click(screen.getByRole('button', { name: 'Today' }))
+    expect(screen.getByRole('button', { name: 'Save Day' })).toBeInTheDocument()
+    expect(screen.queryByText(`Logging for ${yesterdayShort} · merges`)).not.toBeInTheDocument()
+    expect(yesterdayKey).not.toBe(todayKey)
   })
 })
 

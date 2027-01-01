@@ -1,5 +1,5 @@
 import crypto from 'node:crypto'
-import { format } from 'date-fns'
+import { format, subDays } from 'date-fns'
 import { expect, test, type Page } from '@playwright/test'
 
 async function registerFreshUser(page: Page) {
@@ -284,5 +284,112 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     const todayHeaderBox = await page.getByText(/^Today \(\d+\)$/).boundingBox()
     expect(todayHeaderBox).not.toBeNull()
     expect(todayHeaderBox!.height).toBeLessThanOrEqual(26)
+  })
+
+  test('supports / search shortcut, past-day Save Day date picker, Log day again, and Undo on deletes', async ({
+    page
+  }) => {
+    await registerFreshUser(page)
+
+    const searchInput = page.getByPlaceholder('Search for food...')
+    const totalsRow = page.locator('[data-selected-totals]')
+
+    // 1. `/` keyboard shortcut focuses Search; Escape clears and blurs; ignored inside open dialogs
+    await page.keyboard.press('/')
+    await expect(searchInput).toBeFocused()
+    await page.keyboard.type('Salmon')
+    await expect(page.getByRole('heading', { name: 'Salmon' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'White Rice' })).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(searchInput).toHaveValue('')
+    await expect(searchInput).not.toBeFocused()
+    await expect(page.getByRole('heading', { name: 'White Rice' })).toBeVisible()
+
+    // Ignored when a modal is open
+    await page.getByRole('button', { name: 'Add Food' }).click()
+    const addDialog = page.getByRole('dialog')
+    await expect(addDialog).toBeVisible()
+    await page.keyboard.press('/')
+    await expect(searchInput).not.toBeFocused()
+
+    // 2. Create a custom food, delete it, and restore it via the Undo toast
+    await addDialog.getByRole('tab', { name: 'Custom' }).click()
+    await addDialog.getByLabel('Food Name').fill('Skyr Undo')
+    await addDialog.getByLabel('Serving Size').fill('150g')
+    await addDialog.getByLabel(/Protein/i).fill('18')
+    await addDialog.getByLabel(/Calories/i).fill('95')
+    await addDialog.getByLabel(/Carbs/i).fill('6')
+    await addDialog.getByRole('button', { name: 'Add Food' }).click()
+    await expect(page.getByRole('heading', { name: 'Skyr Undo' })).toBeVisible()
+
+    await page.getByRole('heading', { name: 'Skyr Undo' }).hover()
+    await page.getByRole('button', { name: 'Delete Skyr Undo' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByRole('heading', { name: 'Skyr Undo' })).toBeHidden()
+    await page.getByRole('button', { name: 'Undo' }).last().click()
+    await expect(page.getByRole('heading', { name: 'Skyr Undo' })).toBeVisible()
+
+    // 3. Create a saved meal, delete it, and restore it via the Undo toast
+    await page.getByRole('heading', { name: 'Chicken Breast' }).click()
+    await page.getByRole('button', { name: 'Save Meal' }).click()
+    const mealDialog = page.getByRole('dialog')
+    await mealDialog.getByLabel('Meal Name').fill('Undo Bowl')
+    await mealDialog.getByRole('button', { name: 'Save Meal' }).click()
+    await expect(mealDialog).toBeHidden()
+
+    await page.getByRole('tab', { name: /Meals \(1\)/i }).click()
+    await expect(page.getByRole('heading', { name: 'Undo Bowl' })).toBeVisible()
+    await page.getByRole('button', { name: 'Delete Undo Bowl' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByRole('heading', { name: 'Undo Bowl' })).toBeHidden()
+    await page.getByRole('button', { name: 'Undo' }).last().click()
+    await expect(page.getByRole('heading', { name: 'Undo Bowl' })).toBeVisible()
+
+    // 4. Date picker on Save Day: log Chicken Breast for Yesterday, then merge Banana into Yesterday
+    await page.getByRole('tab', { name: /Foods \(/i }).click()
+    const yesterday = subDays(new Date(), 1)
+    const yesterdayShort = format(yesterday, 'MMM d')
+    const yesterdayCardLabel = format(yesterday, 'MMM dd, yyyy')
+
+    await page.getByRole('button', { name: 'Choose save date (Today)' }).click()
+    await page.getByRole('button', { name: /Yesterday/i }).click()
+    await expect(page.getByRole('button', { name: `Save ${yesterdayShort}` })).toBeVisible()
+    await page.getByRole('button', { name: `Save ${yesterdayShort}` }).click()
+    await expect(page.getByText('No foods selected')).toBeVisible()
+
+    await page.getByRole('heading', { name: 'Banana' }).click()
+    await page.getByRole('button', { name: 'Choose save date (Today)' }).click()
+    await page.getByRole('button', { name: /Yesterday/i }).click()
+    await expect(page.getByText(`Logging for ${yesterdayShort} · merges`)).toBeVisible()
+    await page.getByRole('button', { name: `Save ${yesterdayShort}` }).click()
+    await expect(page.getByText('No foods selected')).toBeVisible()
+
+    // 5. Open Yesterday in /history -> verify merged foods -> click "Log day again" -> routes to / with foods loaded
+    const primaryNav = page.getByRole('navigation', { name: 'Primary navigation' })
+    await primaryNav.getByRole('link', { name: 'History' }).click()
+    await expect(page).toHaveURL(/\/history$/)
+
+    await expect(page.getByText(yesterdayCardLabel)).toHaveCount(1)
+    await page.getByText(yesterdayCardLabel).first().click()
+
+    const summaryDialog = page.getByRole('dialog')
+    await expect(summaryDialog.getByText('Chicken Breast')).toBeVisible()
+    await expect(summaryDialog.getByText('Banana')).toBeVisible()
+    await summaryDialog.getByRole('button', { name: 'Log day again' }).click()
+
+    await expect(page).toHaveURL(/\/$/)
+    await expect(totalsRow).toContainText('254 cal')
+
+    // 6. Delete Yesterday's summary on /history and restore it via Undo toast
+    await primaryNav.getByRole('link', { name: 'History' }).click()
+    await expect(page).toHaveURL(/\/history$/)
+    await expect(page.getByText(yesterdayCardLabel)).toHaveCount(1)
+
+    await page.getByRole('button', { name: 'Delete' }).first().click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByText(yesterdayCardLabel)).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Undo' }).last().click()
+    await expect(page.getByText(yesterdayCardLabel)).toHaveCount(1)
   })
 })

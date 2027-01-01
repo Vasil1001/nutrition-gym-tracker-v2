@@ -247,7 +247,7 @@ export default function FoodAsListTable({
           <DialogHeader>
             <DialogTitle>Delete Food</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete {foodToDelete?.name}? This action cannot be undone.
+              Are you sure you want to delete {foodToDelete?.name}? You can undo this right after deleting.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

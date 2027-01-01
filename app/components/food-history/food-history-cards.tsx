@@ -31,12 +31,16 @@ type HistoryView = 'cards' | 'list'
 interface FoodHistoryCardsProps {
   summaries: FoodSummary[]
   onDeleteSummary: (summaryId: string) => void
+  onLogDayAgain?: (summary: FoodSummary) => boolean | void
+  isLoadingFoods?: boolean
   isLoading?: boolean
 }
 
 export default function FoodHistoryCards({
   summaries,
   onDeleteSummary,
+  onLogDayAgain,
+  isLoadingFoods = false,
   isLoading = false
 }: FoodHistoryCardsProps) {
   const { session } = useAuth()
@@ -306,7 +310,7 @@ export default function FoodHistoryCards({
             <DialogHeader>
               <DialogTitle>Delete Food Summary</DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete this food summary? This action cannot be undone.
+                Are you sure you want to delete this food summary? You can undo this right after deleting.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -326,6 +330,16 @@ export default function FoodHistoryCards({
           setSelectedSummary={setSelectedSummary}
           summaries={summaries}
           onDeleteSummary={onDeleteSummary}
+          onLogDayAgain={
+            onLogDayAgain
+              ? (summary) => {
+                  if (onLogDayAgain(summary) !== false) {
+                    setSelectedSummary(null)
+                  }
+                }
+              : undefined
+          }
+          isLoadingFoods={isLoadingFoods}
         />
       </div>
     </div>
