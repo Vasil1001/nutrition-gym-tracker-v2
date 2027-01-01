@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react'
 import {
   buildMealFromSelection,
   hydrateMealWithLiveFoods,
@@ -9,10 +9,11 @@ import {
 import type { Food, SavedMeal } from '@/lib/types'
 import { createQueryWrapper, makeMockSession } from './helpers/query-wrapper'
 
-const { fromMock, toastSuccessMock, toastErrorMock } = vi.hoisted(() => ({
+const { fromMock, toastSuccessMock, toastErrorMock, toastDismissMock } = vi.hoisted(() => ({
   fromMock: vi.fn(),
   toastSuccessMock: vi.fn(),
-  toastErrorMock: vi.fn()
+  toastErrorMock: vi.fn(),
+  toastDismissMock: vi.fn()
 }))
 
 vi.mock('@/lib/supabaseClient', () => ({
@@ -24,7 +25,8 @@ vi.mock('@/lib/supabaseClient', () => ({
 vi.mock('react-hot-toast', () => {
   const toastFn = Object.assign(vi.fn(), {
     success: toastSuccessMock,
-    error: toastErrorMock
+    error: toastErrorMock,
+    dismiss: toastDismissMock
   })
   return { toast: toastFn, default: toastFn }
 })
@@ -271,5 +273,75 @@ describe('meal-utils & useMeals', () => {
     })
     expect(toastErrorMock).toHaveBeenCalledWith('Failed to delete meal')
     await waitFor(() => expect(result.current.meals).toEqual([existingMeal]))
+  })
+
+  it('shows an Undo toast when deleting a meal and restores it cleanly on Undo', async () => {
+    const userId = 'user-undo-meal'
+    localStorage.setItem(`meals_seeded_${userId}`, 'true')
+
+    const existingMeal: SavedMeal = {
+      id: 'meal-undo-1',
+      user_id: userId,
+      name: 'Post-Workout Bowl',
+      items: [{ food_id: 1, name: 'Chicken Breast', count: 1, protein: 31, calories: 165, carbs: 0 }],
+      totalProtein: 31,
+      totalCalories: 165,
+      totalCarbs: 0
+    }
+
+    let dbRows: SavedMeal[] = [existingMeal]
+    const insertMock = vi.fn((row: SavedMeal) => {
+      dbRows = [row, ...dbRows]
+      return {
+        select: vi.fn().mockReturnValue({
+          single: vi.fn().mockResolvedValue({ data: row, error: null })
+        })
+      }
+    })
+
+    fromMock.mockImplementation(() => ({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockImplementation(async () => ({ data: dbRows, error: null }))
+        })
+      }),
+      delete: vi.fn().mockReturnValue({
+        eq: vi.fn((_col: string, id: string) => ({
+          eq: vi.fn(async () => {
+            dbRows = dbRows.filter((m) => m.id !== id)
+            return { error: null }
+          })
+        }))
+      }),
+      insert: insertMock
+    }))
+
+    const { Wrapper } = createQueryWrapper()
+    const { result } = renderHook(() => useMeals(makeMockSession(userId), sampleFoods), {
+      wrapper: Wrapper
+    })
+
+    await waitFor(() => expect(result.current.meals).toEqual([existingMeal]))
+
+    act(() => {
+      result.current.deleteMeal('meal-undo-1')
+    })
+
+    await waitFor(() => {
+      expect(result.current.meals).toEqual([])
+      expect(toastSuccessMock).toHaveBeenCalledTimes(1)
+    })
+
+    const toastRenderer = toastSuccessMock.mock.calls[0][0]
+    expect(typeof toastRenderer).toBe('function')
+    const { getByRole } = render(toastRenderer({ id: 't-meal' }))
+    fireEvent.click(getByRole('button', { name: 'Undo' }))
+
+    await waitFor(() => {
+      expect(result.current.meals).toEqual([existingMeal])
+      expect(toastSuccessMock).toHaveBeenCalledWith('Restored "Post-Workout Bowl"')
+    })
+    expect(toastDismissMock).toHaveBeenCalledWith('t-meal')
+    expect(insertMock).toHaveBeenCalledWith(expect.objectContaining({ id: 'meal-undo-1' }))
   })
 })

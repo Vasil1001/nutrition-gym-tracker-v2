@@ -181,7 +181,7 @@ export function MealList({
           )}
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-11px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[960px]:grid-cols-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
+        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-14.5px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[960px]:grid-cols-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
           {filteredAndSortedMeals.map((meal) => {
             const remainingCount = meal.hydratedItems.length - 4
             const macroCols = [

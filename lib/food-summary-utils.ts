@@ -1,4 +1,4 @@
-import { format, isSameDay } from 'date-fns'
+import { format, isSameDay, subDays } from 'date-fns'
 import { getFoodKey, roundPortionCount } from '@/lib/portion-utils'
 import type { Food, FoodItem, FoodSummary } from '@/lib/types'
 
@@ -158,4 +158,128 @@ export function summarizeItems(items: FoodItem[]) {
     totalCalories: Number(items.reduce((total, item) => total + item.calories, 0).toFixed(2)),
     totalCarbs: Number(items.reduce((total, item) => total + item.carbs, 0).toFixed(2))
   }
+}
+
+export function getTodayDateInputValue(referenceDate: Date = new Date()): string {
+  return format(referenceDate, 'yyyy-MM-dd')
+}
+
+/**
+ * Validates a `yyyy-MM-dd` date input value and prevents future dates by clamping
+ * any invalid or future value back to today's local calendar date.
+ */
+export function clampSaveDateValue(
+  dateValue?: string,
+  referenceDate: Date = new Date()
+): string {
+  const todayKey = getTodayDateInputValue(referenceDate)
+  if (!dateValue) return todayKey
+  const trimmed = dateValue.trim()
+  if (!DATE_ONLY_PATTERN.test(trimmed)) return todayKey
+
+  const parsed = parseSummaryDate(trimmed)
+  if (Number.isNaN(parsed.getTime()) || format(parsed, 'yyyy-MM-dd') !== trimmed) {
+    return todayKey
+  }
+
+  return trimmed > todayKey ? todayKey : trimmed
+}
+
+export interface ResolvedSummaryTargetDate {
+  dateKey: string
+  iso: string
+  isToday: boolean
+  label: string
+  shortLabel: string
+}
+
+/**
+ * Resolves an optional Save Day target date (`yyyy-MM-dd` string or Date) into an ISO
+ * timestamp suitable for `food_summaries.date`.
+ * - Today preserves the exact current timestamp (`referenceDate.toISOString()`).
+ * - Past dates resolve to local noon (`12:00:00`) so timezone offsets never shift the day.
+ * - Future dates are clamped to Today.
+ */
+export function resolveSummaryTargetDate(
+  targetDate?: string | Date,
+  referenceDate: Date = new Date()
+): ResolvedSummaryTargetDate {
+  const todayKey = getTodayDateInputValue(referenceDate)
+
+  let dateKey = todayKey
+  if (targetDate instanceof Date) {
+    const rawKey = Number.isNaN(targetDate.getTime())
+      ? todayKey
+      : format(targetDate, 'yyyy-MM-dd')
+    dateKey = clampSaveDateValue(rawKey, referenceDate)
+  } else if (typeof targetDate === 'string') {
+    dateKey = clampSaveDateValue(targetDate, referenceDate)
+  }
+
+  if (dateKey === todayKey) {
+    return {
+      dateKey: todayKey,
+      iso: referenceDate.toISOString(),
+      isToday: true,
+      label: 'Today',
+      shortLabel: 'Today'
+    }
+  }
+
+  const parsed = parseSummaryDate(dateKey)
+  const yesterdayKey = format(subDays(referenceDate, 1), 'yyyy-MM-dd')
+  const shortLabel = format(parsed, 'MMM d')
+
+  return {
+    dateKey,
+    iso: parsed.toISOString(),
+    isToday: false,
+    label: dateKey === yesterdayKey ? 'Yesterday' : shortLabel,
+    shortLabel
+  }
+}
+
+export interface ResolvedSummaryEntries {
+  matched: { foodKey: string; count: number }[]
+  missingNames: string[]
+}
+
+/**
+ * Maps a saved FoodSummary's logged items back to live food catalog keys
+ * (by food_id first, then case-insensitive name fallback) for 1-click re-logging.
+ */
+export function resolveSummaryToFoodEntries(
+  summary: FoodSummary,
+  foods: Food[]
+): ResolvedSummaryEntries {
+  const byId = new Map<number, Food>()
+  const byNameLower = new Map<string, Food>()
+
+  for (const food of foods) {
+    if (food.id !== undefined) byId.set(food.id, food)
+    const lower = food.name.toLowerCase()
+    if (!byNameLower.has(lower)) {
+      byNameLower.set(lower, food)
+    }
+  }
+
+  const matched: { foodKey: string; count: number }[] = []
+  const missingNames: string[] = []
+
+  for (const item of summary.foods || []) {
+    const count = roundPortionCount(item.count)
+    if (count <= 0) continue
+
+    const food =
+      (item.food_id !== undefined ? byId.get(item.food_id) : undefined) ??
+      byNameLower.get(item.name.toLowerCase())
+
+    if (food) {
+      matched.push({ foodKey: getFoodKey(food), count })
+    } else {
+      missingNames.push(item.name)
+    }
+  }
+
+  return { matched, missingNames }
 }

@@ -1,15 +1,9 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
-import { ArrowUpDown, Check, ChevronDown, Plus } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import FoodCardSkeleton from '@/app/components/left-panel/food-card-skeleton'
 import { useAuth } from '@/app/context/AuthContext'
 import { defaultFoods } from '@/lib/foods'
@@ -24,57 +18,7 @@ import { AddFoodModal } from './add-food-modal'
 import FoodAsListTable from './food-as-list-table'
 import FoodCard from './food-card'
 import { MealList } from './meal-list'
-
-interface SortMenuOption<T extends string> {
-  value: T
-  label: string
-  description: string
-  dotColor?: string
-}
-
-function SortDropdown<T extends string>({
-  ariaLabel,
-  value,
-  defaultValue,
-  options,
-  onChange
-}: {
-  ariaLabel: string
-  value: T
-  defaultValue: T
-  options: SortMenuOption<T>[]
-  onChange: (next: T) => void
-}) {
-  const active = options.find((opt) => opt.value === value) ?? options[0]
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" aria-label={ariaLabel} className="h-10 gap-1.5 rounded-xl border-0 bg-[#f4f4f5] px-3 text-xs font-medium text-foreground shadow-none transition-colors hover:bg-[#eaeaee] dark:bg-[#2e3039] dark:hover:bg-[#363944]">
-          {active.dotColor ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: active.dotColor }} /> : <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" />}
-          <span>{value === defaultValue ? 'Sort' : active.label}</span>
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" sideOffset={6} className="max-h-[70vh] w-60 overflow-y-auto rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-[#2e3039] dark:bg-[#19191f]">
-        {options.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            onClick={() => onChange(option.value)}
-            className={cn('flex cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 transition-colors focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]', value === option.value && 'bg-[#f4f4f5] dark:bg-[#2e3039]')}>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                {option.dotColor ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: option.dotColor }} /> : <ArrowUpDown className="h-3 w-3 shrink-0 text-muted-foreground" />}
-                <span>{option.label}</span>
-              </div>
-              <p className="text-[11px] leading-tight text-muted-foreground">{option.description}</p>
-            </div>
-            {value === option.value && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
+import { SortDropdown } from './sort-dropdown'
 
 interface FoodProps {
   foods: Food[]
@@ -120,10 +64,43 @@ export default function FoodList({
   const [isListView, setIsListView] = useState(false)
   const [recentlyAddedKeys, setRecentlyAddedKeys] = useState<Set<string>>(() => new Set())
   const [searchTerm, setSearchTerm] = useState('')
+  const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('default')
   const [mealSortBy, setMealSortBy] = useState<MealSortOption>('recent')
   const [isCreatingMealOpen, setIsCreatingMealOpen] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const searchInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          Boolean(target.closest('[contenteditable="true"]')))
+      ) {
+        return
+      }
+
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) {
+        return
+      }
+
+      const input = searchInputRef.current
+      if (!input) return
+      event.preventDefault()
+      input.focus()
+      input.select()
+    }
+
+    window.addEventListener('keydown', handleGlobalKeyDown)
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown)
+  }, [])
 
   const missingDefaultFoods = useMemo(() => {
     const existingFoodNames = new Set(foods.map((f) => f.name))
@@ -199,14 +176,44 @@ export default function FoodList({
             ))}
           </div>
 
-          <Input
-            type="text"
-            value={searchTerm}
-            aria-label={activeTab === 'foods' ? 'Search foods' : 'Search meals'}
-            placeholder={activeTab === 'foods' ? 'Search for food...' : 'Search saved meals...'}
-            className="h-10 min-w-[170px] flex-[999_1_190px] rounded-xl border-0 bg-[#f4f4f5] px-4 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/60 dark:bg-[#2e3039]"
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          <div className="relative min-w-[170px] flex-[999_1_190px]">
+            <Input
+              ref={searchInputRef}
+              type="text"
+              value={searchTerm}
+              aria-label={activeTab === 'foods' ? 'Search foods' : 'Search meals'}
+              placeholder={activeTab === 'foods' ? 'Search for food...' : 'Search saved meals...'}
+              className="h-10 w-full rounded-xl border-0 bg-[#f4f4f5] pl-4 pr-9 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/60 dark:bg-[#2e3039]"
+              onChange={(e) => setSearchTerm(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  if (searchTerm) setSearchTerm('')
+                  searchInputRef.current?.blur()
+                }
+              }}
+            />
+            {searchTerm ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setSearchTerm('')
+                  searchInputRef.current?.focus()
+                }}
+                className="absolute right-2.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : !isSearchFocused ? (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded border border-black/10 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-muted-foreground dark:border-white/[0.12] dark:bg-[#19191f] sm:inline-flex">
+                /
+              </kbd>
+            ) : null}
+          </div>
 
           <div className="flex flex-[1_0_auto] flex-wrap items-center gap-2">
             {activeTab === 'foods' ? (
@@ -266,7 +273,7 @@ export default function FoodList({
               'min-h-0 flex-1',
               isListView
                 ? 'overflow-hidden'
-                : 'grid grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-11px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[920px]:grid-cols-2 xl:grid-cols-3 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5'
+                : 'grid grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-14.5px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[920px]:grid-cols-2 xl:grid-cols-3 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5'
             )}>
             {isListView ? (
               <FoodAsListTable

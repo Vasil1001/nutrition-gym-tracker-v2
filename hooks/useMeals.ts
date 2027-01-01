@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { toast } from 'react-hot-toast'
+import { showUndoToast } from '@/components/ui/undo-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
 import { buildGuestDemoMeals } from '@/lib/guest-demo-seed'
@@ -253,6 +254,66 @@ export function useMeals(
     }
   })
 
+  const restoreMealMutation = useMutation({
+    mutationFn: async ({ meal }: { meal: SavedMeal; index: number }) => {
+      if (!userId) throw new Error('You must be logged in to restore a meal')
+
+      const row: SavedMeal = {
+        id: meal.id,
+        user_id: userId,
+        name: meal.name,
+        items: meal.items,
+        totalProtein: meal.totalProtein,
+        totalCalories: meal.totalCalories,
+        totalCarbs: meal.totalCarbs,
+        ...(meal.created_at ? { created_at: meal.created_at } : {}),
+        ...(meal.updated_at ? { updated_at: meal.updated_at } : {})
+      }
+
+      const { data, error } = await supabase.from('meals').insert(row).select('*').single()
+      if (error) throw error
+      return data as SavedMeal
+    },
+    onMutate: async ({ meal, index }) => {
+      const key = queryKeys.meals(userId)
+      await queryClient.cancelQueries({ queryKey: key })
+      const previous = queryClient.getQueryData<FetchMealsResult>(key)
+
+      queryClient.setQueryData<FetchMealsResult>(key, (prev) => {
+        const list = prev?.meals ?? []
+        if (list.some((m) => m.id === meal.id)) return prev
+        const next = [...list]
+        const insertAt = Math.max(0, Math.min(index, next.length))
+        next.splice(insertAt, 0, meal)
+        return { meals: next, tableMissing: false }
+      })
+
+      return { previous }
+    },
+    onError: (error, _vars, context) => {
+      console.error('Error restoring meal:', error)
+      if (context?.previous) {
+        queryClient.setQueryData(queryKeys.meals(userId), context.previous)
+      }
+      toast.error('Failed to restore meal')
+    },
+    onSuccess: (restoredMeal) => {
+      const key = queryKeys.meals(userId)
+      queryClient.setQueryData<FetchMealsResult>(key, (prev) =>
+        prev
+          ? {
+              ...prev,
+              meals: prev.meals.map((m) => (m.id === restoredMeal.id ? restoredMeal : m))
+            }
+          : prev
+      )
+      toast.success(`Restored "${restoredMeal.name}"`)
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.meals(userId) })
+    }
+  })
+
   const deleteMealMutation = useMutation({
     mutationFn: async (mealId: string) => {
       if (!userId) throw new Error('You must be logged in to delete a meal')
@@ -270,6 +331,8 @@ export function useMeals(
       const key = queryKeys.meals(userId)
       await queryClient.cancelQueries({ queryKey: key })
       const previous = queryClient.getQueryData<FetchMealsResult>(key)
+      const deletedIndex = previous?.meals.findIndex((meal) => meal.id === mealId) ?? -1
+      const deletedMeal = deletedIndex >= 0 ? previous?.meals[deletedIndex] : undefined
 
       queryClient.setQueryData<FetchMealsResult>(key, (prev) =>
         prev
@@ -280,7 +343,7 @@ export function useMeals(
           : prev
       )
 
-      return { previous }
+      return { previous, deletedMeal, deletedIndex }
     },
     onError: (error, _mealId, context) => {
       console.error('Error deleting meal:', error)
@@ -289,8 +352,16 @@ export function useMeals(
       }
       toast.error('Failed to delete meal')
     },
-    onSuccess: () => {
-      toast.success('Meal deleted')
+    onSuccess: (_mealId, _vars, context) => {
+      const deletedMeal = context?.deletedMeal
+      if (deletedMeal) {
+        const index = Math.max(0, context?.deletedIndex ?? 0)
+        showUndoToast(`Deleted "${deletedMeal.name}"`, () => {
+          restoreMealMutation.mutate({ meal: deletedMeal, index })
+        })
+      } else {
+        toast.success('Meal deleted')
+      }
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.meals(userId) })

@@ -1,6 +1,8 @@
+import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Session } from '@supabase/supabase-js'
 import { toast } from 'react-hot-toast'
+import { showUndoToast } from '@/components/ui/undo-toast'
 import { supabase } from '@/lib/supabaseClient'
 import { queryKeys } from '@/lib/query-keys'
 import { Food } from '@/lib/types'
@@ -172,8 +174,67 @@ export function useFoodData(session: Session | null) {
     }
   })
 
+  const restoreFoodMutation = useMutation({
+    mutationFn: async ({ food }: { food: Food; index: number; onRestored?: () => void }) => {
+      if (!userId) throw new Error('You must be logged in to restore food')
+
+      const row = {
+        ...(food.id !== undefined ? { id: food.id } : {}),
+        user_id: userId,
+        name: food.name,
+        serving_size: food.serving_size,
+        protein: food.protein,
+        calories: food.calories,
+        carbs: food.carbs
+      }
+
+      const { data, error } = await supabase.from('foods').insert([row]).select().single()
+      if (error) throw error
+      return data as Food
+    },
+    onMutate: async ({ food, index }) => {
+      const key = queryKeys.foods(userId)
+      await queryClient.cancelQueries({ queryKey: key })
+      const previousFoods = queryClient.getQueryData<Food[]>(key)
+
+      queryClient.setQueryData<Food[]>(key, (prev = []) => {
+        if (food.id !== undefined && prev.some((f) => f.id === food.id)) return prev
+        const next = [...prev]
+        const insertAt = Math.max(0, Math.min(index, next.length))
+        next.splice(insertAt, 0, food)
+        return next
+      })
+
+      return { previousFoods }
+    },
+    onError: (error, _vars, context) => {
+      console.error('Error restoring food:', error)
+      if (context?.previousFoods) {
+        queryClient.setQueryData(queryKeys.foods(userId), context.previousFoods)
+      }
+      toast.error('Failed to restore food')
+    },
+    onSuccess: (restoredFood, vars) => {
+      const key = queryKeys.foods(userId)
+      queryClient.setQueryData<Food[]>(key, (prev = []) =>
+        prev.map((f) => (f.id === restoredFood.id ? restoredFood : f))
+      )
+      vars.onRestored?.()
+      toast.success(`Restored "${restoredFood.name}"`)
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.foods(userId) })
+    }
+  })
+
   const deleteFoodMutation = useMutation({
-    mutationFn: async (food: Food) => {
+    mutationFn: async ({
+      food
+    }: {
+      food: Food
+      onDeleted?: () => void
+      onRestored?: () => void
+    }) => {
       if (!userId || food.id === undefined) {
         throw new Error('Missing user session or food id')
       }
@@ -187,28 +248,51 @@ export function useFoodData(session: Session | null) {
       if (error) throw error
       return food.id
     },
-    onMutate: async (foodToDelete) => {
+    onMutate: async ({ food: foodToDelete }) => {
       const key = queryKeys.foods(userId)
       await queryClient.cancelQueries({ queryKey: key })
       const previousFoods = queryClient.getQueryData<Food[]>(key)
+      const deletedIndex = previousFoods?.findIndex((f) => f.id === foodToDelete.id) ?? -1
 
       queryClient.setQueryData<Food[]>(key, (prev = []) =>
         prev.filter((f) => f.id !== foodToDelete.id)
       )
 
-      return { previousFoods }
+      return { previousFoods, deletedIndex }
     },
-    onError: (error, _foodToDelete, context) => {
+    onError: (error, _vars, context) => {
       console.error('Error deleting food:', error)
       if (context?.previousFoods) {
         queryClient.setQueryData(queryKeys.foods(userId), context.previousFoods)
       }
       toast.error('Failed to delete food')
     },
+    onSuccess: (_deletedId, vars, context) => {
+      vars.onDeleted?.()
+      showUndoToast(`Deleted "${vars.food.name}"`, () => {
+        restoreFoodMutation.mutate({
+          food: vars.food,
+          index: Math.max(0, context?.deletedIndex ?? 0),
+          onRestored: vars.onRestored
+        })
+      })
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.foods(userId) })
     }
   })
+
+  const { mutate: deleteFoodMutate } = deleteFoodMutation
+  const deleteFood = useCallback(
+    (food: Food, options?: { onSuccess?: () => void; onUndo?: () => void }) => {
+      deleteFoodMutate({
+        food,
+        onDeleted: options?.onSuccess,
+        onRestored: options?.onUndo
+      })
+    },
+    [deleteFoodMutate]
+  )
 
   return {
     foodsArray: foodsQuery.data ?? [],
@@ -218,7 +302,7 @@ export function useFoodData(session: Session | null) {
     updateFood: updateFoodMutation.mutateAsync,
     // mutate for fire-and-forget actions whose errors are handled via onError toasts
     addDefaultFoods: addDefaultFoodsMutation.mutate,
-    deleteFood: deleteFoodMutation.mutate,
+    deleteFood,
     isAddingFood: addFoodMutation.isPending,
     isUpdatingFood: updateFoodMutation.isPending,
     isAddingDefaultFoods: addDefaultFoodsMutation.isPending,

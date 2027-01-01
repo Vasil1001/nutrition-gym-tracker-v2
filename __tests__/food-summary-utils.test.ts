@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildSelectedItems,
+  clampSaveDateValue,
   consolidateSameDaySummaries,
+  getTodayDateInputValue,
   isSameSummaryDay,
   mergeFoodItems,
   parseSummaryDate,
+  resolveSummaryTargetDate,
+  resolveSummaryToFoodEntries,
   summarizeItems
 } from '@/lib/food-summary-utils'
 import type { Food, FoodItem, FoodSummary } from '@/lib/types'
@@ -128,5 +132,59 @@ describe('food-summary-utils', () => {
     ])
     expect(merges).toHaveLength(1)
     expect(merges[0].duplicateIds).toEqual(['dec21-older'])
+  })
+
+  it('clamps future or invalid save dates to today and resolves past dates to local noon', () => {
+    const ref = new Date(2026, 11, 21, 16, 30, 0) // Dec 21, 2026 16:30 local
+    expect(getTodayDateInputValue(ref)).toBe('2026-12-21')
+
+    expect(clampSaveDateValue('2026-12-19', ref)).toBe('2026-12-19')
+    expect(clampSaveDateValue('2026-12-25', ref)).toBe('2026-12-21')
+    expect(clampSaveDateValue('2026-02-31', ref)).toBe('2026-12-21')
+    expect(clampSaveDateValue('not-a-date', ref)).toBe('2026-12-21')
+
+    const todayResolved = resolveSummaryTargetDate('2026-12-21', ref)
+    expect(todayResolved).toEqual({
+      dateKey: '2026-12-21',
+      iso: ref.toISOString(),
+      isToday: true,
+      label: 'Today',
+      shortLabel: 'Today'
+    })
+
+    const yesterdayResolved = resolveSummaryTargetDate('2026-12-20', ref)
+    expect(yesterdayResolved.isToday).toBe(false)
+    expect(yesterdayResolved.dateKey).toBe('2026-12-20')
+    expect(yesterdayResolved.label).toBe('Yesterday')
+    expect(yesterdayResolved.shortLabel).toBe('Dec 20')
+    expect(isSameSummaryDay(yesterdayResolved.iso, '2026-12-20')).toBe(true)
+
+    const futureResolved = resolveSummaryTargetDate('2027-01-05', ref)
+    expect(futureResolved.isToday).toBe(true)
+    expect(futureResolved.dateKey).toBe('2026-12-21')
+  })
+
+  it('resolves saved FoodSummary items back to live food catalog keys and reports deleted items', () => {
+    const summary: FoodSummary = {
+      id: 'sum-1',
+      user_id: 'u1',
+      date: '2026-12-20T12:00:00.000Z',
+      totalProtein: 70,
+      totalCalories: 400,
+      totalCarbs: 30,
+      foods: [
+        { food_id: 1, name: 'Renamed Chicken', count: 1.5, protein: 46.5, calories: 247.5, carbs: 0 },
+        { name: 'white rice', count: 1, protein: 2.66, calories: 129, carbs: 27.9 },
+        { food_id: 999, name: 'Discontinued Bar', count: 1, protein: 20, calories: 200, carbs: 15 }
+      ]
+    }
+
+    expect(resolveSummaryToFoodEntries(summary, sampleFoods)).toEqual({
+      matched: [
+        { foodKey: '1', count: 1.5 },
+        { foodKey: '3', count: 1 }
+      ],
+      missingNames: ['Discontinued Bar']
+    })
   })
 })

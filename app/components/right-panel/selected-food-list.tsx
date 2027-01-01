@@ -11,21 +11,30 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { TruncatedText } from '@/components/ui/truncated-text'
+import {
+  getTodayDateInputValue,
+  isSameSummaryDay,
+  resolveSummaryTargetDate
+} from '@/lib/food-summary-utils'
 import { formatHumanPortion, formatPortionCount, getFoodKey } from '@/lib/portion-utils'
-import { Food } from '@/lib/types'
+import { Food, FoodSummary } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { PixelSaveIcon } from '@/app/components/pixel-icons'
+import { SaveDayDatePicker } from './save-day-date-picker'
 import { SaveMealModal } from './save-meal-modal'
 import { SelectedFoodsModal } from './selected-foods-modal'
 
 interface SelectedFoodListProps {
   selectedFoods: Food[]
   foodCounts: { [key: string]: number }
+  summaries?: FoodSummary[]
   onAdd: (food: Food) => void
   onRemove: (food: Food) => void
   onOpenFoodDetail?: (food: Food) => void
   onSaveMeal?: (name: string) => Promise<void>
   onSaveDay: () => void
+  saveDate?: string
+  onSaveDateChange?: (nextDateKey: string) => void
   isSaving?: boolean
   totals: {
     protein: number
@@ -51,11 +60,14 @@ function SelectedColGroup() {
 export default function SelectedFoodList({
   selectedFoods,
   foodCounts,
+  summaries = [],
   onAdd,
   onRemove,
   onOpenFoodDetail,
   onSaveMeal,
   onSaveDay,
+  saveDate,
+  onSaveDateChange,
   isSaving = false,
   totals,
   renderTopSlot,
@@ -68,6 +80,11 @@ export default function SelectedFoodList({
     return food && count > 0 ? [{ food, count }] : []
   })
   const hasSelectedFoods = selectedEntries.length > 0
+  const effectiveSaveDate = saveDate ?? getTodayDateInputValue()
+  const resolvedSaveDate = resolveSummaryTargetDate(effectiveSaveDate)
+  const hasExistingLogOnSaveDate =
+    !resolvedSaveDate.isToday &&
+    summaries.some((s) => isSameSummaryDay(s.date, resolvedSaveDate.iso))
 
   return (
     <div
@@ -180,7 +197,7 @@ export default function SelectedFoodList({
               </Table>
 
               {/* Recessed Tint Totals footer framed inside table dark border */}
-              <div className="shrink-0 bg-white p-1 dark:bg-[#19191f]">
+              <div className="shrink-0 bg-white p-1.5 pb-[7px] dark:bg-[#19191f]">
                 <div
                   data-selected-totals
                   className="flex items-center justify-between gap-2 rounded-md border border-white bg-[#f4f4f5] px-2.5 py-2 text-xs tabular-nums dark:border-[#19191f] dark:bg-[#2e3039]">
@@ -206,23 +223,51 @@ export default function SelectedFoodList({
         {bottomSlot && <div className="mt-2 shrink-0">{bottomSlot}</div>}
 
         {hasSelectedFoods && (
-          <div className="shrink-0 pt-2">
-            <div className={onSaveMeal ? 'grid grid-cols-2 items-stretch gap-2' : ''}>
+          <div className="shrink-0 space-y-1.5 pt-2">
+            {!resolvedSaveDate.isToday && onSaveDateChange && (
+              <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-700 dark:border-[#FFB000]/30 dark:bg-[#FFB000]/10 dark:text-[#FFB000]">
+                <span className="truncate">
+                  Logging for {resolvedSaveDate.shortLabel}
+                  {hasExistingLogOnSaveDate ? ' · merges' : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onSaveDateChange(getTodayDateInputValue())}
+                  className="shrink-0 underline underline-offset-2 hover:opacity-80">
+                  Today
+                </button>
+              </div>
+            )}
+            <div className="flex items-stretch gap-1.5">
               {onSaveMeal && (
-                <SaveMealModal
-                  selectedEntries={selectedEntries}
-                  totals={totals}
-                  onSaveMeal={onSaveMeal}
-                />
+                <div className="min-w-0 flex-1">
+                  <SaveMealModal
+                    selectedEntries={selectedEntries}
+                    totals={totals}
+                    onSaveMeal={onSaveMeal}
+                  />
+                </div>
               )}
               <Button
                 type="button"
                 onClick={onSaveDay}
                 disabled={isSaving}
-                className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border-0 px-3 py-0 text-[13px] font-semibold leading-none shadow-none">
+                className="h-10 min-w-0 flex-1 gap-1.5 whitespace-nowrap rounded-lg border-0 px-2.5 py-0 text-[13px] font-semibold leading-none shadow-none">
                 <PixelSaveIcon width={15} height={15} />
-                {isSaving ? 'Saving...' : 'Save Day'}
+                {isSaving
+                  ? 'Saving...'
+                  : resolvedSaveDate.isToday
+                    ? 'Save Day'
+                    : `Save ${resolvedSaveDate.shortLabel}`}
               </Button>
+              {onSaveDateChange && (
+                <SaveDayDatePicker
+                  value={effectiveSaveDate}
+                  onChange={onSaveDateChange}
+                  summaries={summaries}
+                  disabled={isSaving}
+                />
+              )}
             </div>
           </div>
         )}
@@ -233,11 +278,14 @@ export default function SelectedFoodList({
         onOpenChange={setIsExpandOpen}
         selectedEntries={selectedEntries}
         totals={totals}
+        summaries={summaries}
         onAdd={onAdd}
         onRemove={onRemove}
         onOpenFoodDetail={onOpenFoodDetail}
         onSaveMeal={onSaveMeal}
         onSaveDay={onSaveDay}
+        saveDate={effectiveSaveDate}
+        onSaveDateChange={onSaveDateChange}
         isSaving={isSaving}
       />
     </div>
