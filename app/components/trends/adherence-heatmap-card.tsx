@@ -3,16 +3,16 @@
 import { useMemo, useRef, useState } from 'react'
 import { format, subDays } from 'date-fns'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import {
-  buildAdherenceHeatmap,
-  calculateProteinStreak,
-  HeatmapCell
-} from '@/lib/nutrition-analytics'
+import { buildAdherenceHeatmap, calculateProteinStreak } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PixelFlameIcon, PixelTrophyIcon } from '@/app/components/pixel-icons'
-
-type HeatmapMetric = 'protein' | 'calories' | 'carbs'
+import {
+  AdherenceHeatmapGrid,
+  AdherenceHeatmapLegend,
+  type HeatmapMetric
+} from './adherence-heatmap-grid'
 
 interface AdherenceHeatmapCardProps {
   summaries: FoodSummary[]
@@ -21,42 +21,6 @@ interface AdherenceHeatmapCardProps {
   carbsTarget?: number
   isLoading?: boolean
   referenceDate?: Date
-}
-
-function getMetricCellClass(
-  metric: HeatmapMetric,
-  cell: HeatmapCell,
-  calorieTarget: number,
-  carbsTarget: number
-) {
-  if (!cell.summary) {
-    return 'bg-black/[0.06] text-muted-foreground hover:bg-black/10 dark:bg-white/[0.06] dark:hover:bg-white/10'
-  }
-
-  if (metric === 'calories') {
-    if (calorieTarget <= 0) {
-      return 'bg-[#FBBF24]/45 text-foreground hover:bg-[#FBBF24]/60'
-    }
-    const ratio = cell.calories / calorieTarget
-    if (ratio > 1.15) return 'bg-[#F97316] text-white hover:bg-[#ea580c]'
-    if (ratio >= 0.85) return 'bg-[#FBBF24] text-[#0f0f12] hover:bg-[#f59e0b]'
-    if (ratio >= 0.5) return 'bg-[#FCD34D]/45 text-foreground hover:bg-[#FCD34D]/60'
-    return 'bg-[#FDE68A]/20 text-foreground hover:bg-[#FDE68A]/35'
-  }
-
-  if (metric === 'carbs') {
-    if (carbsTarget <= 0) {
-      return 'bg-[#84E83B]/45 text-foreground hover:bg-[#84E83B]/60'
-    }
-    const ratio = cell.carbs / carbsTarget
-    if (ratio >= 1) return 'bg-[#84E83B] text-[#0f1410] hover:bg-[#77d830]'
-    if (ratio >= 0.75) return 'bg-[#84E83B]/45 text-foreground hover:bg-[#84E83B]/60'
-    return 'bg-slate-400/35 text-foreground hover:bg-slate-400/50 dark:bg-slate-500/40 dark:hover:bg-slate-500/55'
-  }
-
-  if (cell.status === 'hit') return 'bg-[#38BDF8] text-[#0b1926] hover:bg-[#22aef0]'
-  if (cell.status === 'close') return 'bg-[#38BDF8]/45 text-foreground hover:bg-[#38BDF8]/60'
-  return 'bg-slate-400/35 text-foreground hover:bg-slate-400/50 dark:bg-slate-500/40 dark:hover:bg-slate-500/55'
 }
 
 export function AdherenceHeatmapCard({
@@ -152,50 +116,8 @@ export function AdherenceHeatmapCard({
   const metricLabel =
     metric === 'calories' ? 'Calorie' : metric === 'carbs' ? 'Carb' : 'Protein'
 
-  const renderGrid = (cells: HeatmapCell[], label: string, dimmed = false) => (
-    <div className="min-w-0 flex-1 space-y-1.5">
-      <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
-        <span>{label}</span>
-      </div>
-      <div className={cn('grid grid-cols-7 gap-1.5', dimmed && 'opacity-85')}>
-        {cells.map((cell, idx) => {
-          const isSelected = activeCell?.dateKey === cell.dateKey
-          const isDimmedBySpotlight = spotlightStreak && !activeStreakKeys.has(cell.dateKey)
-          const colIdx = idx % 7
-          const rowIdx = Math.floor(idx / 7)
-          const cellLabel = cell.summary
-            ? `${cell.shortDate}: ${cell.protein}g protein, ${cell.calories} cal, ${cell.carbs}g carbs`
-            : `${cell.shortDate}: No entry`
-          return (
-            <button
-              key={cell.dateKey}
-              type="button"
-              aria-label={cellLabel}
-              title={cellLabel}
-              onClick={() => setSelectedKey(cell.dateKey)}
-              onFocus={() => setSelectedKey(cell.dateKey)}
-              style={
-                shouldAnimateSweep
-                  ? { animationDelay: `${Math.round((colIdx + rowIdx * 1.4) * 20)}ms` }
-                  : undefined
-              }
-              className={cn(
-                'flex h-8 w-full flex-col items-center justify-center rounded-[4px] font-mono text-[10px] font-semibold tabular-nums transition-all duration-150 ease-out hover:z-10 hover:scale-[1.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                shouldAnimateSweep && 'animate-gram-matrix-cell-in',
-                getMetricCellClass(metric, cell, calorieTarget, carbsTarget),
-                isDimmedBySpotlight && 'opacity-25',
-                isSelected && 'ring-2 ring-foreground/80 ring-offset-1 ring-offset-background'
-              )}>
-              <span>{cell.date.getDate()}</span>
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
-
   return (
-    <div className="rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-4 dark:border-white/[0.09] dark:bg-[#2e3039]">
+    <div className="rounded-xl border border-hairline bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -210,7 +132,7 @@ export function AdherenceHeatmapCard({
           <div
             role="group"
             aria-label="Select consistency metric"
-            className="inline-flex items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+            className="inline-flex items-center rounded-md border border-hairline bg-surface p-0.5 dark:bg-surface-inset">
             {(
               [
                 { key: 'protein', label: 'Protein' },
@@ -226,7 +148,7 @@ export function AdherenceHeatmapCard({
                 className={cn(
                   'rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-medium transition-colors',
                   metric === option.key
-                    ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                    ? 'bg-white text-foreground shadow-sm dark:bg-surface'
                     : 'text-muted-foreground hover:text-foreground'
                 )}>
                 {option.label}
@@ -265,7 +187,7 @@ export function AdherenceHeatmapCard({
               {streak.currentStreak}d
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 font-medium text-muted-foreground dark:bg-[#19191f]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/5 px-2 py-0.5 font-medium text-muted-foreground dark:bg-surface-inset">
             <PixelTrophyIcon width={11} height={11} />
             Best {streak.longestStreak}d
           </span>
@@ -273,24 +195,44 @@ export function AdherenceHeatmapCard({
       </div>
 
       {isLoading ? (
-        <div className="grid gap-4 rounded-lg border border-black/[0.06] bg-white p-3.5 dark:border-white/[0.07] dark:bg-[#19191f] sm:grid-cols-2">
+        <div className="grid gap-4 rounded-lg border border-black/[0.06] bg-surface-inset p-3.5 dark:border-white/[0.07] sm:grid-cols-2">
           {[0, 1].map((panel) => (
             <div key={panel} className="grid grid-cols-7 gap-1.5">
               {Array.from({ length: 28 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-8 w-full animate-pulse rounded-[4px] bg-black/10 dark:bg-white/[0.08]"
-                />
+                <Skeleton key={idx} className="h-8 w-full rounded-[4px]" />
               ))}
             </div>
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-black/[0.06] bg-white p-3.5 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="rounded-lg border border-black/[0.06] bg-surface-inset p-3.5 dark:border-white/[0.07]">
           <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
-            {renderGrid(prevHeatmap.cells, prevRangeLabel, true)}
+            <AdherenceHeatmapGrid
+              cells={prevHeatmap.cells}
+              label={prevRangeLabel}
+              metric={metric}
+              calorieTarget={calorieTarget}
+              carbsTarget={carbsTarget}
+              activeDateKey={activeCell?.dateKey ?? null}
+              activeStreakKeys={activeStreakKeys}
+              spotlightStreak={spotlightStreak}
+              shouldAnimateSweep={shouldAnimateSweep}
+              dimmed
+              onSelectKey={setSelectedKey}
+            />
             <div className="hidden w-px shrink-0 bg-black/10 dark:bg-white/10 sm:block" />
-            {renderGrid(heatmap.cells, currentRangeLabel)}
+            <AdherenceHeatmapGrid
+              cells={heatmap.cells}
+              label={currentRangeLabel}
+              metric={metric}
+              calorieTarget={calorieTarget}
+              carbsTarget={carbsTarget}
+              activeDateKey={activeCell?.dateKey ?? null}
+              activeStreakKeys={activeStreakKeys}
+              spotlightStreak={spotlightStreak}
+              shouldAnimateSweep={shouldAnimateSweep}
+              onSelectKey={setSelectedKey}
+            />
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-2.5 text-[11px] dark:border-white/10">
@@ -315,7 +257,7 @@ export function AdherenceHeatmapCard({
                 </span>
                 <span
                   className={cn(
-                    'text-emerald-600 dark:text-[#84E83B]',
+                    'text-emerald-600 dark:text-brand-lime',
                     metric === 'carbs' ? 'font-bold' : 'font-medium opacity-85'
                   )}>
                   {activeCell.carbs}g carbs
@@ -327,37 +269,7 @@ export function AdherenceHeatmapCard({
               </span>
             )}
 
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              {metric === 'calories' ? (
-                <>
-                  <span>Low</span>
-                  <span className="h-2.5 w-2.5 rounded-sm bg-black/[0.06] dark:bg-white/[0.06]" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#FDE68A]/20" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#FCD34D]/45" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#FBBF24]" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F97316]" />
-                  <span>Over</span>
-                </>
-              ) : metric === 'carbs' ? (
-                <>
-                  <span>Low</span>
-                  <span className="h-2.5 w-2.5 rounded-sm bg-black/[0.06] dark:bg-white/[0.06]" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-slate-400/35 dark:bg-slate-500/40" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#84E83B]/45" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#84E83B]" />
-                  <span>Hit</span>
-                </>
-              ) : (
-                <>
-                  <span>Low</span>
-                  <span className="h-2.5 w-2.5 rounded-sm bg-black/[0.06] dark:bg-white/[0.06]" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-slate-400/35 dark:bg-slate-500/40" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#38BDF8]/45" />
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#38BDF8]" />
-                  <span>Hit</span>
-                </>
-              )}
-            </div>
+            <AdherenceHeatmapLegend metric={metric} />
           </div>
         </div>
       )}

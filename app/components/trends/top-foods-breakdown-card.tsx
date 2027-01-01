@@ -5,6 +5,7 @@ import { buildTopFoodsBreakdown } from '@/lib/nutrition-analytics'
 import { formatPortionCount } from '@/lib/portion-utils'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PixelTrophyIcon } from '@/app/components/pixel-icons'
 
 interface TopFoodsBreakdownCardProps {
@@ -72,17 +73,17 @@ export function TopFoodsBreakdownCard({
       </div>
 
       {isLoading ? (
-        <div className="space-y-2 rounded-lg border border-black/[0.06] bg-white p-3 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="space-y-2 rounded-lg border border-black/[0.06] bg-surface-inset p-3 dark:border-white/[0.07]">
           {Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="h-10 animate-pulse rounded bg-black/5 dark:bg-white/5" />
+            <Skeleton key={idx} tone="subtle" className="h-10" />
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="flex h-28 flex-1 items-center justify-center rounded-lg border border-black/[0.06] bg-white font-mono text-xs text-muted-foreground dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="flex h-28 flex-1 items-center justify-center rounded-lg border border-black/[0.06] bg-surface-inset font-mono text-xs text-muted-foreground dark:border-white/[0.07]">
           No foods logged in this range yet.
         </div>
       ) : (
-        <div className="flex-1 space-y-2 rounded-lg border border-black/[0.06] bg-white p-3 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="flex-1 space-y-2 rounded-lg border border-black/[0.06] bg-surface-inset p-3 dark:border-white/[0.07]">
           {entries.map((entry, idx) => {
             const widthPct =
               tab === 'protein'

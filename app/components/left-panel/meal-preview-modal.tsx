@@ -11,6 +11,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import type { HydratedSavedMeal } from '@/lib/meal-utils'
+import { formatMacro } from '@/lib/nutrition-totals'
 import { formatHumanPortion } from '@/lib/portion-utils'
 import type { SavedMeal } from '@/lib/types'
 
@@ -21,10 +22,6 @@ interface MealPreviewModalProps {
   onEditMeal: (meal: SavedMeal) => void
 }
 
-function formatMacro(value: number) {
-  return Number(value.toFixed(1)).toString()
-}
-
 export function MealPreviewModal({
   meal,
   onClose,
@@ -33,7 +30,7 @@ export function MealPreviewModal({
 }: MealPreviewModalProps) {
   return (
     <Dialog open={Boolean(meal)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[460px] sm:rounded-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-surface shadow-2xl sm:max-w-[460px] sm:rounded-2xl">
         {meal && (
           <>
             <DialogHeader className="pr-6 text-left">
@@ -46,28 +43,28 @@ export function MealPreviewModal({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-white p-3 text-center tabular-nums dark:bg-[#19191f]">
+            <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-surface-inset p-3 text-center tabular-nums">
               <div className="space-y-0.5">
-                <p className="text-base font-bold text-[#FF9800]">
+                <p className="text-base font-bold text-macro-calories">
                   {Math.round(meal.totalCalories)}
                 </p>
                 <p className="text-[11px] font-medium text-muted-foreground">Calories</p>
               </div>
               <div className="space-y-0.5 border-x border-black/5 dark:border-white/10">
-                <p className="text-base font-bold text-[#2196F3]">
+                <p className="text-base font-bold text-macro-protein">
                   {formatMacro(meal.totalProtein)}g
                 </p>
                 <p className="text-[11px] font-medium text-muted-foreground">Protein</p>
               </div>
               <div className="space-y-0.5">
-                <p className="text-base font-bold text-[#4CAF50]">
+                <p className="text-base font-bold text-macro-carbs">
                   {formatMacro(meal.totalCarbs)}g
                 </p>
                 <p className="text-[11px] font-medium text-muted-foreground">Carbs</p>
               </div>
             </div>
 
-            <ul className="max-h-[45vh] divide-y divide-black/5 overflow-y-auto rounded-xl bg-white px-3.5 py-1 dark:divide-white/[0.06] dark:bg-[#19191f]">
+            <ul className="max-h-[45vh] divide-y divide-black/5 overflow-y-auto rounded-xl bg-surface-inset px-3.5 py-1 dark:divide-white/[0.06]">
               {meal.hydratedItems.map((item, idx) => (
                 <li key={`${item.food_id ?? item.name}-${idx}`} className="py-2.5">
                   <div className="flex items-start justify-between gap-3">

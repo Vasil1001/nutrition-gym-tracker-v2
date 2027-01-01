@@ -21,15 +21,21 @@ const config = {
       screens: {
         xs: '620px'
       },
-      fontFamily: {
-        chillax: ['Chillax', 'sans-serif'],
-        satoshi: ['Satoshi', 'sans-serif'],
-        'general-sans': ['General Sans', 'sans-serif'],
-        outfit: ['Outfit', 'sans-serif'],
-        supreme: ['Supreme', 'sans-serif'],
-        arima: ['Arima', 'sans-serif']
-      },
       colors: {
+        surface: {
+          DEFAULT: 'rgb(var(--surface) / <alpha-value>)',
+          inset: 'rgb(var(--surface-inset) / <alpha-value>)',
+          hover: 'rgb(var(--surface-hover) / <alpha-value>)'
+        },
+        hairline: 'var(--hairline)',
+        skeleton: {
+          DEFAULT: 'var(--skeleton)',
+          subtle: 'var(--skeleton-subtle)'
+        },
+        'macro-calories': '#FF9800',
+        'macro-protein': '#2196F3',
+        'macro-carbs': '#4CAF50',
+        'brand-lime': '#84E83B',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

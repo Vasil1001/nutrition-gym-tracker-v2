@@ -5,6 +5,7 @@ import { format } from 'date-fns'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Skeleton } from '@/components/ui/skeleton'
 import { FoodSummary } from '@/lib/types'
 import { parseSummaryDate } from '@/lib/food-summary-utils'
 import { formatPortionCount } from '@/lib/portion-utils'
@@ -15,9 +16,7 @@ const ProteinChart = dynamic(
   () => import('../charts/protein-chart').then((mod) => mod.ProteinChart),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-[220px] animate-pulse rounded-xl bg-black/5 dark:bg-[#19191f]" />
-    )
+    loading: () => <Skeleton tone="inset" className="h-[220px] rounded-xl" />
   }
 )
 
@@ -50,7 +49,7 @@ export default function SummaryModal({
 
   return (
     <Dialog open={!!selectedSummary} onOpenChange={() => setSelectedSummary(null)}>
-      <DialogContent className="mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl border-0 bg-[#f4f4f5] p-0 shadow-2xl dark:bg-[#2e3039] sm:mx-auto sm:rounded-2xl lg:max-w-3xl">
+      <DialogContent className="mx-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-xl border-0 bg-surface p-0 shadow-2xl sm:mx-auto sm:rounded-2xl lg:max-w-3xl">
         <div className="max-h-[calc(90vh-2rem)] overflow-y-auto px-4 py-5 sm:px-6">
           <DialogHeader className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-center gap-2">

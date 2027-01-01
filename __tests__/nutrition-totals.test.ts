@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateNutritionTotals } from '@/lib/nutrition-totals'
+import { calculateNutritionTotals, formatMacro } from '@/lib/nutrition-totals'
 import type { Food } from '@/lib/types'
 
 const foods: Food[] = [
@@ -43,5 +43,12 @@ describe('calculateNutritionTotals', () => {
       calories: 206,
       carbs: 0
     })
+  })
+
+  it('formats macro gram values without trailing .0', () => {
+    expect(formatMacro(47)).toBe('47')
+    expect(formatMacro(12.04)).toBe('12')
+    expect(formatMacro(12.64)).toBe('12.6')
+    expect(formatMacro(0)).toBe('0')
   })
 })

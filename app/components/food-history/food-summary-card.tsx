@@ -5,14 +5,7 @@ import { format } from 'date-fns'
 import { Trash2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+import { ConfirmDeleteDialog } from '@/components/ui/confirm-delete-dialog'
 import { FoodSummary } from '@/lib/types'
 import { parseSummaryDate } from '@/lib/food-summary-utils'
 import { cn } from '@/lib/utils'
@@ -70,7 +63,7 @@ export default function FoodSummaryCard({
     <>
       <Card
         className={cn(
-          'group cursor-pointer overflow-hidden rounded-xl border-0 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#eaeaee] active:scale-[0.985] motion-reduce:hover:translate-y-0 dark:hover:bg-[#343742]',
+          'group cursor-pointer overflow-hidden rounded-xl border-0 transition-all duration-150 hover:-translate-y-0.5 hover:bg-surface-hover active:scale-[0.985] motion-reduce:hover:translate-y-0',
           isSelected
             ? 'ring-[2px] ring-inset ring-primary dark:bg-[#323540]'
             : isProteinTargetHit
@@ -107,7 +100,7 @@ export default function FoodSummaryCard({
           </div>
 
           {/* Inner Dark Telemetry Panel */}
-          <div className="space-y-2.5 rounded-lg bg-white p-2.5 tabular-nums dark:bg-[#19191f]">
+          <div className="space-y-2.5 rounded-lg bg-surface-inset p-2.5 tabular-nums">
             {/* Calories */}
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-1 text-xs">
@@ -198,25 +191,13 @@ export default function FoodSummaryCard({
         </CardContent>
       </Card>
 
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>Delete Food Summary</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this food summary from{' '}
-              {format(parseSummaryDate(summary.date), 'MMMM dd, yyyy')}? You can undo this right after deleting.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDeleteDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        title="Delete Food Summary"
+        description={`Are you sure you want to delete this food summary from ${format(parseSummaryDate(summary.date), 'MMMM dd, yyyy')}? You can undo this right after deleting.`}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   )
 }

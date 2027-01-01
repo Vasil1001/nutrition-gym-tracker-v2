@@ -1,15 +1,13 @@
 'use client'
 
-import { useMemo } from 'react'
 import { Food, FoodSummary } from '@/lib/types'
-import { buildWeeklyCalorieBalance } from '@/lib/nutrition-analytics'
-import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import SelectedFoodList from './selected-food-list'
 import BMIDailyGoals from './BMIDailyGoals'
 import { RemainingMacroCoach } from './remaining-macro-coach'
 import { WeeklyPaceStrip } from './weekly-pace-strip'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useUserTargets } from '@/hooks/useUserTargets'
+import { useWeeklyCalorieBalance } from '@/hooks/useWeeklyCalorieBalance'
 import { useAuth } from '@/app/context/AuthContext'
 
 interface RightPanelProps {
@@ -46,29 +44,7 @@ export default function RightPanel({
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
   const selectedCount = Object.values(foodCounts).filter((c) => c > 0).length
-
-  const weekly = useMemo(() => {
-    if (targets.calories.target <= 0) return null
-    const today = new Date()
-    const hasTodaySaved = summaries.some((s) => isSameSummaryDay(s.date, today))
-    const merged: FoodSummary[] =
-      !hasTodaySaved && totals.calories > 0
-        ? [
-            ...summaries,
-            {
-              id: 'live-today',
-              date: today.toISOString(),
-              user_id: '',
-              totalCalories: totals.calories,
-              totalProtein: totals.protein,
-              totalCarbs: totals.carbs,
-              foods: []
-            }
-          ]
-        : summaries
-    const res = buildWeeklyCalorieBalance(merged, targets.calories.target, today)
-    return res.status === 'no_data' || res.status === 'no_target' ? null : res
-  }, [summaries, targets.calories.target, totals.calories, totals.protein, totals.carbs])
+  const weekly = useWeeklyCalorieBalance(summaries, targets.calories.target, totals)
 
   const handleCoachAdd = (food: Food, count: number) => {
     if (onAddSuggestion) {
@@ -79,7 +55,7 @@ export default function RightPanel({
   }
 
   return (
-    <div className="relative order-1 flex min-h-0 flex-col pt-3.5 md:order-2 md:h-full md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+    <div className="relative order-1 flex min-h-0 flex-col pt-3.5 md:order-2 md:h-full md:border-l md:border-hairline md:pl-4">
       <div className="flex min-h-0 flex-1 flex-col">
         <SelectedFoodList
           selectedFoods={selectedFoods}

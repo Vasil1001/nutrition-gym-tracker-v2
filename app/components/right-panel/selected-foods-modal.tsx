@@ -11,6 +11,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { getTodayDateInputValue, resolveSummaryTargetDate } from '@/lib/food-summary-utils'
+import { formatMacro } from '@/lib/nutrition-totals'
 import { formatHumanPortion, formatPortionCount } from '@/lib/portion-utils'
 import type { Food, FoodSummary } from '@/lib/types'
 import { PixelSaveIcon } from '@/app/components/pixel-icons'
@@ -37,10 +38,6 @@ interface SelectedFoodsModalProps {
   isSaving?: boolean
 }
 
-function formatMacro(value: number) {
-  return Number(value.toFixed(1)).toString()
-}
-
 export function SelectedFoodsModal({
   open,
   onOpenChange,
@@ -60,7 +57,7 @@ export function SelectedFoodsModal({
   const resolvedSaveDate = resolveSummaryTargetDate(effectiveSaveDate)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[540px] sm:rounded-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-surface shadow-2xl sm:max-w-[540px] sm:rounded-2xl">
         <DialogHeader className="pr-6 text-left">
           <DialogTitle className="text-lg font-bold text-foreground">
             Today&apos;s Selected Foods
@@ -71,27 +68,27 @@ export function SelectedFoodsModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-white p-3 text-center tabular-nums dark:bg-[#19191f]">
+        <div className="grid grid-cols-3 gap-2.5 rounded-xl bg-surface-inset p-3 text-center tabular-nums">
           <div className="space-y-0.5">
-            <p className="text-base font-bold text-[#FF9800]">{Math.round(totals.calories)}</p>
+            <p className="text-base font-bold text-macro-calories">{Math.round(totals.calories)}</p>
             <p className="text-[11px] font-medium text-muted-foreground">Calories</p>
           </div>
           <div className="space-y-0.5 border-x border-black/5 dark:border-white/10">
-            <p className="text-base font-bold text-[#2196F3]">{formatMacro(totals.protein)}g</p>
+            <p className="text-base font-bold text-macro-protein">{formatMacro(totals.protein)}g</p>
             <p className="text-[11px] font-medium text-muted-foreground">Protein</p>
           </div>
           <div className="space-y-0.5">
-            <p className="text-base font-bold text-[#4CAF50]">{formatMacro(totals.carbs)}g</p>
+            <p className="text-base font-bold text-macro-carbs">{formatMacro(totals.carbs)}g</p>
             <p className="text-[11px] font-medium text-muted-foreground">Carbs</p>
           </div>
         </div>
 
         {selectedEntries.length === 0 ? (
-          <div className="rounded-xl bg-white px-4 py-8 text-center text-sm text-muted-foreground dark:bg-[#19191f]">
+          <div className="rounded-xl bg-surface-inset px-4 py-8 text-center text-sm text-muted-foreground">
             No foods selected
           </div>
         ) : (
-          <ul className="max-h-[52vh] divide-y divide-black/5 overflow-y-auto rounded-xl bg-white px-3.5 py-1 dark:divide-white/[0.06] dark:bg-[#19191f]">
+          <ul className="max-h-[52vh] divide-y divide-black/5 overflow-y-auto rounded-xl bg-surface-inset px-3.5 py-1 dark:divide-white/[0.06]">
             {selectedEntries.map(({ food, count }) => {
               const scaledCal = Math.round(Number(food.calories) * count)
               const scaledProtein = formatMacro(Number(food.protein) * count)

@@ -6,6 +6,7 @@ import {
   getTodayDateInputValue,
   isSameSummaryDay,
   mergeFoodItems,
+  mergeLiveTodaySummary,
   parseSummaryDate,
   resolveSummaryTargetDate,
   resolveSummaryToFoodEntries,
@@ -186,5 +187,44 @@ describe('food-summary-utils', () => {
       ],
       missingNames: ['Discontinued Bar']
     })
+  })
+
+  it('merges transient live-today totals only when calories > 0 and today is unsaved', () => {
+    const ref = new Date(2026, 11, 21, 14, 0, 0)
+    const yesterdaySummary: FoodSummary = {
+      id: 'sum-yest',
+      user_id: 'u1',
+      date: '2026-12-20T18:00:00.000Z',
+      totalProtein: 120,
+      totalCalories: 1900,
+      totalCarbs: 180,
+      foods: []
+    }
+
+    expect(
+      mergeLiveTodaySummary([yesterdaySummary], { calories: 0, protein: 0, carbs: 0 }, ref)
+    ).toHaveLength(1)
+
+    const merged = mergeLiveTodaySummary(
+      [yesterdaySummary],
+      { calories: 850, protein: 65, carbs: 80 },
+      ref
+    )
+    expect(merged).toHaveLength(2)
+    expect(merged[1].id).toBe('live-today')
+    expect(merged[1].totalCalories).toBe(850)
+
+    const todaySaved: FoodSummary = {
+      ...yesterdaySummary,
+      id: 'sum-today',
+      date: ref.toISOString()
+    }
+    expect(
+      mergeLiveTodaySummary(
+        [yesterdaySummary, todaySaved],
+        { calories: 850, protein: 65, carbs: 80 },
+        ref
+      )
+    ).toHaveLength(2)
   })
 })

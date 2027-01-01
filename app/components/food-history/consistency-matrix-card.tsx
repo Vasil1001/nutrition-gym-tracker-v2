@@ -10,6 +10,7 @@ import {
 } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PixelFlameIcon } from '@/app/components/pixel-icons'
 
 interface ConsistencyMatrixCardProps {
@@ -112,7 +113,7 @@ export function ConsistencyMatrixCard({
   return (
     <section
       aria-label="Consistency streak matrix"
-      className="rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-4 dark:border-white/[0.09] dark:bg-[#2e3039]">
+      className="rounded-xl border border-hairline bg-surface p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
         <div className="flex items-center gap-2">
           <span className="font-semibold tracking-wider text-muted-foreground">
@@ -161,20 +162,17 @@ export function ConsistencyMatrixCard({
       </div>
 
       {isLoading ? (
-        <div className="rounded-lg border border-black/[0.06] bg-white p-4 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="rounded-lg border border-black/[0.06] bg-surface-inset p-4 dark:border-white/[0.07]">
           <div
             className="grid gap-1.5"
             style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
             {Array.from({ length: ROWS * COLS }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-7 animate-pulse rounded-[3px] bg-black/10 dark:bg-white/[0.06]"
-              />
+              <Skeleton key={idx} tone="subtle" className="h-7 rounded-[3px]" />
             ))}
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-black/[0.06] bg-white px-4 pb-3 pt-4 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="rounded-lg border border-black/[0.06] bg-surface-inset px-4 pb-3 pt-4 dark:border-white/[0.07]">
           <div className="-mx-1.5 overflow-x-auto px-1.5 py-1">
             <div className="min-w-[640px]">
               {/* Chronological month headers across all 22 columns */}

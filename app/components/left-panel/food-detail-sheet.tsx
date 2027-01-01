@@ -18,6 +18,7 @@ import type { UpdateFoodInput } from '@/hooks/useFoodData'
 import type { Food } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { EditFoodForm } from './edit-food-form'
+import { MacroBarGrid } from './macro-bar-grid'
 import { PortionUnitPicker } from './portion-unit-picker'
 
 interface FoodDetailSheetProps {
@@ -36,10 +37,6 @@ const PREVIEW_BENCHMARKS = {
   protein: 40,
   carbs: 60
 } as const
-
-function formatMacro(value: number) {
-  return Number(value.toFixed(1)).toString()
-}
 
 export function FoodDetailSheet({
   food,
@@ -124,7 +121,7 @@ export function FoodDetailSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="w-full overflow-y-auto border-l border-black/10 bg-[#f4f4f5] p-5 dark:border-white/10 dark:bg-[#2e3039] sm:max-w-md">
+        className="w-full overflow-y-auto border-l border-hairline bg-surface p-5 sm:max-w-md">
         {food && portionContext && (
           <div className="space-y-5">
             <SheetHeader className="space-y-1 pr-6 text-left">
@@ -141,12 +138,12 @@ export function FoodDetailSheet({
               </SheetDescription>
             </SheetHeader>
 
-            <div className="flex items-start gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs text-muted-foreground dark:bg-[#19191f]">
+            <div className="flex items-start gap-2 rounded-xl bg-surface-inset px-3.5 py-2.5 text-xs text-muted-foreground">
               <PixelScaleIcon width={14} height={14} className="mt-0.5" />
               <span className="leading-relaxed">{portionContext.visualCue}</span>
             </div>
 
-            <div role="tablist" aria-label="Food detail tabs" className="grid grid-cols-2 gap-1 rounded-xl bg-black/5 p-1 dark:bg-[#19191f]">
+            <div role="tablist" aria-label="Food detail tabs" className="grid grid-cols-2 gap-1 rounded-xl bg-black/5 p-1 dark:bg-surface-inset">
               {(['portion', 'edit'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -154,7 +151,7 @@ export function FoodDetailSheet({
                   role="tab"
                   aria-selected={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
-                  className={cn('h-8 rounded-lg text-xs font-semibold transition-colors', activeTab === tab ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]' : 'text-muted-foreground hover:text-foreground')}>
+                  className={cn('h-8 rounded-lg text-xs font-semibold transition-colors', activeTab === tab ? 'bg-white text-foreground shadow-sm dark:bg-surface' : 'text-muted-foreground hover:text-foreground')}>
                   {tab === 'portion' ? 'Log Portion' : 'Edit Food'}
                 </button>
               ))}
@@ -259,26 +256,18 @@ export function FoodDetailSheet({
                 </div>
 
                 {/* Live scaled macro preview matching FoodCard (Calories · Protein · Carbs) */}
-                <div className="rounded-xl bg-white p-3.5 dark:bg-[#19191f]">
+                <div className="rounded-xl bg-surface-inset p-3.5">
                   <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-medium">Preview</span>
                     <span className="tabular-nums">{formatScaledServing(food.serving_size, effectiveMultiplier)}</span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 text-left tabular-nums">
-                    {[
-                      { label: 'Calories', value: `${Math.round(food.calories * effectiveMultiplier)}`, fill: Math.min(100, ((food.calories * effectiveMultiplier) / PREVIEW_BENCHMARKS.calories) * 100), color: '#FF9800' },
-                      { label: 'Protein', value: `${formatMacro(food.protein * effectiveMultiplier)}g`, fill: Math.min(100, ((food.protein * effectiveMultiplier) / PREVIEW_BENCHMARKS.protein) * 100), color: '#2196F3' },
-                      { label: 'Carbs', value: `${formatMacro(food.carbs * effectiveMultiplier)}g`, fill: Math.min(100, ((food.carbs * effectiveMultiplier) / PREVIEW_BENCHMARKS.carbs) * 100), color: '#4CAF50' }
-                    ].map((col) => (
-                      <div key={col.label} className="min-w-0 space-y-1">
-                        <div className="text-sm font-semibold leading-tight text-foreground">{col.value}</div>
-                        <div className="text-[11px] leading-tight text-muted-foreground">{col.label}</div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#2e3039]">
-                          <div className="h-full rounded-[2px] transition-all duration-300" style={{ width: `${col.fill.toFixed(0)}%`, backgroundColor: col.color }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <MacroBarGrid
+                    calories={food.calories * effectiveMultiplier}
+                    protein={food.protein * effectiveMultiplier}
+                    carbs={food.carbs * effectiveMultiplier}
+                    benchmarks={PREVIEW_BENCHMARKS}
+                    gapClassName="gap-3"
+                  />
                 </div>
 
                 {/* Actions */}

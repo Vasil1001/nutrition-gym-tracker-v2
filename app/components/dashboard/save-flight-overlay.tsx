@@ -117,7 +117,7 @@ export function SaveFlightOverlay({ payload, onComplete }: SaveFlightOverlayProp
         top: `${startY}px`,
         transform: 'translate3d(-50%, -50%, 0)'
       }}
-      className="pointer-events-none fixed z-50 w-52 rounded-xl border border-emerald-500/40 bg-[#f4f4f5]/95 p-3 shadow-2xl backdrop-blur-md dark:bg-[#2e3039]/95">
+      className="pointer-events-none fixed z-50 w-56 rounded-xl border border-emerald-500/40 bg-surface/95 p-3 shadow-2xl backdrop-blur-md">
       <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
           <Check className="h-3 w-3" />
@@ -126,18 +126,18 @@ export function SaveFlightOverlay({ payload, onComplete }: SaveFlightOverlayProp
           Saved {payload.itemCount} {payload.itemCount === 1 ? 'item' : 'items'}
         </span>
       </div>
-      <div className="mt-2 flex items-center gap-3 text-[11px] font-medium tabular-nums text-muted-foreground">
+      <div className="mt-2 flex items-center gap-2.5 text-[11px] font-medium tabular-nums text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF9800]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-macro-calories" />
           {Math.round(payload.calories)} cal
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2196F3]" />
-          {Math.round(payload.protein)}g P
+          <span className="h-1.5 w-1.5 rounded-full bg-macro-protein" />
+          {Math.round(payload.protein)}g protein
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#4CAF50]" />
-          {Math.round(payload.carbs)}g C
+          <span className="h-1.5 w-1.5 rounded-full bg-macro-carbs" />
+          {Math.round(payload.carbs)}g carbs
         </span>
       </div>
     </div>

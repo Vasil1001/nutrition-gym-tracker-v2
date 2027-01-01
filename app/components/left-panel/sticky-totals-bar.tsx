@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
-import { Button } from '@/components/ui/button'
+import { useWeeklyCalorieBalance } from '@/hooks/useWeeklyCalorieBalance'
 import { MacroKey } from '@/app/components/macro-tooltip'
-import { buildWeeklyCalorieBalance } from '@/lib/nutrition-analytics'
-import { isSameSummaryDay } from '@/lib/food-summary-utils'
+import { MACRO_COLORS } from '@/lib/macro-colors'
 import type { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import {
@@ -15,6 +14,7 @@ import {
   StickyMeterItem,
   StickyStatusMeta
 } from './sticky-totals-views'
+import { StickyTotalsMobileBar } from './sticky-totals-mobile-bar'
 
 interface StickyTotalsBarProps {
   totals: {
@@ -28,12 +28,6 @@ interface StickyTotalsBarProps {
   onSaveDay: () => void
   isSaving?: boolean
 }
-
-const MACRO_COLORS = {
-  calories: '#FF9800',
-  protein: '#2196F3',
-  carbs: '#4CAF50'
-} as const
 
 function getInlineStatusMeta(key: MacroKey, current: number, target: number): StickyStatusMeta {
   const remaining = Math.round(target - current)
@@ -126,28 +120,7 @@ export default function StickyTotalsBar({
   const hasSelection = Object.values(foodCounts).some((count) => count > 0)
 
   const calTarget = targets.calories.target
-  const weeklyBalance = useMemo(() => {
-    if (calTarget <= 0) return null
-    const today = new Date()
-    const hasTodaySaved = summaries.some((s) => isSameSummaryDay(s.date, today))
-    const mergedSummaries: FoodSummary[] =
-      !hasTodaySaved && totals.calories > 0
-        ? [
-            ...summaries,
-            {
-              id: 'live-today',
-              date: today.toISOString(),
-              user_id: '',
-              totalCalories: totals.calories,
-              totalProtein: totals.protein,
-              totalCarbs: totals.carbs,
-              foods: []
-            }
-          ]
-        : summaries
-    const result = buildWeeklyCalorieBalance(mergedSummaries, calTarget, today)
-    return result.status === 'no_data' || result.status === 'no_target' ? null : result
-  }, [summaries, calTarget, totals.calories, totals.protein, totals.carbs])
+  const weeklyBalance = useWeeklyCalorieBalance(summaries, calTarget, totals)
   const proTarget = targets.protein.target
   const carbTarget = targets.carbs.target
   const calCurrent = Math.round(totals.calories)
@@ -221,94 +194,22 @@ export default function StickyTotalsBar({
 
   return (
     <>
-      {/* Compact sticky mobile bar (< sm) */}
-      <div
-        className={cn(
-          'sticky top-2.5 z-30 mb-4 mt-2 rounded-xl bg-[#f4f4f5] px-3.5 py-2.5 transition-all duration-200 dark:bg-[#2e3039] sm:hidden',
-          isStuck &&
-            'rounded-2xl border border-black/10 bg-white/80 shadow-[0_12px_36px_rgba(0,0,0,0.18)] backdrop-blur-xl dark:border-white/[0.16] dark:bg-[#2e3039]/75'
-        )}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5 text-[11px] font-semibold tabular-nums text-foreground">
-            {meters.map((meter) => {
-              const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
-              return (
-                <span
-                  key={meter.key}
-                  className={cn(
-                    'inline-flex items-center gap-1 whitespace-nowrap',
-                    statusMeta.valueClass
-                  )}>
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ backgroundColor: statusMeta.barColor }}
-                  />
-                  <span className="sr-only">{meter.label}: </span>
-                  {meter.compactValue}
-                </span>
-              )
-            })}
-          </div>
+      <StickyTotalsMobileBar
+        meters={meters}
+        getStatusMeta={getInlineStatusMeta}
+        mobileStatus={mobileStatus}
+        isStuck={isStuck}
+        hasSelection={hasSelection}
+        isSaving={isSaving}
+        onClear={onClear}
+        onSaveDay={onSaveDay}
+      />
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {hasSelection && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onClear}
-                disabled={isSaving}
-                className="h-7 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-[#19191f]">
-                Clear
-              </Button>
-            )}
-            <Button
-              type="button"
-              size="sm"
-              onClick={onSaveDay}
-              disabled={!hasSelection || isSaving}
-              className="h-7 rounded-md px-2.5 text-xs font-semibold">
-              {isSaving ? 'Saving...' : 'Save'}
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-1.5 grid grid-cols-3 gap-2">
-          {meters.map((meter) => {
-            const statusMeta = getInlineStatusMeta(meter.key, meter.current, meter.target)
-            const fillPct =
-              meter.target > 0 ? Math.min(100, (meter.current / meter.target) * 100) : 0
-            return (
-              <div
-                key={meter.key}
-                className="h-1 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
-                <div
-                  className="h-full rounded-[2px] transition-all duration-300"
-                  style={{ width: `${fillPct.toFixed(1)}%`, backgroundColor: statusMeta.barColor }}
-                />
-              </div>
-            )
-          })}
-        </div>
-
-        <p
-          className={cn(
-            'mt-1 text-[11px] font-medium tabular-nums',
-            mobileStatus.tone === 'hit'
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : mobileStatus.tone === 'over'
-                ? 'text-[#FF9800]'
-                : 'text-muted-foreground'
-          )}>
-          {mobileStatus.text}
-        </p>
-      </div>
-
-      {/* Desktop (>= sm): Static 4-Block Architectural Row (flush bottom hairline joins cleanly with vertical panel divider) */}
+      {/* Desktop (>= sm): Static 4-Block Architectural Row */}
       <div
         aria-hidden={isStuck || undefined}
         className={cn(
-          'hidden border-b border-black/10 bg-background dark:border-white/[0.09] sm:block',
+          'hidden border-b border-hairline bg-background sm:block',
           isStuck && 'pointer-events-none invisible'
         )}>
         <ArchitecturalKpiRow
@@ -340,7 +241,7 @@ export default function StickyTotalsBar({
       {isStuck && (
         <div className="pointer-events-none fixed inset-x-0 top-2.5 z-30 hidden sm:block">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <div className="pointer-events-auto rounded-2xl border border-black/10 bg-white/80 shadow-[0_12px_36px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.16] dark:bg-[#2e3039]/75 dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <div className="pointer-events-auto rounded-2xl border border-black/10 bg-white/80 shadow-[0_12px_36px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.55)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.16] dark:bg-surface/75 dark:shadow-[0_16px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)]">
               <PinnedGlassRow
                 meters={meters}
                 getStatusMeta={getInlineStatusMeta}

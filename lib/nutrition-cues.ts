@@ -459,9 +459,9 @@ function formatCalorieReason(food: Food): string {
   const p = Math.round(food.protein)
   const c = Math.round(food.carbs)
   if (food.carbs > food.protein * 2) {
-    return `+${cal} cal · ${c}g C`
+    return `+${cal} cal · ${c}g carbs`
   }
-  return `+${cal} cal · ${p}g P`
+  return `+${cal} cal · ${p}g protein`
 }
 
 /**
@@ -503,7 +503,7 @@ export function suggestFoodsToCompleteDay(
       .map((food) => ({
         food,
         tag: food.calories / Math.max(food.protein, 1) < 7 ? 'Lean pick' : 'Protein boost',
-        reason: `+${Math.round(food.protein)}g P · ${Math.round(food.calories)} cal`
+        reason: `+${Math.round(food.protein)}g protein · ${Math.round(food.calories)} cal`
       }))
   }
 
@@ -524,7 +524,7 @@ export function suggestFoodsToCompleteDay(
       .map((food) => ({
         food,
         tag: 'Carb fuel',
-        reason: `+${Math.round(food.carbs)}g C · ${Math.round(food.calories)} cal`
+        reason: `+${Math.round(food.carbs)}g carbs · ${Math.round(food.calories)} cal`
       }))
   }
 

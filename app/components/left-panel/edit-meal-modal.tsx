@@ -19,6 +19,7 @@ import {
   type HydratedMealItem,
   type NewMealPayload
 } from '@/lib/meal-utils'
+import { formatMacro } from '@/lib/nutrition-totals'
 import { formatHumanPortion, formatPortionCount, roundPortionCount } from '@/lib/portion-utils'
 import type { UpdateMealInput } from '@/hooks/useMeals'
 import type { Food, MealItem, SavedMeal } from '@/lib/types'
@@ -55,7 +56,6 @@ function toCleanMealItem(item: HydratedMealItem): MealItem {
   }
 }
 
-const formatMacro = (value: number) => Number(value.toFixed(1)).toString()
 const matchesFood = (item: MealItem, food: Food) =>
   food.id !== undefined && item.food_id !== undefined
     ? item.food_id === food.id
@@ -167,7 +167,7 @@ export function EditMealModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[480px] sm:rounded-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-surface shadow-2xl sm:max-w-[480px] sm:rounded-2xl">
         <DialogHeader>
           <DialogTitle>{isCreating ? 'New Meal' : 'Edit Meal'}</DialogTitle>
           <DialogDescription>
@@ -204,9 +204,9 @@ export function EditMealModal({
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-muted-foreground">Ingredients ({items.length})</span>
               <span className="flex items-center gap-2.5 font-semibold tabular-nums">
-                <span className="text-[#FF9800]">{Math.round(totals.totalCalories)} cal</span>
-                <span className="text-[#2196F3]">{formatMacro(totals.totalProtein)}g protein</span>
-                <span className="text-[#4CAF50]">{formatMacro(totals.totalCarbs)}g carbs</span>
+                <span className="text-macro-calories">{Math.round(totals.totalCalories)} cal</span>
+                <span className="text-macro-protein">{formatMacro(totals.totalProtein)}g protein</span>
+                <span className="text-macro-carbs">{formatMacro(totals.totalCarbs)}g carbs</span>
               </span>
             </div>
 

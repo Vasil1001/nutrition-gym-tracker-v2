@@ -283,3 +283,30 @@ export function resolveSummaryToFoodEntries(
 
   return { matched, missingNames }
 }
+
+/**
+ * Appends a transient synthetic "live-today" summary when the user has unsaved
+ * calories logged today and no saved summary exists for today yet.
+ */
+export function mergeLiveTodaySummary(
+  summaries: FoodSummary[],
+  totals: { calories: number; protein: number; carbs: number },
+  referenceDate: Date = new Date()
+): FoodSummary[] {
+  if (totals.calories <= 0) return summaries
+  const hasTodaySaved = summaries.some((summary) => isSameSummaryDay(summary.date, referenceDate))
+  if (hasTodaySaved) return summaries
+
+  return [
+    ...summaries,
+    {
+      id: 'live-today',
+      date: referenceDate.toISOString(),
+      user_id: '',
+      totalCalories: totals.calories,
+      totalProtein: totals.protein,
+      totalCarbs: totals.carbs,
+      foods: []
+    }
+  ]
+}
