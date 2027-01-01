@@ -89,14 +89,14 @@ export default function SelectedFoodList({
   return (
     <div
       data-save-source="selected-food-list"
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-black/5 bg-[#f4f4f5] dark:border-transparent dark:bg-[#2e3039]">
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-black/5 bg-surface dark:border-transparent">
       {renderTopSlot?.(() => setIsExpandOpen(true))}
 
       <div className="flex min-h-0 flex-1 flex-col p-2">
         {subHeaderSlot && <div className="mb-2 shrink-0">{subHeaderSlot}</div>}
 
         {!hasSelectedFoods ? (
-          <div className="flex min-h-[180px] flex-1 items-center justify-center rounded-lg bg-white text-muted-foreground dark:bg-[#19191f]">
+          <div className="flex min-h-[180px] flex-1 items-center justify-center rounded-lg bg-surface-inset text-muted-foreground">
             No foods selected
           </div>
         ) : (
@@ -111,20 +111,20 @@ export default function SelectedFoodList({
                   aria-label="Expand selected foods"
                   title="Expand selected foods"
                   onClick={() => setIsExpandOpen(true)}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-[#19191f]">
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-surface-inset">
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
 
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-surface-inset">
               <Table
                 className="table-fixed"
-                containerClassName="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-thumb]:bg-clip-content [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-2.5">
+                containerClassName="gram-scrollbar-inset min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-1.5 pb-1.5">
                 <SelectedColGroup />
-                <TableHeader className="sticky top-0 z-10 bg-white dark:bg-[#19191f] [&_tr]:border-0">
-                  <TableRow className="border-0 shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] hover:bg-white dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)] dark:hover:bg-[#19191f]">
-                    <TableHead className="rounded-tl-lg pl-2 pr-0.5 text-left text-[11px] font-medium hover:bg-white dark:hover:bg-[#19191f] xl:text-xs">
+                <TableHeader className="sticky top-0 z-10 bg-surface-inset [&_tr]:border-0">
+                  <TableRow className="border-0 shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] hover:bg-surface-inset dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
+                    <TableHead className="rounded-tl-lg pl-2 pr-0.5 text-left text-[11px] font-medium hover:bg-surface-inset xl:text-xs">
                       #
                     </TableHead>
                     <TableHead className="px-1.5 text-[11px] font-medium xl:text-xs">
@@ -144,7 +144,7 @@ export default function SelectedFoodList({
                     const scaledProtein = Number((Number(food.protein) * count).toFixed(1))
                     return (
                       <TableRow
-                        className="group border-b border-black/5 focus-within:bg-[#f4f4f5] hover:bg-[#f4f4f5] dark:border-white/[0.08] dark:focus-within:bg-[#2e3039] dark:hover:bg-[#2e3039]"
+                        className="group border-b border-black/5 focus-within:bg-surface hover:bg-surface dark:border-white/[0.08]"
                         key={food.id ?? food.name}>
                         <TableCell className="whitespace-nowrap py-2 pl-1.5 pr-0.5 text-left font-mono font-semibold tabular-nums text-emerald-600 dark:text-[#84E83B]">
                           {onOpenFoodDetail ? (
@@ -165,7 +165,7 @@ export default function SelectedFoodList({
                             subtitle={`${formatHumanPortion(food.serving_size, count)} · ${scaledCal} cal · ${scaledProtein}g protein`}
                             className="font-medium"
                           />
-                          <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-[#f4f4f5] via-[#f4f4f5] to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 dark:from-[#2e3039] dark:via-[#2e3039]">
+                          <div className="pointer-events-none absolute inset-y-0 right-1 flex items-center gap-1 bg-gradient-to-l from-surface via-surface to-transparent pl-5 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
                             <button
                               type="button"
                               aria-label={`Remove one ${food.name}`}
@@ -197,10 +197,10 @@ export default function SelectedFoodList({
               </Table>
 
               {/* Recessed Tint Totals footer framed inside table dark border */}
-              <div className="shrink-0 bg-white p-1.5 pb-[7px] dark:bg-[#19191f]">
+              <div className="shrink-0 bg-surface-inset p-1.5 pb-[7px]">
                 <div
                   data-selected-totals
-                  className="flex items-center justify-between gap-2 rounded-md border border-white bg-[#f4f4f5] px-2.5 py-2 text-xs tabular-nums dark:border-[#19191f] dark:bg-[#2e3039]">
+                  className="flex items-center justify-between gap-2 rounded-md border border-surface-inset bg-surface px-2.5 py-2 text-xs tabular-nums">
                   <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                     Totals ({selectedEntries.length})
                   </span>

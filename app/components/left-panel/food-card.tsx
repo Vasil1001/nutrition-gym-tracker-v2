@@ -3,35 +3,18 @@
 import { useState } from 'react'
 import { ChevronDown, Minus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+import { ConfirmDeleteDialog } from '@/components/ui/confirm-delete-dialog'
 import { TruncatedText } from '@/components/ui/truncated-text'
 import { formatPortionCount } from '@/lib/portion-utils'
 import { FoodCardProps } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { MacroBarGrid } from './macro-bar-grid'
 
 const MEAL_BENCHMARKS = {
   calories: 500,
   protein: 40,
   carbs: 60
 } as const
-
-const MACRO_COLORS = {
-  calories: '#FF9800',
-  protein: '#2196F3',
-  carbs: '#4CAF50'
-} as const
-
-function formatMacro(value: number) {
-  return Number(value.toFixed(1)).toString()
-}
 
 export default function FoodCard({
   food,
@@ -53,30 +36,6 @@ export default function FoodCard({
     setShowDeleteDialog(false)
   }
 
-  const macroCols = [
-    {
-      key: 'calories' as const,
-      label: 'Calories',
-      value: `${Math.round(food.calories)}`,
-      fill: Math.min(100, (food.calories / MEAL_BENCHMARKS.calories) * 100),
-      color: MACRO_COLORS.calories
-    },
-    {
-      key: 'protein' as const,
-      label: 'Protein',
-      value: `${formatMacro(food.protein)}g`,
-      fill: Math.min(100, (food.protein / MEAL_BENCHMARKS.protein) * 100),
-      color: MACRO_COLORS.protein
-    },
-    {
-      key: 'carbs' as const,
-      label: 'Carbs',
-      value: `${formatMacro(food.carbs)}g`,
-      fill: Math.min(100, (food.carbs / MEAL_BENCHMARKS.carbs) * 100),
-      color: MACRO_COLORS.carbs
-    }
-  ]
-
   return (
     <div>
       <Card
@@ -87,7 +46,7 @@ export default function FoodCard({
           'group relative flex h-full cursor-pointer select-none flex-col justify-between rounded-xl border-0 p-3 transition-all duration-150 active:scale-[0.985]',
           isSelected
             ? 'ring-[2px] ring-inset ring-primary dark:bg-[#323540]'
-            : 'ring-1 ring-inset ring-black/5 hover:bg-[#eaeaee] dark:ring-transparent dark:hover:bg-[#343742]'
+            : 'ring-1 ring-inset ring-black/5 hover:bg-surface-hover dark:ring-transparent'
         )}>
         {isNew && (
           <span
@@ -122,14 +81,14 @@ export default function FoodCard({
                 type="button"
                 aria-label={`Choose portion size for ${food.name}`}
                 onClick={onOpenDetail}
-                className="relative z-10 mt-0.5 flex max-w-full items-center gap-1 rounded px-0 font-supreme text-xs tabular-nums leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                className="relative z-10 mt-0.5 flex max-w-full items-center gap-1 rounded px-0 text-xs tabular-nums leading-4 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <TruncatedText text={servingLabel} className="min-w-0 truncate" />
                 <ChevronDown className="h-3 w-3 shrink-0 opacity-70" />
               </button>
             ) : (
               <TruncatedText
                 text={servingLabel}
-                className="mt-0.5 w-full font-supreme text-xs tabular-nums leading-4 text-muted-foreground"
+                className="mt-0.5 w-full text-xs tabular-nums leading-4 text-muted-foreground"
               />
             )}
           </div>
@@ -177,51 +136,23 @@ export default function FoodCard({
           </div>
         </div>
 
-        {/* 3-Col Left-Aligned Value-over-Label Macro Bars (Calories · Protein · Carbs) */}
-        <div className="grid grid-cols-3 gap-2.5 text-left tabular-nums">
-          {macroCols.map((col) => (
-            <div key={col.key} className="min-w-0 space-y-1">
-              <div
-                className={cn(
-                  'text-sm font-semibold leading-tight',
-                  col.value === '0g' ? 'text-muted-foreground/60' : 'text-foreground'
-                )}>
-                {col.value}
-              </div>
-              <div
-                className={cn(
-                  'text-[11px] leading-tight',
-                  activeSortMetric === col.key
-                    ? 'font-semibold text-foreground'
-                    : 'text-muted-foreground'
-                )}>
-                {col.label}
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-black/10 dark:bg-[#19191f]">
-                <div
-                  className="h-full rounded-[2px] transition-all duration-300"
-                  style={{ width: `${col.fill.toFixed(0)}%`, backgroundColor: col.color }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <MacroBarGrid
+          calories={food.calories}
+          protein={food.protein}
+          carbs={food.carbs}
+          benchmarks={MEAL_BENCHMARKS}
+          activeSortMetric={activeSortMetric}
+          dimZeroGrams
+        />
       </Card>
 
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>Delete Food Card</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete {food.name}? You can undo this right after deleting.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>Delete</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDeleteDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        title="Delete Food Card"
+        description={`Are you sure you want to delete ${food.name}? You can undo this right after deleting.`}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   )
 }

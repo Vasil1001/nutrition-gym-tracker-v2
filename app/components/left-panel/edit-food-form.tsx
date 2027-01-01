@@ -3,15 +3,8 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ConfirmDeleteDialog } from '@/components/ui/confirm-delete-dialog'
 import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
 import { SERVING_SIZE_QUICK_CHIPS } from '@/lib/portion-utils'
 import type { UpdateFoodInput } from '@/hooks/useFoodData'
 import type { Food } from '@/lib/types'
@@ -26,7 +19,7 @@ interface EditFoodFormProps {
 }
 
 const INPUT_CLASS =
-  'h-10 rounded-xl border border-black/10 bg-white px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15 dark:bg-[#19191f]'
+  'h-10 rounded-xl border border-black/10 bg-surface-inset px-3.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-primary/70 focus-visible:ring-1 focus-visible:ring-primary/50 dark:border-white/15'
 
 export function EditFoodForm({
   food,
@@ -240,24 +233,13 @@ export function EditFoodForm({
         )}
       </form>
 
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>Delete Food</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete {food.name}? You can undo this right after deleting.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>
-              Delete
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDeleteDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        title="Delete Food"
+        description={`Are you sure you want to delete ${food.name}? You can undo this right after deleting.`}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   )
 }

@@ -1,12 +1,3 @@
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@700,500,300,400&f[]=general-sans@500,300,600,400,700&f[]=supreme@800,400,200,100,300,500,700&f[]=outfit@400,900,800,300,500,600,200,100,700&display=swap');
-
-@font-face {
-  font-family: 'Chillax';
-  src: url('/fonts/Chillax-Regular.otf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -38,6 +29,14 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --surface: 244 244 245;
+    --surface-inset: 255 255 255;
+    --surface-hover: 234 234 238;
+    --hairline: rgba(0, 0, 0, 0.1);
+    --skeleton: rgba(0, 0, 0, 0.1);
+    --skeleton-subtle: rgba(0, 0, 0, 0.06);
+    --scrollbar-thumb-bg: rgba(0, 0, 0, 0.15);
+    --scrollbar-thumb-hover-bg: rgba(0, 0, 0, 0.25);
   }
 
   .dark {
@@ -65,6 +64,14 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --surface: 46 48 57;
+    --surface-inset: 25 25 31;
+    --surface-hover: 53 56 68;
+    --hairline: rgba(255, 255, 255, 0.09);
+    --skeleton: rgba(255, 255, 255, 0.08);
+    --skeleton-subtle: rgba(255, 255, 255, 0.05);
+    --scrollbar-thumb-bg: #2e3039;
+    --scrollbar-thumb-hover-bg: #3d4150;
   }
 
   * {
@@ -97,6 +104,59 @@
 
   .hover\:scrollbar-thumb-muted-foreground\/30:hover::-webkit-scrollbar-thumb {
     --thumb-color: rgb(160 160 160 / 0.3);
+  }
+
+  /* Sleek shared scrollbars used across food/meal lists & inset tables */
+  .gram-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .gram-scrollbar::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .gram-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .gram-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb-bg);
+    border-radius: 9999px;
+  }
+
+  .gram-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover-bg);
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar-track {
+    background: transparent;
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb-bg);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  .gram-scrollbar-inset::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover-bg);
   }
 
   @keyframes history-card-arrive {

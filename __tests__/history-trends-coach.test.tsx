@@ -38,14 +38,12 @@ import { RemainingMacroCoach } from '@/app/components/right-panel/remaining-macr
 import { WeeklyPaceStrip } from '@/app/components/right-panel/weekly-pace-strip'
 import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import StickyTotalsBar from '@/app/components/left-panel/sticky-totals-bar'
-import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
 import { AdherenceHeatmapCard } from '@/app/components/trends/adherence-heatmap-card'
-import { WeeklyComparisonCard } from '@/app/components/trends/weekly-comparison-card'
 import { WeeklyCalorieBalanceCard } from '@/app/components/trends/weekly-calorie-balance-card'
 import { TopFoodsBreakdownCard } from '@/app/components/trends/top-foods-breakdown-card'
 import { ConsistencyMatrixCard } from '@/app/components/food-history/consistency-matrix-card'
-import { MacroEqualizerCard } from '@/app/components/trends/macro-equalizer-card'
+import { MacroEqualizerPanel } from '@/app/components/charts/macro-equalizer-panel'
 import { ProteinChart } from '@/app/components/charts/protein-chart'
 
 const REF_DATE = new Date(2026, 11, 20, 14, 0, 0)
@@ -240,29 +238,6 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     useDashboardPrefsStore.getState().setKpiMeter('blocks')
   })
 
-  it('DashboardMomentumStrip shows 🔥 streak pill only when >= 2 consecutive days hit', () => {
-    const { rerender } = render(
-      <DashboardMomentumStrip
-        summaries={[sampleSummaries[0]]}
-        proteinTarget={150}
-        referenceDate={REF_DATE}
-      />
-    )
-    expect(screen.queryByRole('link', { name: /Protein streak/i })).not.toBeInTheDocument()
-
-    rerender(
-      <DashboardMomentumStrip
-        summaries={sampleSummaries}
-        proteinTarget={150}
-        referenceDate={REF_DATE}
-      />
-    )
-    const streakLink = screen.getByRole('link', { name: 'Protein streak: 2 days' })
-    expect(streakLink).toHaveAttribute('href', '/trends')
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history')
-    expect(screen.getByRole('link', { name: 'Trends' })).toHaveAttribute('href', '/trends')
-  })
-
   it('FoodHistoryCards filters by Goal Hit / Under Target, searches by food name, and switches to List view', async () => {
     const user = userEvent.setup()
 
@@ -315,17 +290,12 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(onLogDayAgain).toHaveBeenCalledWith(sampleSummaries[0])
   })
 
-  it('renders AdherenceHeatmapCard, WeeklyComparisonCard, and TopFoodsBreakdownCard interactively', async () => {
+  it('renders AdherenceHeatmapCard and TopFoodsBreakdownCard interactively', async () => {
     const user = userEvent.setup()
 
     render(
       <div>
         <AdherenceHeatmapCard
-          summaries={sampleSummaries}
-          proteinTarget={150}
-          referenceDate={REF_DATE}
-        />
-        <WeeklyComparisonCard
           summaries={sampleSummaries}
           proteinTarget={150}
           referenceDate={REF_DATE}
@@ -338,16 +308,13 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getByText('2/28 days hit · 4 logged')).toBeInTheDocument()
     expect(screen.getByText('Best 2d')).toBeInTheDocument()
 
-    expect(screen.getByText('This Week vs Prior Week')).toBeInTheDocument()
-    expect(screen.getByText('3d logged vs 1d prior')).toBeInTheDocument()
-
     expect(screen.getByText('Top Foods & Protein Sources')).toBeInTheDocument()
     expect(screen.getByText('Chicken Breast')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Most Logged' }))
     expect(screen.getByText('White Rice')).toBeInTheDocument()
   })
 
-  it('renders ConsistencyMatrixCard and MacroEqualizerCard with real summaries', () => {
+  it('renders ConsistencyMatrixCard and MacroEqualizerPanel with real summaries', () => {
     render(
       <div>
         <ConsistencyMatrixCard
@@ -355,7 +322,7 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
           proteinTarget={150}
           referenceDate={REF_DATE}
         />
-        <MacroEqualizerCard
+        <MacroEqualizerPanel
           summaries={sampleSummaries}
           targets={{ calories: 2000, protein: 150 }}
           referenceDate={REF_DATE}

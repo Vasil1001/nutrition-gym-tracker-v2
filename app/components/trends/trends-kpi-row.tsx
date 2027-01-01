@@ -7,6 +7,7 @@ import {
   PixelProteinIcon,
   PixelTargetIcon
 } from '@/app/components/pixel-icons'
+import { KpiRowSkeleton } from '@/app/components/shared/kpi-row-skeleton'
 import { TrendRange } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -98,37 +99,15 @@ export function TrendsKpiRow({
   const rangeTag = range === 'all' ? 'ALL' : range.toUpperCase()
 
   if (isLoading) {
-    return (
-      <div
-        aria-hidden="true"
-        className="border-b border-black/10 bg-background dark:border-white/[0.09]">
-        <div className="grid grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, idx) => (
-            <div
-              key={idx}
-              className={cn(
-                'py-4',
-                idx === 0 && 'border-b border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0',
-                idx === 1 && 'border-b border-black/10 pl-4 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r',
-                idx === 2 && 'border-r border-black/10 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5',
-                idx === 3 && 'pl-4 sm:pl-5'
-              )}>
-              <div className="h-4 w-24 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-              <div className="mt-2 h-9 w-28 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-              <div className="mt-3 h-1 w-full animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
-            </div>
-          ))}
-        </div>
-      </div>
-    )
+    return <KpiRowSkeleton variant="trends" />
   }
 
   return (
-    <div className="border-b border-black/10 bg-background dark:border-white/[0.09]">
+    <div className="border-b border-hairline bg-background">
       <h1 className="sr-only">Nutrition Trends</h1>
       <div className="grid grid-cols-2 tabular-nums xl:grid-cols-4">
         {/* 01 / AVG KCAL */}
-        <div className="border-b border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:border-b-0">
+        <div className="border-b border-r border-hairline py-4 pr-4 sm:pr-5 xl:border-b-0">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
@@ -161,7 +140,7 @@ export function TrendsKpiRow({
         </div>
 
         {/* 02 / AVG PROTEIN */}
-        <div className="border-b border-black/10 p-4 pr-0 dark:border-white/[0.09] sm:px-5 xl:border-b-0 xl:border-r">
+        <div className="border-b border-hairline p-4 pr-0 sm:px-5 xl:border-b-0 xl:border-r">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
@@ -189,7 +168,7 @@ export function TrendsKpiRow({
         </div>
 
         {/* 03 / AVG CARBS */}
-        <div className="border-r border-black/10 py-4 pr-4 dark:border-white/[0.09] sm:pr-5 xl:px-5">
+        <div className="border-r border-hairline py-4 pr-4 sm:pr-5 xl:px-5">
           <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
@@ -241,7 +220,7 @@ export function TrendsKpiRow({
             <div
               role="group"
               aria-label="Select time range"
-              className="inline-flex shrink-0 items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+              className="inline-flex shrink-0 items-center rounded-md border border-hairline bg-surface p-0.5 dark:bg-surface-inset">
               {rangeOptions.map((option) => (
                 <button
                   key={option.value}
@@ -251,7 +230,7 @@ export function TrendsKpiRow({
                   className={cn(
                     'rounded-[4px] px-2 py-1 font-mono text-[11px] font-medium transition-colors',
                     range === option.value
-                      ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                      ? 'bg-white text-foreground shadow-sm dark:bg-surface'
                       : 'text-muted-foreground hover:text-foreground'
                   )}>
                   {option.label}

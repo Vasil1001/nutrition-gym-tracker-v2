@@ -234,7 +234,7 @@ export function NutritionDashboard() {
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
       />
-      <div className="grid items-stretch gap-3 md:h-[calc(100vh-10.25rem)] md:min-h-[520px] md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] md:gap-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
+      <div className="grid items-stretch gap-3 md:h-[calc(100vh-10.25rem)] md:max-h-[860px] md:min-h-[520px] md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] md:gap-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
         <div className="relative order-2 flex min-h-0 flex-col pt-3.5 md:order-1 md:h-full md:pr-4">
           <FoodList
             foods={foodsArray}

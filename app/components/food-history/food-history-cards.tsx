@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { LayoutGrid, List, Search } from 'lucide-react'
@@ -9,21 +9,16 @@ import { parseSummaryDate } from '@/lib/food-summary-utils'
 import { groupHistorySummaries } from '@/lib/history-groups'
 import { useAuth } from '@/app/context/AuthContext'
 import { useUserTargets } from '@/hooks/useUserTargets'
+import { useSearchShortcut } from '@/hooks/useSearchShortcut'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+import { ConfirmDeleteDialog } from '@/components/ui/confirm-delete-dialog'
 import SummaryModal from './summary-modal'
 import { ConsistencyMatrixCard } from './consistency-matrix-card'
 import { HistoryKpiRow } from './history-kpi-row'
 import { HistoryGroupSection } from './history-group-section'
+import { HistoryCardGridSkeleton } from './history-card-skeleton'
 
 type HistoryFilter = 'all' | 'hit' | 'under'
 type HistoryView = 'cards' | 'list'
@@ -52,6 +47,9 @@ export default function FoodHistoryCards({
   const [expandedOverrides, setExpandedOverrides] = useState<Record<string, boolean>>({})
   const [hoveredDateKey, setHoveredDateKey] = useState<string | null>(null)
   const [deleteConfirmation, setDeleteConfirmation] = useState<string | null>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useSearchShortcut(searchInputRef)
 
   const userTargets = {
     calories: targets.calories.target,
@@ -130,12 +128,12 @@ export default function FoodHistoryCards({
         )}
 
         {/* Filter, Search & View Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-2 dark:border-white/[0.09] dark:bg-[#2e3039]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-hairline bg-surface p-2">
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="group"
               aria-label="Filter history by protein goal"
-              className="inline-flex h-8 items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+              className="inline-flex h-8 items-center rounded-md border border-hairline bg-surface p-0.5 dark:bg-surface-inset">
               {(
                 [
                   { value: 'all', label: 'All' },
@@ -151,7 +149,7 @@ export default function FoodHistoryCards({
                   className={cn(
                     'h-full rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
                     filter === option.value
-                      ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                      ? 'bg-white text-foreground shadow-sm dark:bg-surface'
                       : 'text-muted-foreground hover:text-foreground'
                   )}>
                   {option.label}
@@ -162,11 +160,18 @@ export default function FoodHistoryCards({
             <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
+                ref={searchInputRef}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by food or date..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    if (searchTerm) setSearchTerm('')
+                    else e.currentTarget.blur()
+                  }
+                }}
+                placeholder="Search by food or date... (/)"
                 aria-label="Search food history"
-                className="h-8 rounded-md border border-black/10 bg-white pl-8 font-mono text-xs shadow-none dark:border-white/10 dark:bg-[#19191f]"
+                className="h-8 rounded-md border border-hairline bg-surface-inset pl-8 font-mono text-xs shadow-none"
               />
             </div>
           </div>
@@ -176,7 +181,7 @@ export default function FoodHistoryCards({
               <button
                 type="button"
                 onClick={handleToggleAllPastMonths}
-                className="h-8 rounded-md border border-black/10 bg-white px-2.5 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground dark:border-white/10 dark:bg-[#19191f]">
+                className="h-8 rounded-md border border-hairline bg-surface-inset px-2.5 font-mono text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground">
                 {allExpanded ? 'Collapse older' : 'Expand all'}
               </button>
             )}
@@ -184,7 +189,7 @@ export default function FoodHistoryCards({
             <div
               role="group"
               aria-label="History view mode"
-              className="inline-flex h-8 items-center rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#19191f]">
+              className="inline-flex h-8 items-center rounded-md border border-hairline bg-surface p-0.5 dark:bg-surface-inset">
               <button
                 type="button"
                 aria-pressed={viewMode === 'cards'}
@@ -192,7 +197,7 @@ export default function FoodHistoryCards({
                 className={cn(
                   'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
                   viewMode === 'cards'
-                    ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                    ? 'bg-white text-foreground shadow-sm dark:bg-surface'
                     : 'text-muted-foreground hover:text-foreground'
                 )}>
                 <LayoutGrid className="h-3.5 w-3.5" />
@@ -205,7 +210,7 @@ export default function FoodHistoryCards({
                 className={cn(
                   'inline-flex h-full items-center gap-1 rounded-[4px] px-2.5 font-mono text-[11px] font-medium transition-colors',
                   viewMode === 'list'
-                    ? 'bg-white text-foreground shadow-sm dark:bg-[#2e3039]'
+                    ? 'bg-white text-foreground shadow-sm dark:bg-surface'
                     : 'text-muted-foreground hover:text-foreground'
                 )}>
                 <List className="h-3.5 w-3.5" />
@@ -216,40 +221,9 @@ export default function FoodHistoryCards({
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {Array.from({ length: 10 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-3 rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-3.5 dark:border-white/[0.09] dark:bg-[#2e3039]">
-                <div className="flex items-center justify-between">
-                  <div className="h-3.5 w-20 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-                  <div className="h-4 w-4 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
-                </div>
-                <div className="space-y-2.5 rounded-lg bg-white p-2.5 dark:bg-[#19191f]">
-                  {[78, 92, 65].map((pct, barIdx) => (
-                    <div key={barIdx} className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <div className="h-2.5 w-10 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.06]" />
-                        <div className="h-2.5 w-12 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-                      </div>
-                      <div className="h-1 w-full overflow-hidden rounded-[2px] bg-black/[0.06] dark:bg-white/[0.06]">
-                        <div
-                          className="h-full animate-pulse rounded-[2px] bg-black/10 dark:bg-white/10"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
-                  <div className="h-3 w-16 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <HistoryCardGridSkeleton />
         ) : summaries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-black/[0.08] bg-[#f4f4f5] px-4 py-14 text-center dark:border-white/[0.09] dark:bg-[#2e3039]">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-hairline bg-surface px-4 py-14 text-center">
             <p className="text-sm font-medium text-foreground">No saved days yet</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Log your meals on Today and click Save Day to build your history.
@@ -259,7 +233,7 @@ export default function FoodHistoryCards({
             </Button>
           </div>
         ) : filteredSummaries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-black/[0.08] bg-[#f4f4f5] px-4 py-12 text-center dark:border-white/[0.09] dark:bg-[#2e3039]">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-hairline bg-surface px-4 py-12 text-center">
             <p className="text-sm font-medium text-foreground">No matching history days</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Try clearing your search or switching the protein goal filter.
@@ -301,28 +275,15 @@ export default function FoodHistoryCards({
           </div>
         )}
 
-        <Dialog
+        <ConfirmDeleteDialog
           open={Boolean(deleteConfirmation)}
           onOpenChange={(open) => {
             if (!open) setDeleteConfirmation(null)
-          }}>
-          <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
-            <DialogHeader>
-              <DialogTitle>Delete Food Summary</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete this food summary? You can undo this right after deleting.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDeleteConfirmation(null)}>
-                Cancel
-              </Button>
-              <Button variant="destructive" onClick={handleConfirmDelete}>
-                Delete
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          }}
+          title="Delete Food Summary"
+          description="Are you sure you want to delete this food summary? You can undo this right after deleting."
+          onConfirm={handleConfirmDelete}
+        />
 
         <SummaryModal
           selectedSummary={selectedSummary}

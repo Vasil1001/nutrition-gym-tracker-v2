@@ -1,6 +1,7 @@
 'use client'
 
 import { format } from 'date-fns'
+import { Skeleton } from '@/components/ui/skeleton'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -43,16 +44,16 @@ export function ChartKpiStrip({
     return (
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, idx) => (
-          <div key={idx} className="rounded-xl bg-black/5 p-3 dark:bg-[#19191f]">
+          <div key={idx} className="rounded-xl bg-black/5 p-3 dark:bg-surface-inset">
             <div className="flex items-center justify-between">
-              <div className="h-3 w-24 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
-              <div className="h-3 w-12 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              <Skeleton tone="subtle" className="h-3 w-24" />
+              <Skeleton tone="subtle" className="h-3 w-12" />
             </div>
             <div className="mt-2 flex items-baseline justify-between gap-2">
-              <div className="h-6 w-16 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
-              <div className="h-3 w-14 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              <Skeleton className="h-6 w-16" />
+              <Skeleton tone="subtle" className="h-3 w-14" />
             </div>
-            <div className="mt-2.5 h-1.5 w-full animate-pulse rounded-full bg-black/10 dark:bg-[#2e3039]" />
+            <Skeleton tone="surface" className="mt-2.5 h-1.5 w-full rounded-full" />
           </div>
         ))}
       </div>

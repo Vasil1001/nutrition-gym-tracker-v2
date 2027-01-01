@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { buildWeeklyCalorieBalance, WeeklyBalanceStatus } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PixelFlameIcon } from '@/app/components/pixel-icons'
 import { WeeklyDailyTilesStrip } from './weekly-daily-tiles-strip'
 
@@ -119,9 +120,9 @@ export function WeeklyCalorieBalanceCard({
       </div>
 
       {isLoading ? (
-        <div className="h-[220px] animate-pulse rounded-lg border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#19191f]" />
+        <Skeleton tone="inset" className="h-[220px] rounded-lg border border-hairline" />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="overflow-hidden rounded-lg border border-black/[0.06] bg-surface-inset dark:border-white/[0.07]">
           <div className="grid grid-cols-1 divide-y divide-black/[0.06] tabular-nums dark:divide-white/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="p-3.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">

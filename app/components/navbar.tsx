@@ -3,19 +3,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabaseClient'
 import { cn } from '@/lib/utils'
-import { Menu } from 'lucide-react'
-import {
-  PixelDemoIcon,
-  PixelMoonIcon,
-  PixelSunIcon,
-  PixelTargetIcon,
-  PixelUserIcon
-} from '@/app/components/pixel-icons'
+import { PixelDemoIcon, PixelMoonIcon, PixelSunIcon } from '@/app/components/pixel-icons'
 import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Button } from '../../components/ui/button'
-import { Sheet, SheetContent, SheetTrigger } from '../../components/ui/sheet'
+import { Button } from '@/components/ui/button'
 import { useAuth } from '@/app/context/AuthContext'
 import { useQueryClient } from '@tanstack/react-query'
 import { clearUserClientState } from '@/lib/clear-user-state'
@@ -24,14 +16,8 @@ import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import { BrandMark } from '@/app/components/brand-mark'
 import { NavbarTargetsCta } from '@/app/components/dashboard/targets-onboarding-banner'
 import { NavbarMomentum } from '@/app/components/navbar-momentum'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
+import { NavbarAccountMenu } from '@/app/components/navbar-account-menu'
+import { NavbarMobileSheet } from '@/app/components/navbar-mobile-sheet'
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password']
 
@@ -47,10 +33,6 @@ const Navbar = () => {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const openTargetsModal = useTargetsModalStore((state) => state.openModal)
-  const kpiDensity = useDashboardPrefsStore((state) => state.kpiDensity)
-  const kpiMeter = useDashboardPrefsStore((state) => state.kpiMeter)
-  const setKpiDensity = useDashboardPrefsStore((state) => state.setKpiDensity)
-  const setKpiMeter = useDashboardPrefsStore((state) => state.setKpiMeter)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
 
@@ -67,7 +49,6 @@ const Navbar = () => {
   }
 
   const isAuthenticated = Boolean(user)
-
   const guestAuthRoutes = isAuthenticated
     ? []
     : [
@@ -90,7 +71,7 @@ const Navbar = () => {
   }
 
   return (
-    <header className="relative border-b border-black/10 bg-background dark:border-white/[0.09]">
+    <header className="relative border-b border-hairline bg-background">
       <div className="mx-auto max-w-7xl px-3 sm:px-4">
         <div
           className={cn(
@@ -101,68 +82,18 @@ const Navbar = () => {
           <div
             className={cn(
               'flex items-stretch',
-              isAuthenticated &&
-                'xl:min-w-0 xl:justify-between xl:border-r xl:border-black/10 xl:dark:border-white/[0.09]'
+              isAuthenticated && 'xl:min-w-0 xl:justify-between xl:border-r xl:border-hairline'
             )}>
-            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger
-                aria-label="Open menu"
-                className="flex items-center pr-2.5 text-foreground md:hidden">
-                <Menu className="h-5 w-5" />
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] bg-background sm:w-[360px]">
-                <nav className="mt-6 flex flex-col gap-3">
-                  {isAuthenticated && (
-                    <>
-                      {APP_NAV_ITEMS.map((item) => {
-                        const active = isRouteActive(item.href)
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setSheetOpen(false)}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(
-                              'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                              active
-                                ? 'bg-[#f4f4f5] text-foreground dark:bg-[#2e3039]'
-                                : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
-                            )}>
-                            {item.label}
-                          </Link>
-                        )
-                      })}
-                      <div className="my-1 border-t border-border" />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSheetOpen(false)
-                          openTargetsModal()
-                        }}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent/50">
-                        <PixelTargetIcon width={14} height={14} />
-                        Macro &amp; BMI Goals
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
-                        Logout
-                      </button>
-                    </>
-                  )}
-                  {guestAuthRoutes.map((route) => (
-                    <Link
-                      href={route.href}
-                      key={route.href}
-                      onClick={() => setSheetOpen(false)}
-                      className="text-sm font-medium text-foreground hover:text-primary">
-                      {route.label}
-                    </Link>
-                  ))}
-                </nav>
-              </SheetContent>
-            </Sheet>
+            <NavbarMobileSheet
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+              isAuthenticated={isAuthenticated}
+              appNavItems={APP_NAV_ITEMS}
+              guestAuthRoutes={guestAuthRoutes}
+              isRouteActive={isRouteActive}
+              onOpenTargets={openTargetsModal}
+              onLogout={handleLogout}
+            />
 
             <Link
               href="/"
@@ -186,7 +117,7 @@ const Navbar = () => {
                       aria-current={active ? 'page' : undefined}
                       data-save-target={item.href === '/history' ? 'history-nav-link' : undefined}
                       className={cn(
-                        'relative flex items-center whitespace-nowrap border-r border-black/10 px-2.5 font-mono text-[11px] uppercase tracking-[0.03em] transition-colors dark:border-white/[0.09] min-[1400px]:text-xs',
+                        'relative flex items-center whitespace-nowrap border-r border-hairline px-2.5 font-mono text-[11px] uppercase tracking-[0.03em] transition-colors min-[1400px]:text-xs',
                         idx === 0 && 'border-l',
                         isLast && 'xl:border-r-0',
                         active
@@ -199,7 +130,7 @@ const Navbar = () => {
                       {active && (
                         <span
                           aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2px] bg-emerald-500 dark:bg-[#84E83B]"
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-emerald-500 dark:bg-brand-lime"
                         />
                       )}
                     </Link>
@@ -211,7 +142,7 @@ const Navbar = () => {
 
           {/* Col 2–3 (exact 50% on xl): right border aligns to 03 | 04. Holds Momentum cleanly right-aligned */}
           {isAuthenticated && (
-            <div className="hidden min-w-0 items-stretch justify-end md:flex md:flex-1 xl:col-span-2 xl:border-r xl:border-black/10 xl:dark:border-white/[0.09]">
+            <div className="hidden min-w-0 items-stretch justify-end md:flex md:flex-1 xl:col-span-2 xl:border-r xl:border-hairline">
               <NavbarMomentum />
             </div>
           )}
@@ -229,7 +160,7 @@ const Navbar = () => {
                     href={route.href}
                     key={route.href}
                     className={cn(
-                      'flex items-center border-l border-black/10 px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/50 dark:border-white/[0.09]',
+                      'flex items-center border-l border-hairline px-3.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/50',
                       pathname === route.href && 'bg-accent/80'
                     )}>
                     {route.label}
@@ -256,115 +187,24 @@ const Navbar = () => {
             {user?.is_anonymous && (
               <Link
                 href="/register"
-                className="hidden items-center justify-center whitespace-nowrap border-l border-black/10 px-2 font-mono text-[11px] font-medium uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-black/[0.04] dark:border-white/[0.09] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white xl:flex xl:flex-1 min-[1400px]:text-xs">
+                className="hidden items-center justify-center whitespace-nowrap border-l border-hairline px-2 font-mono text-[11px] font-medium uppercase tracking-[0.02em] text-foreground transition-colors hover:bg-black/[0.04] dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-white xl:flex xl:flex-1 min-[1400px]:text-xs">
                 Create account
               </Link>
             )}
 
-            <div className="flex items-stretch border-l border-black/10 dark:border-white/[0.09]">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  aria-label="Account menu"
-                  className="flex w-9 items-center justify-center text-muted-foreground transition-colors hover:bg-black/[0.03] hover:text-foreground dark:hover:bg-white/[0.04]">
-                  <PixelUserIcon width={15} height={15} />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-56 rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-[#2e3039] dark:bg-[#19191f]">
-                  <DropdownMenuLabel>
-                    {user?.is_anonymous ? 'Guest Session' : 'My Account'}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
-                  {!isAuthenticated ? (
-                    <>
-                      <DropdownMenuItem
-                        asChild
-                        className="rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]">
-                        <Link className="cursor-pointer" href="/login">
-                          Login
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        asChild
-                        className="rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]">
-                        <Link className="cursor-pointer" href="/register">
-                          Register
-                        </Link>
-                      </DropdownMenuItem>
-                    </>
-                  ) : (
-                    <>
-                      <DropdownMenuItem
-                        className="cursor-pointer gap-2 rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"
-                        onClick={openTargetsModal}>
-                        <PixelTargetIcon width={14} height={14} />
-                        Macro &amp; BMI Goals
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
-                      <div className="space-y-1.5 px-2 py-1.5">
-                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          KPI Display
-                        </p>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="text-muted-foreground">Font</span>
-                          <div className="inline-flex rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#24262f]">
-                            {(['compact', 'large'] as const).map((density) => (
-                              <button
-                                key={density}
-                                type="button"
-                                onClick={() => setKpiDensity(density)}
-                                className={cn(
-                                  'rounded px-2 py-0.5 font-mono text-[11px] capitalize transition-colors',
-                                  kpiDensity === density
-                                    ? 'bg-emerald-500 font-semibold text-white dark:bg-[#84E83B] dark:text-[#111318]'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                )}>
-                                {density}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="text-muted-foreground">Progress</span>
-                          <div className="inline-flex rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#24262f]">
-                            {(
-                              [
-                                { value: 'bar', label: 'Bar' },
-                                { value: 'blocks', label: 'Blocks' }
-                              ] as const
-                            ).map((opt) => (
-                              <button
-                                key={opt.value}
-                                type="button"
-                                onClick={() => setKpiMeter(opt.value)}
-                                className={cn(
-                                  'rounded px-2 py-0.5 font-mono text-[11px] transition-colors',
-                                  kpiMeter === opt.value
-                                    ? 'bg-emerald-500 font-semibold text-white dark:bg-[#84E83B] dark:text-[#111318]'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                )}>
-                                {opt.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                      <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
-                      <DropdownMenuItem
-                        className="cursor-pointer rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"
-                        onClick={handleLogout}>
-                        Logout
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className="flex items-stretch border-l border-hairline">
+              <NavbarAccountMenu
+                isAuthenticated={isAuthenticated}
+                isAnonymous={Boolean(user?.is_anonymous)}
+                onOpenTargets={openTargetsModal}
+                onLogout={handleLogout}
+              />
 
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle Theme"
-                className="relative h-auto w-9 rounded-none border-0 border-l border-black/10 text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-l-white/[0.09] dark:hover:bg-white/[0.04]"
+                className="relative h-auto w-9 rounded-none border-0 border-l border-hairline text-muted-foreground hover:bg-black/[0.03] hover:text-foreground dark:border-l-white/[0.09] dark:hover:bg-white/[0.04]"
                 onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}>
                 <PixelSunIcon
                   width={15}
@@ -385,7 +225,7 @@ const Navbar = () => {
 
       {/* Full-bleed Compact Mobile Primary Nav Strip */}
       {isAuthenticated && (
-        <div className="border-t border-black/10 dark:border-white/[0.09] md:hidden">
+        <div className="border-t border-hairline md:hidden">
           <nav
             aria-label="Mobile navigation"
             className="mx-auto grid max-w-7xl grid-cols-3 gap-1 px-3 py-1.5 sm:px-4">
@@ -403,9 +243,9 @@ const Navbar = () => {
                   className={cn(
                     'inline-flex items-center justify-center rounded-lg py-1.5 text-center font-mono text-xs uppercase transition-colors',
                     active
-                      ? 'bg-[#f4f4f5] font-semibold text-foreground dark:bg-[#2e3039]'
+                      ? 'bg-surface font-semibold text-foreground'
                       : isPending
-                        ? 'animate-pulse bg-[#f4f4f5]/80 font-semibold text-foreground dark:bg-[#2e3039]/80'
+                        ? 'animate-pulse bg-surface/80 font-semibold text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                   )}>
                   {item.label}
@@ -416,9 +256,9 @@ const Navbar = () => {
         </div>
       )}
 
-      {/* Full-bleed Compact Guest Demo Strip (below xl so row 1 stays spacious and icons stay flush right) */}
+      {/* Full-bleed Compact Guest Demo Strip */}
       {user?.is_anonymous && (
-        <div className="border-t border-black/10 dark:border-white/[0.09] xl:hidden">
+        <div className="border-t border-hairline xl:hidden">
           <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-3 py-1.5 font-mono text-xs sm:px-4">
             <span className="inline-flex items-center gap-1.5 rounded bg-[#FF9800]/15 px-2 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-[#FF9800]">
               <PixelDemoIcon width={11} height={11} className="animate-gram-float" />
@@ -429,7 +269,7 @@ const Navbar = () => {
             </span>
             <Link
               href="/register"
-              className="font-mono font-medium uppercase text-emerald-600 transition-colors hover:text-emerald-700 dark:text-[#84E83B] dark:hover:opacity-90">
+              className="font-mono font-medium uppercase text-emerald-600 transition-colors hover:text-emerald-700 dark:text-brand-lime dark:hover:opacity-90">
               Create account →
             </Link>
           </div>

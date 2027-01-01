@@ -12,6 +12,7 @@ import {
   TrendRange
 } from '@/lib/nutrition-analytics'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { AdherenceHeatmapCard } from './adherence-heatmap-card'
 import { TopFoodsBreakdownCard } from './top-foods-breakdown-card'
 import { WeeklyCalorieBalanceCard } from './weekly-calorie-balance-card'
@@ -21,9 +22,7 @@ const ProteinChart = dynamic(
   () => import('@/app/components/charts/protein-chart').then((mod) => mod.ProteinChart),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-[310px] animate-pulse rounded-lg bg-black/5 dark:bg-[#19191f]" />
-    )
+    loading: () => <Skeleton tone="inset" className="h-[310px] rounded-lg" />
   }
 )
 
@@ -73,7 +72,7 @@ export function TrendsDashboard() {
           onRangeChange={setRange}
         />
         <div className="pt-4">
-          <div className="flex flex-col items-center justify-center rounded-xl border border-black/[0.08] bg-[#f4f4f5] px-4 py-14 text-center dark:border-white/[0.09] dark:bg-[#2e3039]">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-hairline bg-surface px-4 py-14 text-center">
             <p className="text-sm font-medium text-foreground">No logged days yet</p>
             <p className="mt-1 text-xs text-muted-foreground">
               Log and save your first day on Today to unlock trends, streaks, and food breakdowns.
@@ -108,7 +107,7 @@ export function TrendsDashboard() {
           isLoading={isLoading}
         />
 
-        <section className="rounded-xl border border-black/[0.08] bg-[#f4f4f5] p-4 dark:border-white/[0.09] dark:bg-[#2e3039]">
+        <section className="rounded-xl border border-hairline bg-surface p-4">
           <ProteinChart data={summaries} range={range} isLoading={isLoading} />
         </section>
 

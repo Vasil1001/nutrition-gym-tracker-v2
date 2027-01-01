@@ -3,22 +3,14 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, Minus, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { TableBody, TableCell, TableRow } from '@/components/ui/table'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
+import { ConfirmDeleteDialog } from '@/components/ui/confirm-delete-dialog'
 import { TruncatedText } from '@/components/ui/truncated-text'
 import type { SortOption } from '@/lib/food-sort-utils'
+import { MACRO_COLORS } from '@/lib/macro-colors'
+import { formatMacro } from '@/lib/nutrition-totals'
 import { formatPortionCount, getFoodKey } from '@/lib/portion-utils'
 import { cn } from '@/lib/utils'
 import { Food } from '@/lib/types'
-
-const MACRO_COLORS = { calories: '#FF9800', protein: '#2196F3', carbs: '#4CAF50' } as const
 
 interface FoodAsListTableProps {
   foods: Food[]
@@ -30,10 +22,6 @@ interface FoodAsListTableProps {
   activeSortMetric?: 'protein' | 'calories' | 'carbs' | null
   sortBy?: SortOption
   onSortChange?: (next: SortOption) => void
-}
-
-function formatMacro(value: number) {
-  return Number(value.toFixed(1)).toString()
 }
 
 function getEnergySplit(food: Food) {
@@ -98,11 +86,11 @@ export default function FoodAsListTable({
 
   return (
     <>
-      <div className="flex h-full flex-col rounded-xl border border-black/5 bg-[#f4f4f5] p-2 dark:border-transparent dark:bg-[#2e3039]">
-        <div className="flex-1 overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
+      <div className="flex h-full flex-col rounded-xl border border-black/5 bg-surface p-2 dark:border-transparent">
+        <div className="flex-1 overflow-hidden rounded-lg bg-surface-inset">
           <div
             data-food-list-scroll
-            className="h-full overflow-auto lg:overflow-x-hidden [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
+            className="gram-scrollbar-inset h-full overflow-auto lg:overflow-x-hidden">
             <table className="w-full min-w-[560px] table-fixed caption-bottom text-sm lg:min-w-0">
               <colgroup>
                 <col className="w-[23%] xl:w-[24%]" />
@@ -112,7 +100,7 @@ export default function FoodAsListTable({
                 <col className="w-[78px] xl:w-[90px]" />
                 <col className="w-[158px] xl:w-[172px]" />
               </colgroup>
-              <thead className="sticky top-0 z-10 bg-white text-xs shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:bg-[#19191f] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
+              <thead className="sticky top-0 z-10 bg-surface-inset text-xs shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
                 <tr>
                   {COLUMNS.map((col) => {
                     const isActive = col.key && col.key !== 'name' && activeSortMetric === col.key
@@ -242,20 +230,15 @@ export default function FoodAsListTable({
         </div>
       </div>
 
-      <Dialog open={Boolean(foodToDelete)} onOpenChange={(open) => !open && setFoodToDelete(null)}>
-        <DialogContent className="border-0 bg-[#f4f4f5] shadow-2xl dark:bg-[#2e3039] sm:max-w-[420px] sm:rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>Delete Food</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete {foodToDelete?.name}? You can undo this right after deleting.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setFoodToDelete(null)}>Cancel</Button>
-            <Button variant="destructive" onClick={handleConfirmDelete}>Delete</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDeleteDialog
+        open={Boolean(foodToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setFoodToDelete(null)
+        }}
+        title="Delete Food"
+        description={`Are you sure you want to delete ${foodToDelete?.name}? You can undo this right after deleting.`}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   )
 }

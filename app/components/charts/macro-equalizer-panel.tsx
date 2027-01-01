@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { buildMacroEqualizerDays, MacroEqualizerDay } from '@/lib/nutrition-analytics'
 import { FoodSummary } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface MacroEqualizerPanelProps {
   summaries: FoodSummary[]
@@ -102,9 +103,9 @@ export function MacroEqualizerPanel({
       )}
 
       {isLoading ? (
-        <div className="h-[212px] animate-pulse rounded-lg border border-black/[0.06] bg-white dark:border-white/[0.07] dark:bg-[#19191f]" />
+        <Skeleton tone="inset" className="h-[212px] rounded-lg border border-hairline" />
       ) : (
-        <div className="rounded-lg border border-black/[0.06] bg-white px-4 pb-3 pt-4 dark:border-white/[0.07] dark:bg-[#19191f]">
+        <div className="rounded-lg border border-black/[0.06] bg-surface-inset px-4 pb-3 pt-4 dark:border-white/[0.07]">
           {!showHeader && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
               <div className="flex items-center gap-2">

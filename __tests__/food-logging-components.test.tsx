@@ -4,7 +4,7 @@ import { format, subDays } from 'date-fns'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { defaultFoods } from '@/lib/foods'
-import type { Food, FoodSummary } from '@/lib/types'
+import type { Food } from '@/lib/types'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { createQueryWrapper, makeMockSession } from './helpers/query-wrapper'
 
@@ -33,7 +33,6 @@ import { AddFoodModal } from '@/app/components/left-panel/add-food-modal'
 import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
 import { MealList } from '@/app/components/left-panel/meal-list'
 import SelectedFoodList from '@/app/components/right-panel/selected-food-list'
-import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
 
 const sampleFoods: Food[] = [
   { id: 1, name: 'Chicken Breast', serving_size: '100g', protein: 31, calories: 165, carbs: 0 },
@@ -41,7 +40,7 @@ const sampleFoods: Food[] = [
   { id: 3, name: 'Broccoli', serving_size: '85g', protein: 2.5, calories: 31, carbs: 6 }
 ]
 
-describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
+describe('FoodList, AddFoodModal, MealList, SelectedFoodList', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -231,41 +230,6 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
       calories: 95,
       carbs: 6
     })
-  })
-
-  it('DashboardMomentumStrip computes average protein, vs prev delta, and days hit', () => {
-    const { container, rerender } = render(
-      <DashboardMomentumStrip summaries={[]} proteinTarget={150} isLoading={false} />
-    )
-    expect(container).toBeEmptyDOMElement()
-
-    const summaries: FoodSummary[] = [
-      {
-        id: '1',
-        user_id: 'u1',
-        date: '2026-12-10T12:00:00Z',
-        totalProtein: 120,
-        totalCalories: 1900,
-        totalCarbs: 200,
-        foods: []
-      },
-      {
-        id: '2',
-        user_id: 'u1',
-        date: '2026-12-11T12:00:00Z',
-        totalProtein: 180,
-        totalCalories: 2300,
-        totalCarbs: 240,
-        foods: []
-      }
-    ]
-
-    rerender(<DashboardMomentumStrip summaries={summaries} proteinTarget={150} isLoading={false} />)
-    expect(screen.getByText('2d avg')).toBeInTheDocument()
-    expect(screen.getByText('150.0g')).toBeInTheDocument()
-    expect(screen.getByText('180.0g')).toBeInTheDocument()
-    expect(screen.getByText('vs prev +50%')).toBeInTheDocument()
-    expect(screen.getByText(/1\/2/)).toBeInTheDocument()
   })
 
   it('MealList opens MealPreviewModal from +1 more item, logs meal, and supports New Meal creation with exact unit scaling', async () => {

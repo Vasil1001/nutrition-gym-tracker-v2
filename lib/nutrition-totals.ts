@@ -40,3 +40,11 @@ export function calculateNutritionTotals(
     carbs: Number(carbs.toFixed(2))
   }
 }
+
+/**
+ * Formats a gram macro value cleanly without trailing `.0` (e.g. `47` or `12.6`).
+ */
+export function formatMacro(value: number): string {
+  const rounded = Math.round(value * 10) / 10
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)
+}
