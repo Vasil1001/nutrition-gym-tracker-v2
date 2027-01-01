@@ -24,14 +24,14 @@ export function FlipMetric({
   return (
     <span
       className={cn(
-        'relative inline-grid h-[1.24em] overflow-hidden align-middle tabular-nums',
+        'relative inline-grid h-[1.32em] overflow-hidden align-middle tabular-nums leading-[1.32]',
         align === 'center' && 'justify-items-center text-center',
         className
       )}>
       <span
         className={cn(
           'col-start-1 row-start-1 transition-all duration-200 ease-out motion-reduce:transition-none',
-          flipped ? 'translate-y-[-1.24em] opacity-0' : 'translate-y-0 opacity-100'
+          flipped ? 'translate-y-[-1.32em] opacity-0' : 'translate-y-0 opacity-100'
         )}>
         {primary}
       </span>
@@ -39,7 +39,7 @@ export function FlipMetric({
         aria-hidden={!flipped}
         className={cn(
           'col-start-1 row-start-1 transition-all duration-200 ease-out motion-reduce:transition-none',
-          flipped ? 'translate-y-0 opacity-100' : 'translate-y-[1.24em] opacity-0'
+          flipped ? 'translate-y-0 opacity-100' : 'translate-y-[1.32em] opacity-0'
         )}>
         {secondary}
       </span>

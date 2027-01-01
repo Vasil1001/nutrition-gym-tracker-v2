@@ -35,14 +35,14 @@ test.describe('Targets Calculator, Portion Visuals & Nutrition Trends Chart', ()
     await expect(page.getByText('Your Calculated Targets')).toBeVisible()
 
     await page.getByRole('button', { name: 'Save Targets' }).click()
-    await expect(page.getByRole('button', { name: /Daily Goals.*BMI 24\.2/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Today \(\d+\).*BMI 24\.2/i })).toBeVisible()
 
     // Reload page -> saved targets and BMI persist from Supabase
     await page.reload()
-    await expect(page.getByRole('button', { name: /Daily Goals.*BMI 24\.2/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Today \(\d+\).*BMI 24\.2/i })).toBeVisible()
 
-    // Open Everyday Portion Visuals modal from Daily Goals pill and switch tabs
-    await page.getByRole('button', { name: /^\d+g protein$/i }).click()
+    // Open Everyday Portion Visuals modal from explicit Guide button and switch tabs
+    await page.getByRole('button', { name: 'Guide', exact: true }).click()
     const guideDialog = page.getByRole('dialog')
     await expect(guideDialog.getByText('Everyday Portion Visuals')).toBeVisible()
     await guideDialog.getByRole('tab', { name: /Carbs/i }).click()

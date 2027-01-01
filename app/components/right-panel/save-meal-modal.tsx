@@ -68,7 +68,7 @@ export function SaveMealModal({ selectedEntries, totals, onSaveMeal }: SaveMealM
         <Button
           type="button"
           variant="ghost"
-          className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border border-black/10 bg-white px-3 py-0 text-[13px] font-semibold leading-none text-foreground shadow-none hover:bg-black/5 dark:border-white/[0.12] dark:bg-[#19191f] dark:hover:bg-[#111116]">
+          className="h-10 w-full min-w-0 gap-2 whitespace-nowrap rounded-lg border border-black/5 bg-white px-3 py-0 text-[13px] font-semibold leading-none text-foreground shadow-none hover:bg-black/5 dark:border-transparent dark:bg-[#19191f] dark:hover:bg-[#111116]">
           <PixelBowlIcon width={17} height={16} animated />
           Save Meal
         </Button>

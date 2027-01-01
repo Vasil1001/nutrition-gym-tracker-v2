@@ -1,19 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
+import { ChevronDown, Maximize2 } from 'lucide-react'
+import { CardContent } from '@/components/ui/card'
 import { useAuth } from '@/app/context/AuthContext'
 import { getBmiStatus, calculateBmiPosition, getBmiRangePositions } from '@/lib/bmi-utils'
 import type { CueMacroTab } from '@/lib/nutrition-cues'
 import { Food, SavedTargets } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import {
-  PixelCarbIcon,
-  PixelFlameIcon,
-  PixelProteinIcon,
-  PixelTargetIcon
-} from '@/app/components/pixel-icons'
+import { PixelScaleIcon, PixelTargetIcon } from '@/app/components/pixel-icons'
 import BMITargetsManager from './bmi-graphic/bmi-targets-manager'
 import MacroVisualGuideModal from './macro-visual-guide-modal'
 
@@ -23,7 +18,8 @@ interface NutritionGoalsCardProps {
   totals?: { calories: number; protein: number; carbs: number }
   foods?: Food[]
   onAddFood?: (food: Food) => void
-  children?: React.ReactNode
+  selectedCount?: number
+  onExpandSelected?: () => void
 }
 
 function resolveBmiColor(bmi: number, storedColor?: string): string {
@@ -39,7 +35,8 @@ export default function BMIDailyGoals({
   totals,
   foods,
   onAddFood,
-  children
+  selectedCount = 0,
+  onExpandSelected
 }: NutritionGoalsCardProps) {
   const { session } = useAuth()
   const [isExpanded, setIsExpanded] = useState(false)
@@ -69,16 +66,9 @@ export default function BMIDailyGoals({
   const proteinTarget = Math.round(savedTargets.protein.target)
   const carbsTarget = Math.round(savedTargets.carbs.target)
 
-  const summaryPills: { key: CueMacroTab; label: string }[] = [
-    { key: 'calories', label: `${caloriesTarget.toLocaleString()} cal` },
-    { key: 'protein', label: `${proteinTarget}g protein` },
-    { key: 'carbs', label: `${carbsTarget}g carbs` }
-  ]
-
   return (
-    <Card className="overflow-hidden">
-      <div className="px-3.5 py-3">
-        {/* Row 1: Toggle header + Edit/Set Targets button */}
+    <div className="shrink-0 border-b border-black/10 dark:border-white/[0.08]">
+      <div className="px-2.5 py-2">
         <div className="flex items-center justify-between gap-2">
           {hasBmi ? (
             <button
@@ -94,8 +84,8 @@ export default function BMIDailyGoals({
                 )}
               />
               <PixelTargetIcon width={13} height={13} />
-              <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
-                Daily Goals
+              <span className="whitespace-nowrap text-xs font-semibold tracking-tight text-foreground sm:text-sm">
+                Today ({selectedCount})
               </span>
               <span
                 className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium tabular-nums leading-tight dark:bg-[#19191f]"
@@ -106,44 +96,38 @@ export default function BMIDailyGoals({
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <PixelTargetIcon width={13} height={13} />
-              <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground">
-                Daily Goals
+              <span className="whitespace-nowrap text-xs font-semibold tracking-tight text-foreground sm:text-sm">
+                Today ({selectedCount})
               </span>
             </div>
           )}
 
-          {session && (
-            <div className="shrink-0">
-              <BMITargetsManager savedTargets={savedTargets} onSaveTargets={onGoalsUpdate} />
-            </div>
-          )}
-        </div>
-
-        {/* Row 2: 2-on-row-1 + 3rd centered below on smaller/split screens, 3-across on xl */}
-        <div className="mt-2.5 grid grid-cols-2 gap-1.5 xl:grid-cols-3">
-          {summaryPills.map((pill, index) => (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {selectedCount > 0 && onExpandSelected && (
+              <button
+                type="button"
+                aria-label="Expand selected foods"
+                title="Expand selected foods"
+                onClick={onExpandSelected}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/5 bg-white/80 text-muted-foreground transition-colors hover:border-black/15 hover:bg-white hover:text-foreground dark:border-transparent dark:bg-[#19191f] dark:hover:border-white/15 dark:hover:bg-[#111116]">
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
-              key={pill.key}
               type="button"
               onClick={() => {
-                setGuideTab(pill.key)
+                setGuideTab('calories')
                 setIsGuideOpen(true)
               }}
-              title="Click to see what this looks like in real food"
-              className={cn(
-                'flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-black/5 px-2 py-1 text-center text-xs font-medium tabular-nums text-foreground transition-colors hover:border-black/15 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:bg-[#19191f] dark:hover:border-white/20 dark:hover:bg-[#24262f]',
-                index === 2 && 'col-span-2 xl:col-span-1'
-              )}>
-              {pill.key === 'calories' ? (
-                <PixelFlameIcon width={11} height={12} className="animate-gram-flame" />
-              ) : pill.key === 'protein' ? (
-                <PixelProteinIcon width={12} height={12} className="animate-gram-float" />
-              ) : (
-                <PixelCarbIcon width={12} height={12} className="animate-gram-sway" />
-              )}
-              <span className="whitespace-nowrap">{pill.label}</span>
+              title="See what your daily calorie, protein, and carb targets look like in real food"
+              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-black/5 bg-white/80 px-2 py-1 text-xs font-medium text-foreground transition-colors hover:border-black/15 hover:bg-white dark:border-transparent dark:bg-[#19191f] dark:hover:border-white/15 dark:hover:bg-[#111116] sm:px-2.5 sm:py-1.5">
+              <PixelScaleIcon width={12} height={12} />
+              <span>Guide</span>
             </button>
-          ))}
+            {session && (
+              <BMITargetsManager savedTargets={savedTargets} onSaveTargets={onGoalsUpdate} />
+            )}
+          </div>
         </div>
       </div>
 
@@ -162,7 +146,6 @@ export default function BMIDailyGoals({
         onAddFood={onAddFood}
       />
 
-      {/* Animated click-to-expand BMI bar */}
       {hasBmi && (
         <div
           id="daily-goals-details"
@@ -171,7 +154,7 @@ export default function BMIDailyGoals({
             isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
           )}>
           <div className="overflow-hidden">
-            <CardContent className="border-t border-black/10 px-3.5 pb-4 pt-3 dark:border-white/10">
+            <CardContent className="border-t border-black/10 px-3.5 pb-3.5 pt-3 dark:border-white/10">
               <div className="mb-1.5 flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Body Mass Index</span>
                 <span
@@ -214,8 +197,6 @@ export default function BMIDailyGoals({
           </div>
         </div>
       )}
-
-      {children}
-    </Card>
+    </div>
   )
 }

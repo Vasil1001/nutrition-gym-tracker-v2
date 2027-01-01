@@ -1,10 +1,13 @@
 'use client'
 
+import { useMemo } from 'react'
 import { Food, FoodSummary } from '@/lib/types'
+import { buildWeeklyCalorieBalance } from '@/lib/nutrition-analytics'
+import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import SelectedFoodList from './selected-food-list'
 import BMIDailyGoals from './BMIDailyGoals'
-import ProgressMetricsCard from './progress-metrics-card'
 import { RemainingMacroCoach } from './remaining-macro-coach'
+import { WeeklyPaceStrip } from './weekly-pace-strip'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
@@ -20,7 +23,6 @@ interface RightPanelProps {
   onSaveMeal?: (name: string) => Promise<void>
   onSaveDay: () => void
   isSaving?: boolean
-  proteinPercentageChange?: number
 }
 
 export default function RightPanel({
@@ -33,42 +35,48 @@ export default function RightPanel({
   onOpenFoodDetail,
   onSaveMeal,
   onSaveDay,
-  isSaving = false,
-  proteinPercentageChange
+  isSaving = false
 }: RightPanelProps) {
   const { session } = useAuth()
   const { targets, updateTargets } = useUserTargets(session)
   const totals = useNutritionTotals(selectedFoods, foodCounts)
 
+  const selectedCount = Object.values(foodCounts).filter((c) => c > 0).length
+
+  const weekly = useMemo(() => {
+    if (targets.calories.target <= 0) return null
+    const today = new Date()
+    const hasTodaySaved = summaries.some((s) => isSameSummaryDay(s.date, today))
+    const merged: FoodSummary[] =
+      !hasTodaySaved && totals.calories > 0
+        ? [
+            ...summaries,
+            {
+              id: 'live-today',
+              date: today.toISOString(),
+              user_id: '',
+              totalCalories: totals.calories,
+              totalProtein: totals.protein,
+              totalCarbs: totals.carbs,
+              foods: []
+            }
+          ]
+        : summaries
+    const res = buildWeeklyCalorieBalance(merged, targets.calories.target, today)
+    return res.status === 'no_data' || res.status === 'no_target' ? null : res
+  }, [summaries, targets.calories.target, totals.calories, totals.protein, totals.carbs])
+
+  const handleCoachAdd = (food: Food, count: number) => {
+    if (onAddSuggestion) {
+      onAddSuggestion(food, count)
+    } else {
+      onAdd(food)
+    }
+  }
+
   return (
     <div className="relative order-1 pt-3.5 md:order-2 md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
-      <div className="space-y-3.5 pb-2 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:max-h-[calc(100vh-12rem)] md:overflow-y-auto">
-        <BMIDailyGoals
-          savedTargets={targets}
-          onGoalsUpdate={updateTargets}
-          totals={totals}
-          foods={selectedFoods}
-          onAddFood={onAdd}>
-          <ProgressMetricsCard totals={totals} targets={targets} embedded />
-        </BMIDailyGoals>
-        <RemainingMacroCoach
-          foods={selectedFoods}
-          foodCounts={foodCounts}
-          summaries={summaries}
-          targets={{
-            calories: targets.calories.target,
-            protein: targets.protein.target,
-            carbs: targets.carbs.target
-          }}
-          totals={totals}
-          onAddFood={(food, count) => {
-            if (onAddSuggestion) {
-              onAddSuggestion(food, count)
-            } else {
-              onAdd(food)
-            }
-          }}
-        />
+      <div className="flex flex-col pb-2 md:h-[calc(100vh-11rem)]">
         <SelectedFoodList
           selectedFoods={selectedFoods}
           foodCounts={foodCounts}
@@ -78,9 +86,32 @@ export default function RightPanel({
           onSaveMeal={onSaveMeal}
           onSaveDay={onSaveDay}
           isSaving={isSaving}
-          proteinTarget={targets.protein.target}
           totals={totals}
-          proteinPercentageChange={proteinPercentageChange}
+          renderTopSlot={(openExpandModal) => (
+            <BMIDailyGoals
+              savedTargets={targets}
+              onGoalsUpdate={updateTargets}
+              totals={totals}
+              foods={selectedFoods}
+              onAddFood={onAdd}
+              selectedCount={selectedCount}
+              onExpandSelected={openExpandModal}
+            />
+          )}
+          subHeaderSlot={weekly ? <WeeklyPaceStrip weekly={weekly} /> : undefined}
+          bottomSlot={
+            <RemainingMacroCoach
+              foods={selectedFoods}
+              foodCounts={foodCounts}
+              targets={{
+                calories: targets.calories.target,
+                protein: targets.protein.target,
+                carbs: targets.carbs.target
+              }}
+              totals={totals}
+              onAddFood={handleCoachAdd}
+            />
+          }
         />
       </div>
     </div>

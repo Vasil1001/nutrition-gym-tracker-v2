@@ -35,6 +35,8 @@ vi.mock('next/dynamic', () => ({
 }))
 
 import { RemainingMacroCoach } from '@/app/components/right-panel/remaining-macro-coach'
+import { WeeklyPaceStrip } from '@/app/components/right-panel/weekly-pace-strip'
+import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import StickyTotalsBar from '@/app/components/left-panel/sticky-totals-bar'
 import { DashboardMomentumStrip } from '@/app/components/dashboard/dashboard-momentum-strip'
 import FoodHistoryCards from '@/app/components/food-history/food-history-cards'
@@ -98,34 +100,46 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     vi.clearAllMocks()
   })
 
-  it('RemainingMacroCoach starts collapsed, expands recommendations, and adds a suggestion on click', async () => {
+  it('RemainingMacroCoach auto-expands with space, collapses when 5+ items logged, and adds suggestions in 1 click', async () => {
     const user = userEvent.setup()
     const onAddFood = vi.fn()
 
-    render(
+    const { rerender } = render(
       <RemainingMacroCoach
         foods={sampleFoods}
+        foodCounts={{}}
         targets={{ calories: 2000, protein: 150, carbs: 220 }}
         totals={{ calories: 1500, protein: 90, carbs: 150 }}
         onAddFood={onAddFood}
       />
     )
 
-    const toggle = screen.getByRole('button', { name: /What fits right now\?/i })
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText(/60g protein · 500 cal left/i)).toBeInTheDocument()
-
-    await user.click(toggle)
-    expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getAllByText(/% of protein left/i).length).toBeGreaterThan(0)
-
+    // Auto-expanded when 0-4 foods are logged
     const addBtn = screen.getByRole('button', { name: 'Add Chicken Breast from coach' })
+    expect(addBtn).toBeInTheDocument()
+    expect(screen.getByText('Greek Yogurt')).toBeInTheDocument()
+
     await user.click(addBtn)
     expect(onAddFood).toHaveBeenCalledWith(sampleFoods[0], 1)
+
+    // Auto-collapses to 1-line rail once 5+ foods are logged
+    rerender(
+      <RemainingMacroCoach
+        foods={sampleFoods}
+        foodCounts={{ '1': 1, '2': 1, '3': 1, '4': 1, '5': 1 }}
+        targets={{ calories: 2000, protein: 150, carbs: 220 }}
+        totals={{ calories: 1500, protein: 90, carbs: 150 }}
+        onAddFood={onAddFood}
+      />
+    )
+
+    const toggle = screen.getByRole('button', { name: /g protein/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('RemainingMacroCoach shows over_budget status with zero suggestions when protein is hit and calories are over', async () => {
-    const user = userEvent.setup()
+  it('RemainingMacroCoach shows over_budget status with zero suggestions when protein is hit and calories are over', () => {
     render(
       <RemainingMacroCoach
         foods={sampleFoods}
@@ -135,11 +149,9 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
       />
     )
 
-    expect(screen.getByText('Protein hit')).toBeInTheDocument()
-    expect(screen.getByText('+256 cal')).toBeInTheDocument()
-    expect(screen.queryByText(/-44g protein/i)).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /What fits right now\?/i }))
+    expect(screen.getByText(/Protein hit · \+256 cal over/i)).toBeInTheDocument()
     expect(screen.getByText(/ready to Save Day/i)).toBeInTheDocument()
+    expect(screen.queryByText(/-44g protein/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /from coach/i })).not.toBeInTheDocument()
   })
 
@@ -168,8 +180,7 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
     expect(screen.getAllByRole('button', { name: 'Save' }).length).toBeGreaterThan(0)
   })
 
-  it('RemainingMacroCoach shows Targets hit complete state', async () => {
-    const user = userEvent.setup()
+  it('RemainingMacroCoach shows Targets hit complete state', () => {
     render(
       <RemainingMacroCoach
         foods={sampleFoods}
@@ -179,9 +190,48 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
       />
     )
 
-    expect(screen.getByText('Targets hit')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /What fits right now\?/i }))
-    expect(screen.getByText(/ready to Save Day/i)).toBeInTheDocument()
+    expect(screen.getByText(/Targets hit — ready to Save Day/i)).toBeInTheDocument()
+  })
+
+  it('WeeklyPaceStrip toggles guidance text and useDashboardPrefsStore updates KPI display prefs', async () => {
+    const user = userEvent.setup()
+    render(
+      <WeeklyPaceStrip
+        weekly={{
+          loggedDays: 6,
+          remainingDays: 1,
+          totalCalories: 10268,
+          dailyTarget: 2344,
+          loggedBudget: 14064,
+          weeklyTarget: 16408,
+          avgCalories: 1711,
+          balance: -3796,
+          avgDailyDelta: -633,
+          pctOfBudget: 73,
+          status: 'under',
+          verdictLabel: 'Under target',
+          adjustmentPerRemainingDay: null,
+          guidance: 'No need to cram it in — aim near your usual 2,344 cal/day and reset next week.'
+        }}
+      />
+    )
+
+    const toggle = screen.getByRole('button', { name: /7D Pace/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText(/No need to cram it in/i)).not.toBeInTheDocument()
+
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText(/No need to cram it in/i)).toBeInTheDocument()
+
+    expect(useDashboardPrefsStore.getState().kpiDensity).toBe('compact')
+    expect(useDashboardPrefsStore.getState().kpiMeter).toBe('blocks')
+    useDashboardPrefsStore.getState().setKpiDensity('large')
+    useDashboardPrefsStore.getState().setKpiMeter('bar')
+    expect(useDashboardPrefsStore.getState().kpiDensity).toBe('large')
+    expect(useDashboardPrefsStore.getState().kpiMeter).toBe('bar')
+    useDashboardPrefsStore.getState().setKpiDensity('compact')
+    useDashboardPrefsStore.getState().setKpiMeter('blocks')
   })
 
   it('DashboardMomentumStrip shows 🔥 streak pill only when >= 2 consecutive days hit', () => {

@@ -23,8 +23,8 @@ test.describe('Landing Page & 1-Click Guest Demo', () => {
     await expect(page.getByRole('heading', { name: 'Salmon' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'White Rice' })).toBeVisible()
 
-    // Pre-seeded Daily Goals with expandable BMI bar
-    const bmiToggle = page.getByRole('button', { name: /Daily Goals.*BMI 24\.1/i })
+    // Pre-seeded Today header with expandable BMI bar
+    const bmiToggle = page.getByRole('button', { name: /Today \(\d+\).*BMI 24\.1/i })
     await expect(bmiToggle).toBeVisible()
     await expect(bmiToggle).toHaveAttribute('aria-expanded', 'false')
     await bmiToggle.click()
