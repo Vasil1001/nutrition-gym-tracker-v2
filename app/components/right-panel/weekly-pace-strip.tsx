@@ -78,9 +78,16 @@ export function WeeklyPaceStrip({ weekly, defaultExpanded = false }: WeeklyPaceS
         </div>
       </button>
 
-      {showGuidance && (
-        <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{weekly.guidance}</p>
-      )}
+      <div
+        aria-hidden={!showGuidance}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+          showGuidance ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        )}>
+        <div className="overflow-hidden">
+          <p className="pt-1.5 text-xs leading-relaxed text-muted-foreground">{weekly.guidance}</p>
+        </div>
+      </div>
     </div>
   )
 }

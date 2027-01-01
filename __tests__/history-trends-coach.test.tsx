@@ -218,11 +218,17 @@ describe('RemainingMacroCoach, Momentum streak, History & Trends components', ()
 
     const toggle = screen.getByRole('button', { name: /7D Pace/i })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.queryByText(/No need to cram it in/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/No need to cram it in/i).closest('[aria-hidden]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
 
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByText(/No need to cram it in/i)).toBeInTheDocument()
+    expect(screen.getByText(/No need to cram it in/i).closest('[aria-hidden]')).toHaveAttribute(
+      'aria-hidden',
+      'false'
+    )
 
     expect(useDashboardPrefsStore.getState().kpiDensity).toBe('compact')
     expect(useDashboardPrefsStore.getState().kpiMeter).toBe('blocks')

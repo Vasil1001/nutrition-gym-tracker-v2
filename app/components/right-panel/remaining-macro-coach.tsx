@@ -121,35 +121,45 @@ export function RemainingMacroCoach({
         )}
       </div>
 
-      {isExpanded && coach.suggestions.length > 1 && (
-        <div className="space-y-1.5 border-t border-black/10 px-2.5 py-2 dark:border-white/[0.08]">
-          {coach.suggestions.slice(1).map((item) => (
-            <div key={getFoodKey(item.food)} className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                <span className="truncate text-xs font-medium text-foreground">
-                  {item.food.name}
-                </span>
-                <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums">
-                  <span className="font-semibold text-sky-600 dark:text-[#38BDF8]">
-                    +{Math.round(item.protein)}g protein
-                  </span>
-                  <span className="text-muted-foreground/45">·</span>
-                  <span className="font-medium text-emerald-600 dark:text-[#84E83B]">
-                    {Math.round(item.calories)} cal
-                  </span>
-                  <span className="w-3 shrink-0" aria-hidden="true" />
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label={`Add ${item.food.name} from coach`}
-                onClick={() => onAddFood(item.food, item.suggestedCount)}
-                className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md bg-primary/15 px-2 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/25">
-                <Plus className="h-3 w-3" />
-                Add
-              </button>
+      {coach.suggestions.length > 1 && (
+        <div
+          aria-hidden={!isExpanded}
+          className={cn(
+            'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none',
+            isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          )}>
+          <div className="overflow-hidden">
+            <div className="space-y-1.5 border-t border-black/10 px-2.5 py-2 dark:border-white/[0.08]">
+              {coach.suggestions.slice(1).map((item) => (
+                <div key={getFoodKey(item.food)} className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                    <span className="truncate text-xs font-medium text-foreground">
+                      {item.food.name}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] tabular-nums">
+                      <span className="font-semibold text-sky-600 dark:text-[#38BDF8]">
+                        +{Math.round(item.protein)}g protein
+                      </span>
+                      <span className="text-muted-foreground/45">·</span>
+                      <span className="font-medium text-emerald-600 dark:text-[#84E83B]">
+                        {Math.round(item.calories)} cal
+                      </span>
+                      <span className="w-3 shrink-0" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Add ${item.food.name} from coach`}
+                    onClick={() => onAddFood(item.food, item.suggestedCount)}
+                    tabIndex={isExpanded ? 0 : -1}
+                    className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-md bg-primary/15 px-2 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/25">
+                    <Plus className="h-3 w-3" />
+                    Add
+                  </button>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       )}
     </div>

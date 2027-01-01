@@ -263,10 +263,10 @@ export default function FoodList({
           <div
             ref={scrollContainerRef}
             className={cn(
-              'min-h-0 flex-1 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30',
+              'min-h-0 flex-1',
               isListView
                 ? 'overflow-hidden'
-                : 'grid grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
+                : 'grid grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-11px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[920px]:grid-cols-2 xl:grid-cols-3 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5'
             )}>
             {isListView ? (
               <FoodAsListTable

@@ -102,15 +102,15 @@ export default function FoodAsListTable({
         <div className="flex-1 overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
           <div
             data-food-list-scroll
-            className="h-full overflow-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
+            className="h-full overflow-auto lg:overflow-x-hidden [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
             <table className="w-full min-w-[560px] table-fixed caption-bottom text-sm lg:min-w-0">
               <colgroup>
-                <col className="w-[24%] xl:w-[25%]" />
+                <col className="w-[23%] xl:w-[24%]" />
                 <col />
-                <col className="w-[92px] xl:w-[106px]" />
-                <col className="w-[84px] xl:w-[96px]" />
-                <col className="w-[80px] xl:w-[92px]" />
-                <col className="w-[148px] xl:w-[160px]" />
+                <col className="w-[90px] xl:w-[104px]" />
+                <col className="w-[82px] xl:w-[94px]" />
+                <col className="w-[78px] xl:w-[90px]" />
+                <col className="w-[158px] xl:w-[172px]" />
               </colgroup>
               <thead className="sticky top-0 z-10 bg-white text-xs shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:bg-[#19191f] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
                 <tr>
@@ -183,7 +183,7 @@ export default function FoodAsListTable({
                           </span>
                         </TableCell>
                       ))}
-                      <TableCell className="whitespace-nowrap px-2 py-3 text-right align-middle">
+                      <TableCell className="whitespace-nowrap py-3 pl-2 pr-3 text-right align-middle">
                         <div className="inline-flex items-center justify-end gap-0.5">
                           {onOpenDetail && (
                             <button
