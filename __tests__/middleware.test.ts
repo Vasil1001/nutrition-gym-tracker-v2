@@ -143,6 +143,22 @@ describe('middleware & updateSession', () => {
     }
   })
 
+  it('strips internal query parameters such as _rsc when redirecting protected or auth routes', async () => {
+    getUserMock.mockResolvedValueOnce({ data: { user: null } })
+    const rscProtectedReq = new NextRequest('http://localhost:3000/history?_rsc=abc123')
+    const protectedRes = await updateSession(rscProtectedReq)
+    expect(protectedRes.status).toBe(307)
+    expect(protectedRes.headers.get('location')).toBe('http://localhost:3000/login')
+
+    getUserMock.mockResolvedValueOnce({
+      data: { user: { id: 'user-1', is_anonymous: false } }
+    })
+    const rscAuthReq = new NextRequest('http://localhost:3000/login?_rsc=xyz789')
+    const authRes = await updateSession(rscAuthReq)
+    expect(authRes.status).toBe(307)
+    expect(authRes.headers.get('location')).toBe('http://localhost:3000/')
+  })
+
   it('degrades gracefully when supabase.auth.getUser throws an upstream network error', async () => {
     getUserMock.mockRejectedValue(new Error('Upstream 526 timeout'))
 

@@ -27,7 +27,7 @@ export function AuthShell({
           <div className="flex shrink-0 items-stretch">
             <Link
               href="/"
-              className="group/brand flex items-center justify-center border-r border-white/[0.09] px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:px-5 md:w-[152px]">
+              className="group/brand flex items-center justify-center px-4 font-sans normal-case tracking-normal transition-colors hover:bg-white/[0.03] focus:outline-none sm:border-r sm:border-white/[0.09] sm:px-5 md:w-[152px]">
               <BrandMark label="Gram" labelClassName="text-white text-sm group-hover/brand:text-[#84E83B]" />
             </Link>
             <Link

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabaseClient'
 import AuthForm from '@/app/auth/AuthForm'
@@ -12,7 +11,6 @@ export default function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-  const router = useRouter()
 
   const handleRegister = async (data: {
     email: string
@@ -36,8 +34,7 @@ export default function RegisterPage() {
 
       // If email confirmation is disabled, Supabase returns an active session immediately
       if (signUpData.session) {
-        router.push('/')
-        router.refresh()
+        window.location.assign('/')
         return
       }
 
@@ -45,9 +42,9 @@ export default function RegisterPage() {
       setSuccessMessage(
         'Check your email for a confirmation link to activate your account. If you already have an account, try signing in.'
       )
+      setIsSubmitting(false)
     } catch (error: unknown) {
       setServerError(getAuthErrorMessage(error, 'Registration failed. Please try again.'))
-    } finally {
       setIsSubmitting(false)
     }
   }
