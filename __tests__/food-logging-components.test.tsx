@@ -365,11 +365,11 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
     })
   })
 
-  it('SelectedFoodList expands selected foods into a full readable modal with macros', async () => {
+  it('SelectedFoodList renders recessed Totals footer without duplicate Protein Goal block and expands modal', async () => {
     const user = userEvent.setup()
     const onOpenFoodDetail = vi.fn()
 
-    const { rerender } = render(
+    render(
       <SelectedFoodList
         selectedFoods={sampleFoods}
         foodCounts={{ '1': 1.5, '2': 1 }}
@@ -377,27 +377,14 @@ describe('FoodList, AddFoodModal, DashboardMomentumStrip', () => {
         onRemove={vi.fn()}
         onOpenFoodDetail={onOpenFoodDetail}
         onSaveDay={vi.fn()}
-        proteinTarget={150}
         totals={{ protein: 49.16, calories: 376.5, carbs: 27.9 }}
       />
     )
 
-    expect(screen.queryByText('Goal hit')).not.toBeInTheDocument()
-
-    rerender(
-      <SelectedFoodList
-        selectedFoods={sampleFoods}
-        foodCounts={{ '1': 1.5, '2': 1 }}
-        onAdd={vi.fn()}
-        onRemove={vi.fn()}
-        onOpenFoodDetail={onOpenFoodDetail}
-        onSaveDay={vi.fn()}
-        proteinTarget={40}
-        totals={{ protein: 49.16, calories: 376.5, carbs: 27.9 }}
-      />
-    )
-
-    expect(screen.getByText('Goal hit')).toBeInTheDocument()
+    expect(screen.getByText('Totals (2)')).toBeInTheDocument()
+    expect(screen.getByText('377 cal')).toBeInTheDocument()
+    expect(screen.getByText('49g protein')).toBeInTheDocument()
+    expect(screen.queryByText('Protein Goal')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Expand selected foods' }))
     const dialog = await screen.findByRole('dialog')

@@ -34,10 +34,22 @@ export async function updateSession(request: NextRequest) {
   let user = null
   try {
     const {
-      data: { user: verifiedUser }
+      data: { user: verifiedUser },
+      error
     } = await supabase.auth.getUser()
+    if (
+      error &&
+      process.env.NODE_ENV === 'development' &&
+      error.name !== 'AuthSessionMissingError' &&
+      !error.message?.includes('Auth session missing')
+    ) {
+      console.warn('[middleware] supabase.auth.getUser failed:', error.message)
+    }
     user = verifiedUser
-  } catch {
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('[middleware] supabase.auth.getUser threw:', error)
+    }
     user = null
   }
 
@@ -52,6 +64,7 @@ export async function updateSession(request: NextRequest) {
   if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    url.search = ''
     const redirectResponse = NextResponse.redirect(url)
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie)
@@ -62,6 +75,7 @@ export async function updateSession(request: NextRequest) {
   if (user && !user.is_anonymous && isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/'
+    url.search = ''
     const redirectResponse = NextResponse.redirect(url)
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie)

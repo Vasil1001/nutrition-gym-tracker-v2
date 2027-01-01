@@ -20,6 +20,7 @@ import { useAuth } from '@/app/context/AuthContext'
 import { useQueryClient } from '@tanstack/react-query'
 import { clearUserClientState } from '@/lib/clear-user-state'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
+import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import { BrandMark } from '@/app/components/brand-mark'
 import { NavbarTargetsCta } from '@/app/components/dashboard/targets-onboarding-banner'
 import { NavbarMomentum } from '@/app/components/navbar-momentum'
@@ -46,8 +47,16 @@ const Navbar = () => {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const openTargetsModal = useTargetsModalStore((state) => state.openModal)
+  const kpiDensity = useDashboardPrefsStore((state) => state.kpiDensity)
+  const kpiMeter = useDashboardPrefsStore((state) => state.kpiMeter)
+  const setKpiDensity = useDashboardPrefsStore((state) => state.setKpiDensity)
+  const setKpiMeter = useDashboardPrefsStore((state) => state.setKpiMeter)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [pendingHref, setPendingHref] = useState<string | null>(null)
+
+  useEffect(() => {
+    void useDashboardPrefsStore.persist.rehydrate()
+  }, [])
 
   useEffect(() => {
     setPendingHref(null)
@@ -261,7 +270,7 @@ const Navbar = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-48 rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-[#2e3039] dark:bg-[#19191f]">
+                  className="w-56 rounded-xl border border-black/10 bg-white p-1.5 shadow-xl dark:border-[#2e3039] dark:bg-[#19191f]">
                   <DropdownMenuLabel>
                     {user?.is_anonymous ? 'Guest Session' : 'My Account'}
                   </DropdownMenuLabel>
@@ -291,6 +300,55 @@ const Navbar = () => {
                         <PixelTargetIcon width={14} height={14} />
                         Macro &amp; BMI Goals
                       </DropdownMenuItem>
+                      <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
+                      <div className="space-y-1.5 px-2 py-1.5">
+                        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          KPI Display
+                        </p>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-muted-foreground">Font</span>
+                          <div className="inline-flex rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#24262f]">
+                            {(['compact', 'large'] as const).map((density) => (
+                              <button
+                                key={density}
+                                type="button"
+                                onClick={() => setKpiDensity(density)}
+                                className={cn(
+                                  'rounded px-2 py-0.5 font-mono text-[11px] capitalize transition-colors',
+                                  kpiDensity === density
+                                    ? 'bg-emerald-500 font-semibold text-white dark:bg-[#84E83B] dark:text-[#111318]'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                )}>
+                                {density}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-muted-foreground">Progress</span>
+                          <div className="inline-flex rounded-md border border-black/10 bg-[#f4f4f5] p-0.5 dark:border-white/10 dark:bg-[#24262f]">
+                            {(
+                              [
+                                { value: 'bar', label: 'Bar' },
+                                { value: 'blocks', label: 'Blocks' }
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() => setKpiMeter(opt.value)}
+                                className={cn(
+                                  'rounded px-2 py-0.5 font-mono text-[11px] transition-colors',
+                                  kpiMeter === opt.value
+                                    ? 'bg-emerald-500 font-semibold text-white dark:bg-[#84E83B] dark:text-[#111318]'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                )}>
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                       <DropdownMenuSeparator className="my-1 bg-black/[0.06] dark:bg-white/[0.06]" />
                       <DropdownMenuItem
                         className="cursor-pointer rounded-lg focus:bg-[#f4f4f5] dark:focus:bg-[#2e3039]"

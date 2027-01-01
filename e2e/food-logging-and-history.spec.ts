@@ -32,13 +32,14 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await page.getByRole('heading', { name: 'Chicken Breast' }).click()
     await page.getByRole('heading', { name: 'White Rice' }).click()
 
+    const totalsRow = page.locator('[data-selected-totals]')
     await expect(page.getByRole('button', { name: 'Save Day' })).toBeVisible()
-    await expect(page.getByText('459cal')).toBeVisible()
+    await expect(totalsRow).toContainText('459 cal')
 
     // 2. Reload page -> Zustand persisted foodCounts restores active selection
     await page.reload()
     await expect(page.getByRole('button', { name: 'Save Day' })).toBeVisible()
-    await expect(page.getByText('459cal')).toBeVisible()
+    await expect(totalsRow).toContainText('459 cal')
 
     // 3. Sort (Low Carb), Search, and List/Gallery view toggle
     await page.getByRole('button', { name: /Sort/i }).click()
@@ -169,13 +170,8 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
   }) => {
     await registerFreshUser(page)
 
-    const coachToggle = page.getByRole('button', { name: /What fits right now\?/i })
-    await expect(coachToggle).toHaveAttribute('aria-expanded', 'false')
-    await coachToggle.click()
-    await expect(coachToggle).toHaveAttribute('aria-expanded', 'true')
-
-    const coachPanel = page.locator('#remaining-macro-coach-panel')
-    const firstAddButton = coachPanel.getByRole('button', { name: /Add .* from coach/i }).first()
+    const rightPanel = page.locator('[data-save-source="selected-food-list"]')
+    const firstAddButton = rightPanel.getByRole('button', { name: /Add .* from coach/i }).first()
     await expect(firstAddButton).toBeVisible()
     await firstAddButton.click()
 
@@ -187,7 +183,7 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
   }) => {
     await registerFreshUser(page)
 
-    const totalsRow = page.locator('[data-save-source="selected-food-list"] tr', { hasText: 'Totals' })
+    const totalsRow = page.locator('[data-selected-totals]')
 
     // 1. Open Food Detail sheet for Chicken Breast and set fractional portion 1.5x
     await page.getByRole('heading', { name: 'Chicken Breast' }).hover()
@@ -197,7 +193,7 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await sheet.getByRole('button', { name: /1\.5x/i }).click()
     await sheet.getByRole('button', { name: 'Log 1.5x' }).click()
     await expect(page.getByRole('button', { name: 'Adjust portion for Chicken Breast', exact: true })).toHaveText('x1.5')
-    await expect(totalsRow).toContainText('248cal')
+    await expect(totalsRow).toContainText('248 cal')
 
     // 2. Edit Chicken Breast name & macros while selected -> selection stays intact via food.id key
     await page.getByRole('button', { name: 'Adjust portion for Chicken Breast', exact: true }).click()
@@ -209,14 +205,14 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
 
     await expect(page.getByRole('heading', { name: 'Grilled Chicken' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Adjust portion for Grilled Chicken', exact: true })).toHaveText('x1.5')
-    await expect(totalsRow).toContainText('300cal')
+    await expect(totalsRow).toContainText('300 cal')
 
     // 3. Verify Expand selected foods modal shows full food name + carbs
     await page.getByRole('button', { name: 'Expand selected foods' }).click()
     const expandDialog = page.getByRole('dialog')
     await expect(expandDialog.getByText("Today's Selected Foods")).toBeVisible()
     await expect(expandDialog.getByText('Grilled Chicken')).toBeVisible()
-    await expect(expandDialog.getByText('Carbs')).toBeVisible()
+    await expect(expandDialog.getByText('Carbs', { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
 
     // 4. Add 1 Banana, verify Save Meal & Save Day buttons match height and fit without clipping
@@ -267,7 +263,7 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     const previewDialog = page.getByRole('dialog')
     await expect(previewDialog.getByText('Almonds')).toBeVisible()
     await previewDialog.getByRole('button', { name: 'Log Meal' }).click()
-    await expect(totalsRow).toContainText('713cal')
+    await expect(totalsRow).toContainText('713 cal')
 
     // Sort directly via List view column header
     await page.getByRole('tab', { name: /Foods \(/i }).click()
@@ -282,11 +278,11 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
     await expect(page.getByText('No saved meals yet')).toBeVisible()
 
-    // Verify split-screen layout (900x800): Daily Goals stays single-line, cards aren't crammed 3-across
+    // Verify split-screen layout (900x800): Today header stays single-line, cards aren't crammed 3-across
     await page.getByRole('tab', { name: /Foods \(/i }).click()
     await page.setViewportSize({ width: 900, height: 800 })
-    const dailyGoalsBox = await page.getByText('Daily Goals').boundingBox()
-    expect(dailyGoalsBox).not.toBeNull()
-    expect(dailyGoalsBox!.height).toBeLessThanOrEqual(26)
+    const todayHeaderBox = await page.getByText(/^Today \(\d+\)$/).boundingBox()
+    expect(todayHeaderBox).not.toBeNull()
+    expect(todayHeaderBox!.height).toBeLessThanOrEqual(26)
   })
 })

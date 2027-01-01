@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { isSameSummaryDay } from '@/lib/food-summary-utils'
 import { toast } from 'react-hot-toast'
 import FoodList from '@/app/components/left-panel/food-list'
 import { FoodDetailSheet } from '@/app/components/left-panel/food-detail-sheet'
@@ -14,6 +13,7 @@ import { useUserTargets } from '@/hooks/useUserTargets'
 import { useAuth } from '@/app/context/AuthContext'
 import { useNutritionTotals } from '@/hooks/useNutritionTotals'
 import { useFoodSelectionStore } from '@/store/useFoodSelectionStore'
+import { useDashboardPrefsStore } from '@/store/useDashboardPrefsStore'
 import { useTargetsModalStore } from '@/store/useTargetsModalStore'
 import { buildMealFromSelection, resolveMealToFoodEntries } from '@/lib/meal-utils'
 import { getFoodKey } from '@/lib/portion-utils'
@@ -43,6 +43,7 @@ export function NutritionDashboard() {
 
   useEffect(() => {
     void useFoodSelectionStore.persist.rehydrate()
+    void useDashboardPrefsStore.persist.rehydrate()
   }, [])
 
   // Server state (TanStack Query)
@@ -213,20 +214,8 @@ export function NutritionDashboard() {
     saveFoodSummary(foodsArray, activeFoodCounts)
   }, [saveFoodSummary, foodsArray, activeFoodCounts, liveTotals])
 
-  const today = new Date()
-  const previousDaySummary = summaries.find((s) => !isSameSummaryDay(s.date, today))
-  let proteinPercentageChange: number | undefined
-  if (previousDaySummary && previousDaySummary.totalProtein > 0) {
-    proteinPercentageChange =
-      liveTotals.protein === 0
-        ? -100
-        : ((liveTotals.protein - previousDaySummary.totalProtein) /
-            previousDaySummary.totalProtein) *
-          100
-  }
-
   return (
-    <div className="pb-8 pt-0">
+    <div className="pb-4 pt-0">
       <StickyTotalsBar
         totals={liveTotals}
         foodCounts={activeFoodCounts}
@@ -235,8 +224,8 @@ export function NutritionDashboard() {
         onSaveDay={handleSaveDay}
         isSaving={isSavingSummary}
       />
-      <div className="grid h-full gap-3 md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] md:gap-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
-        <div className="relative order-2 pt-3.5 md:order-1 md:pr-4">
+      <div className="grid items-stretch gap-3 md:h-[calc(100vh-10.25rem)] md:min-h-[520px] md:grid-cols-[minmax(0,1.35fr)_minmax(288px,1fr)] md:gap-0 lg:grid-cols-[minmax(0,1.65fr)_minmax(324px,1fr)] xl:grid-cols-[2fr_1fr]">
+        <div className="relative order-2 flex min-h-0 flex-col pt-3.5 md:order-1 md:h-full md:pr-4">
           <FoodList
             foods={foodsArray}
             foodCounts={activeFoodCounts}
@@ -268,7 +257,6 @@ export function NutritionDashboard() {
           onSaveMeal={handleSaveMeal}
           onSaveDay={handleSaveDay}
           isSaving={isSavingSummary}
-          proteinPercentageChange={proteinPercentageChange}
         />
       </div>
       <FoodDetailSheet

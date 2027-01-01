@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabaseClient'
 import { getAuthErrorMessage } from '@/lib/auth-errors'
 import { BrandMark, PixelBoltIcon } from '@/app/components/brand-mark'
@@ -11,7 +10,6 @@ import { LandingHorizonFooter } from './landing-horizon-footer'
 import { DemoCurtainButton, LandingClosingCta } from './landing-closing-cta'
 
 export function LandingPage() {
-  const router = useRouter()
   const [isGuestLoading, setIsGuestLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -21,7 +19,7 @@ export function LandingPage() {
     try {
       const { error } = await supabase.auth.signInAnonymously()
       if (error) throw error
-      router.refresh()
+      window.location.assign('/')
     } catch (error: unknown) {
       setErrorMessage(getAuthErrorMessage(error, 'Unable to start live demo. Please try again.'))
       setIsGuestLoading(false)

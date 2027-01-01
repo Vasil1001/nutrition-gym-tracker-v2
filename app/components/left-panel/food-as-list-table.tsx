@@ -102,17 +102,17 @@ export default function FoodAsListTable({
         <div className="flex-1 overflow-hidden rounded-lg bg-white dark:bg-[#19191f]">
           <div
             data-food-list-scroll
-            className="h-full overflow-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
-            <table className="w-full min-w-[660px] table-fixed caption-bottom text-sm">
+            className="h-full overflow-auto lg:overflow-x-hidden [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-[3px] [&::-webkit-scrollbar-thumb]:border-solid [&::-webkit-scrollbar-thumb]:border-transparent [&::-webkit-scrollbar-thumb]:bg-black/15 [&::-webkit-scrollbar-thumb]:bg-clip-content dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:my-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:h-2.5 [&::-webkit-scrollbar]:w-2.5">
+            <table className="w-full min-w-[560px] table-fixed caption-bottom text-sm lg:min-w-0">
               <colgroup>
-                <col className="w-[24%]" />
+                <col className="w-[23%] xl:w-[24%]" />
                 <col />
-                <col className="w-[96px]" />
-                <col className="w-[84px]" />
-                <col className="w-[82px]" />
-                <col className="w-[156px]" />
+                <col className="w-[90px] xl:w-[104px]" />
+                <col className="w-[82px] xl:w-[94px]" />
+                <col className="w-[78px] xl:w-[90px]" />
+                <col className="w-[158px] xl:w-[172px]" />
               </colgroup>
-              <thead className="sticky top-0 z-10 bg-[#f4f4f5] text-xs dark:bg-[#2e3039]">
+              <thead className="sticky top-0 z-10 bg-white text-xs shadow-[inset_0_-1px_0_rgba(0,0,0,0.08)] dark:bg-[#19191f] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)]">
                 <tr>
                   {COLUMNS.map((col) => {
                     const isActive = col.key && col.key !== 'name' && activeSortMetric === col.key
@@ -120,7 +120,7 @@ export default function FoodAsListTable({
                       <th
                         key={col.label}
                         aria-sort={col.key ? getAriaSort(col.key) : undefined}
-                        className={cn(col.pad, 'whitespace-nowrap pb-2 pt-1 text-left text-xs font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
+                        className={cn(col.pad, 'whitespace-nowrap py-2.5 text-left text-xs font-medium', isActive ? 'text-foreground' : 'text-muted-foreground')}>
                         {col.key && onSortChange ? (
                           <button
                             type="button"
@@ -134,7 +134,7 @@ export default function FoodAsListTable({
                       </th>
                     )
                   })}
-                  <th className="px-2.5 pb-2 pt-1 text-right text-xs font-medium text-muted-foreground">
+                  <th className="p-2.5 text-right text-xs font-medium text-muted-foreground">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -183,7 +183,7 @@ export default function FoodAsListTable({
                           </span>
                         </TableCell>
                       ))}
-                      <TableCell className="whitespace-nowrap px-2.5 py-3 text-right align-middle">
+                      <TableCell className="whitespace-nowrap py-3 pl-2 pr-3 text-right align-middle">
                         <div className="inline-flex items-center justify-end gap-0.5">
                           {onOpenDetail && (
                             <button
@@ -202,23 +202,23 @@ export default function FoodAsListTable({
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                           {isSelected ? (
-                            <div className="inline-flex items-center gap-0.5 rounded-lg bg-white p-0.5 dark:bg-[#19191f]">
+                            <div className="ml-0.5 inline-flex items-center gap-0.5 rounded-lg bg-white p-0.5 dark:bg-[#19191f]">
                               <button
                                 type="button"
                                 aria-label={`Remove one ${food.name}`}
                                 onClick={() => onRemove(food)}
-                                className="flex h-7 w-7 items-center justify-center rounded-md border-2 border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-red-500 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-red-400">
-                                <Minus className="h-3.5 w-3.5" />
+                                className="flex h-6 w-6 items-center justify-center rounded-md border border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-red-500 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-red-400">
+                                <Minus className="h-3 w-3" />
                               </button>
-                              <span className="min-w-[28px] px-0.5 text-center text-xs font-semibold tabular-nums">
+                              <span className="min-w-[20px] px-0.5 text-center text-xs font-semibold tabular-nums">
                                 {formatPortionCount(count)}
                               </span>
                               <button
                                 type="button"
                                 aria-label={`Add one ${food.name}`}
                                 onClick={() => onAdd(food)}
-                                className="flex h-7 w-7 items-center justify-center rounded-md border-2 border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-emerald-600 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-emerald-400">
-                                <Plus className="h-3.5 w-3.5" />
+                                className="flex h-6 w-6 items-center justify-center rounded-md border border-transparent transition-colors hover:border-black/15 hover:bg-[#e4e4e7] hover:text-emerald-600 dark:hover:border-[#19191f] dark:hover:bg-[#2e3039] dark:hover:text-emerald-400">
+                                <Plus className="h-3 w-3" />
                               </button>
                             </div>
                           ) : (
@@ -226,7 +226,7 @@ export default function FoodAsListTable({
                               type="button"
                               aria-label={`Add ${food.name}`}
                               onClick={() => onAdd(food)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-black/5 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/10 dark:bg-[#2e3039] dark:hover:bg-[#383b46]">
+                              className="ml-0.5 inline-flex items-center gap-1 rounded-lg bg-black/5 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-black/10 dark:bg-[#2e3039] dark:hover:bg-[#383b46]">
                               <Plus className="h-3 w-3" />
                               Add
                             </button>

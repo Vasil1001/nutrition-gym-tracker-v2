@@ -118,7 +118,7 @@ export function CaloriesGuideTab({ targetCalories }: { targetCalories: number })
                       {item.calories} kcal
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right align-middle tabular-nums text-muted-foreground">
-                      {Math.round(item.protein)}g P · {Math.round(item.carbs)}g C
+                      {Math.round(item.protein)}g protein · {Math.round(item.carbs)}g carbs
                     </td>
                     <td className="px-4 py-2.5 align-middle">
                       <div className="flex items-center gap-2">

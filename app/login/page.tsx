@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Loader2, Play } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
@@ -13,7 +12,6 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGuestLoading, setIsGuestLoading] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const router = useRouter()
 
   const handleLogin = async (data: { email: string; password: string }) => {
     setIsSubmitting(true)
@@ -24,8 +22,7 @@ export default function LoginPage() {
         password: data.password
       })
       if (error) throw error
-      router.push('/')
-      router.refresh()
+      window.location.assign('/')
     } catch (error: unknown) {
       setServerError(getAuthErrorMessage(error, 'Invalid credentials'))
       setIsSubmitting(false)
@@ -38,8 +35,7 @@ export default function LoginPage() {
     try {
       const { error } = await supabase.auth.signInAnonymously()
       if (error) throw error
-      router.push('/')
-      router.refresh()
+      window.location.assign('/')
     } catch (error: unknown) {
       setServerError(getAuthErrorMessage(error, 'Guest login failed. Please try again.'))
       setIsGuestLoading(false)

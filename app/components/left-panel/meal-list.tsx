@@ -115,9 +115,32 @@ export function MealList({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-1 min-[960px]:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3.5 overflow-hidden sm:grid-cols-2 md:grid-cols-1 min-[960px]:grid-cols-2">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="h-52 animate-pulse rounded-xl bg-[#f4f4f5] dark:bg-[#2e3039]" />
+          <div
+            key={index}
+            className="flex flex-col justify-between gap-3.5 rounded-xl bg-[#f4f4f5] p-4 dark:bg-[#2e3039]">
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1.5">
+                <div className="h-4 w-32 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                <div className="h-3 w-16 animate-pulse rounded bg-black/[0.06] dark:bg-white/[0.05]" />
+              </div>
+              <div className="h-7 w-16 animate-pulse rounded-lg bg-black/10 dark:bg-white/[0.08]" />
+            </div>
+            <div className="space-y-2 rounded-lg bg-white p-2.5 dark:bg-[#19191f]">
+              <div className="h-3 w-3/4 animate-pulse rounded bg-black/[0.07] dark:bg-white/[0.06]" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-black/[0.07] dark:bg-white/[0.06]" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-black/[0.07] dark:bg-white/[0.06]" />
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {Array.from({ length: 3 }).map((_, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="h-3.5 w-10 animate-pulse rounded bg-black/10 dark:bg-white/[0.08]" />
+                  <div className="h-1.5 w-full animate-pulse rounded-[2px] bg-black/10 dark:bg-[#19191f]" />
+                </div>
+              ))}
+            </div>
+          </div>
         ))}
       </div>
     )
@@ -140,7 +163,7 @@ export function MealList({
   return (
     <>
       {filteredAndSortedMeals.length === 0 ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center gap-2.5 rounded-xl bg-[#f4f4f5] px-6 py-10 text-center dark:bg-[#2e3039]">
+        <div className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-2.5 rounded-xl bg-[#f4f4f5] px-6 py-10 text-center dark:bg-[#2e3039]">
           <PixelBowlIcon width={28} height={26} className="animate-gram-float" />
           <p className="text-sm font-semibold text-foreground">
             {searchTerm.trim() ? 'No matching meals found' : 'No saved meals yet'}
@@ -158,7 +181,7 @@ export function MealList({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 content-start gap-3.5 pb-1 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 sm:grid-cols-2 md:h-[calc(100vh-17.5rem)] md:min-h-[420px] md:grid-cols-1 md:overflow-y-auto min-[960px]:grid-cols-2">
+        <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:mr-[-11px] md:grid-cols-1 md:overflow-y-auto md:pr-[5px] min-[960px]:grid-cols-2 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb:hover]:bg-black/25 dark:[&::-webkit-scrollbar-thumb:hover]:bg-[#3d4150] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-black/15 dark:[&::-webkit-scrollbar-thumb]:bg-[#2e3039] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
           {filteredAndSortedMeals.map((meal) => {
             const remainingCount = meal.hydratedItems.length - 4
             const macroCols = [
