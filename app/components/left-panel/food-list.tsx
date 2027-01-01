@@ -182,9 +182,9 @@ export default function FoodList({
   }
 
   return (
-    <div className="h-full">
-      <div className="mx-auto md:max-w-none">
-        <div className="mb-3.5 flex flex-wrap items-center gap-2">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="mx-auto flex h-full min-h-0 w-full flex-col md:max-w-none">
+        <div className="mb-3.5 flex shrink-0 flex-wrap items-center gap-2">
           <div role="tablist" aria-label="Browse foods or saved meals" className="inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-[#f4f4f5] p-1 dark:bg-[#2e3039]">
             {(['foods', 'meals'] as const).map((tab) => (
               <button
@@ -256,17 +256,17 @@ export default function FoodList({
             onDeleteMeal={(mealId) => onDeleteMeal?.(mealId)}
           />
         ) : isLoading ? (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-1 min-[920px]:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3.5 overflow-hidden sm:grid-cols-2 md:grid-cols-1 min-[920px]:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 9 }).map((_, index) => <FoodCardSkeleton key={index} />)}
           </div>
         ) : filteredAndSortedFoods.length > 0 ? (
           <div
             ref={scrollContainerRef}
             className={cn(
-              'scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30 md:h-[calc(100vh-15.25rem)] md:min-h-[420px]',
+              'min-h-0 flex-1 scrollbar-thin scrollbar-track-background scrollbar-thumb-muted-foreground/20 hover:scrollbar-thumb-muted-foreground/30',
               isListView
                 ? 'overflow-hidden'
-                : 'grid grid-cols-1 content-start gap-3.5 pb-1 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
+                : 'grid grid-cols-1 content-start gap-3.5 sm:grid-cols-2 md:grid-cols-1 md:overflow-y-auto min-[920px]:grid-cols-2 xl:grid-cols-3'
             )}>
             {isListView ? (
               <FoodAsListTable
@@ -301,8 +301,8 @@ export default function FoodList({
             )}
           </div>
         ) : (
-          <div className="col-span-full flex h-[50vh] items-center justify-center">
-            <p className="text-center text-muted-foreground">
+          <div className="flex min-h-[240px] flex-1 items-center justify-center rounded-xl bg-[#f4f4f5] dark:bg-[#2e3039]">
+            <p className="text-center text-sm text-muted-foreground">
               {searchTerm.trim() ? 'No matching foods found' : 'No foods added yet'}
             </p>
           </div>

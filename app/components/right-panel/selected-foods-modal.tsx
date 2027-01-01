@@ -112,7 +112,7 @@ export function SelectedFoodsModal({
                       )}
                       <span className="whitespace-nowrap tabular-nums text-muted-foreground">
                         <span className="font-semibold text-foreground">{scaledCal} cal</span> ·{' '}
-                        {scaledProtein}g P · {scaledCarbs}g C
+                        {scaledProtein}g protein · {scaledCarbs}g carbs
                       </span>
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 export default function RightPanelSkeleton() {
   return (
-    <div className="relative order-1 pt-3.5 md:order-2 md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
-      <div className="flex flex-col pb-2 md:h-[calc(100vh-11rem)]">
+    <div className="relative order-1 flex min-h-0 flex-col pt-3.5 md:order-2 md:h-full md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+      <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-black/5 bg-[#f4f4f5] dark:border-transparent dark:bg-[#2e3039]">
           {/* Unified Today · BMI · Guide · Edit header skeleton */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-black/10 px-2.5 py-2 dark:border-white/[0.08]">

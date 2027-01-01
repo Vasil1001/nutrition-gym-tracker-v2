@@ -75,8 +75,8 @@ export default function RightPanel({
   }
 
   return (
-    <div className="relative order-1 pt-3.5 md:order-2 md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
-      <div className="flex flex-col pb-2 md:h-[calc(100vh-11rem)]">
+    <div className="relative order-1 flex min-h-0 flex-col pt-3.5 md:order-2 md:h-full md:border-l md:border-black/10 md:pl-4 md:dark:border-white/[0.09]">
+      <div className="flex min-h-0 flex-1 flex-col">
         <SelectedFoodList
           selectedFoods={selectedFoods}
           foodCounts={foodCounts}
