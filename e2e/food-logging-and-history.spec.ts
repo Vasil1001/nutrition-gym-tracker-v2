@@ -212,7 +212,7 @@ test.describe('Food Logging, Search/Sort, Custom Foods & Same-Day History Merge'
     const expandDialog = page.getByRole('dialog')
     await expect(expandDialog.getByText("Today's Selected Foods")).toBeVisible()
     await expect(expandDialog.getByText('Grilled Chicken')).toBeVisible()
-    await expect(expandDialog.getByText('Carbs')).toBeVisible()
+    await expect(expandDialog.getByText('Carbs', { exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
 
     // 4. Add 1 Banana, verify Save Meal & Save Day buttons match height and fit without clipping
