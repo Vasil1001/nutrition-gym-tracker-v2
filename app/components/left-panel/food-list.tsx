@@ -64,7 +64,6 @@ export default function FoodList({
   const [isListView, setIsListView] = useState(false)
   const [recentlyAddedKeys, setRecentlyAddedKeys] = useState<Set<string>>(() => new Set())
   const [searchTerm, setSearchTerm] = useState('')
-  const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('default')
   const [mealSortBy, setMealSortBy] = useState<MealSortOption>('recent')
   const [isCreatingMealOpen, setIsCreatingMealOpen] = useState(false)
@@ -185,8 +184,6 @@ export default function FoodList({
               placeholder={activeTab === 'foods' ? 'Search for food...' : 'Search saved meals...'}
               className="h-10 w-full rounded-xl border-0 bg-[#f4f4f5] pl-4 pr-9 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/60 dark:bg-[#2e3039]"
               onChange={(e) => setSearchTerm(e.target.value)}
-              onFocus={() => setIsSearchFocused(true)}
-              onBlur={() => setIsSearchFocused(false)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault()
@@ -195,7 +192,7 @@ export default function FoodList({
                 }
               }}
             />
-            {searchTerm ? (
+            {searchTerm && (
               <button
                 type="button"
                 aria-label="Clear search"
@@ -206,13 +203,7 @@ export default function FoodList({
                 className="absolute right-2.5 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10">
                 <X className="h-3.5 w-3.5" />
               </button>
-            ) : !isSearchFocused ? (
-              <kbd
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded border border-black/10 bg-white/80 px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-muted-foreground dark:border-white/[0.12] dark:bg-[#19191f] sm:inline-flex">
-                /
-              </kbd>
-            ) : null}
+            )}
           </div>
 
           <div className="flex flex-[1_0_auto] flex-wrap items-center gap-2">
